@@ -52,7 +52,27 @@ const SUBJECT_PROMPTS = {
   'die-eule': 'A cute little brown barn owl with big bright eyes perched on a branch',
   'das-zebra': 'A cute friendly zebra with crisp black and white stripes smiling',
   'der-delfin': 'A playful smiling bottlenose dolphin jumping out of sparkling blue water',
-  'der-clownfisch': 'A bright orange and white striped clownfish swimming happily near coral'
+  'der-clownfisch': 'A bright orange and white striped clownfish swimming happily near coral',
+  'der-hund': 'A super cute fluffy golden puppy smiling happily with a wagging tail',
+  'die-katze': 'An adorable fluffy orange tabby kitten sitting neatly with big bright eyes',
+  'der-baer': 'A cute friendly brown bear cub smiling warmly in a forest clearing',
+  'der-elefant': 'An adorable baby grey elephant waving its little trunk joyfully',
+  'der-affe': 'A playful cute brown monkey smiling while holding a small banana',
+  'der-pinguin': 'A cute chubby baby penguin waving its little flipper on snowy ice',
+  'die-biene': 'A super cute smiling fuzzy bumblebee hovering near a tiny yellow flower',
+  'der-wolf': 'A friendly cute storybook grey wolf pup sitting on a mossy hill',
+  'der-fuchs': 'An adorable fluffy orange fox with a big bushy white-tipped tail smiling',
+  'der-hase': 'A cute fluffy brown bunny rabbit with long ears sitting in green grass',
+  'die-kuh': 'A friendly cute black-and-white Swiss Alpine cow with a tiny golden bell',
+  'das-schaf': 'An adorable fluffy white cloud-like sheep smiling in a sunny green meadow',
+  'die-ente': 'A cute yellow and brown duck swimming happily on a sparkling blue pond',
+  'der-baum': 'A lush friendly storybook oak tree with a thick trunk and bright green leaves',
+  'die-blume': 'A cheerful bright daisy and colorful spring flower blooming in sunlight',
+  'der-pilz': 'A cute fairytale red mushroom with white polka dots on soft green moss',
+  'das-fahrrad': 'A bright blue kids bicycle with a tiny bell on a sunny park path',
+  'der-zug': 'A cheerful red Swiss mountain train curving along a scenic green valley',
+  'die-sonne': 'A warm smiling golden sun with soft glowing rays in a light blue sky',
+  'der-mond': 'A cute smiling golden crescent moon surrounded by tiny twinkling stars'
 };
 
 async function generateImageBuffer(prompt, refImagePath) {
@@ -117,11 +137,11 @@ function saveAsJpg(buffer, outPath) {
 
 async function main() {
   fs.mkdirSync(IMG_DIR, { recursive: true });
-  const targets = GERMAN_NOUNS.filter((n) => n.image && SUBJECT_PROMPTS[n.id]);
+  const targets = GERMAN_NOUNS.filter((n) => n.image && n.image.startsWith('images/de/'));
   let skipped = 0;
   let generated = 0;
   let idx = 0;
-  const CONCURRENCY = 4;
+  const CONCURRENCY = 6;
 
   async function worker() {
     while (idx < targets.length) {
@@ -132,15 +152,21 @@ async function main() {
         continue;
       }
       const entry = SUBJECT_PROMPTS[noun.id];
-      const prompt =
+      const subjectDesc =
         typeof entry === 'string'
-          ? `Cute Pixar-inspired children's book illustration, vibrant friendly colors, soft clean light cream background, centered subject, NO text, NO letters, NO words, NO labels: ${entry}.`
-          : entry.prompt;
-      const refPath = typeof entry === 'object' && entry.refImage ? path.join(ROOT_DIR, entry.refImage) : null;
+          ? entry
+          : entry?.prompt
+            ? null
+            : `A super cute, friendly, smiling ${noun.singular} (${noun.it})`;
+      const prompt =
+        typeof entry === 'object' && entry?.prompt
+          ? entry.prompt
+          : `Cute Pixar-inspired children's book illustration, vibrant friendly colors, soft clean light cream background, centered subject, NO text, NO letters, NO words, NO labels: ${subjectDesc}.`;
+      const refPath = typeof entry === 'object' && entry?.refImage ? path.join(ROOT_DIR, entry.refImage) : null;
       const { buffer } = await generateImageBuffer(prompt, refPath);
       saveAsJpg(buffer, outPath);
       generated++;
-      console.log(`  🍌 Generated ${noun.image} (${generated}/${targets.length - skipped})`);
+      console.log(`  🍌 Generated ${noun.image} (${generated} new, ${skipped} skipped)`);
     }
   }
 

@@ -70,9 +70,9 @@ test('3. evaluateGermanTyping enforces Großschreibung, Umlaut/ß, and accepts s
   assert.equal(noUmlaut.reason, 'umlaut');
 });
 
-test('4. All Nano Banana German illustrations exist in images/de/', () => {
+test('4. 100% of German nouns have cute illustrations (Nano Banana + recycled French school assets)', () => {
   const illustrated = GERMAN_DATA.GERMAN_NOUNS.filter((n) => Boolean(n.image));
-  assert.ok(illustrated.length >= 20, `Expected >= 20 illustrated nouns, got ${illustrated.length}`);
+  assert.equal(illustrated.length, GERMAN_DATA.GERMAN_NOUNS.length, 'Every German noun must have an image');
   for (const n of illustrated) {
     const imgPath = path.join(ROOT_DIR, n.image);
     assert.ok(fs.existsSync(imgPath), `Missing image ${n.image}`);

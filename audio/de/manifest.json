@@ -1802,7 +1802,295 @@
       "voiceName": "Aoede",
       "createdAt": "2026-11-29T12:35:15.447Z",
       "sha256": "ea40bf3e81b00cd85d61ebaf1da16dc33c438e7277e21939fb64464173e404db"
+    },
+    "der-schulranzen": {
+      "slug": "der-schulranzen",
+      "text": "der Schulranzen",
+      "file": "audio/de/der-schulranzen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:31.685Z",
+      "sha256": "2914ae1817cf1523ff9616f6150c0451f7f821786fd531458ea40b92d1fababc"
+    },
+    "das-lineal": {
+      "slug": "das-lineal",
+      "text": "das Lineal",
+      "file": "audio/de/das-lineal.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:31.781Z",
+      "sha256": "72b98b0c1e9508efa5f93718d0dcf2c06c0ee2301b7f66f4ab44ea701089b6f3"
+    },
+    "die-tafel": {
+      "slug": "die-tafel",
+      "text": "die Tafel",
+      "file": "audio/de/die-tafel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:32.094Z",
+      "sha256": "a9bf155ac6fb98521c44d89dd94511bfada351a392472ca9224420c93ba9fada"
+    },
+    "die-lineale": {
+      "slug": "die-lineale",
+      "text": "die Lineale",
+      "file": "audio/de/die-lineale.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:32.184Z",
+      "sha256": "b116d9949dacc70c664ce8f0a488b71a9757627a675418d1cd3c245ef589746d"
+    },
+    "die-tafeln": {
+      "slug": "die-tafeln",
+      "text": "die Tafeln",
+      "file": "audio/de/die-tafeln.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:32.304Z",
+      "sha256": "5c24eacd894fac2636f22fac10926fd955e1364b9b02ce21ddbf165b1ffa5082"
+    },
+    "die-schulranzen": {
+      "slug": "die-schulranzen",
+      "text": "die Schulranzen",
+      "file": "audio/de/die-schulranzen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:34.328Z",
+      "sha256": "f085132889f3f221a1e16ebfb8aa455ae53c7a08cf1cd28f3f7de1e04af385ff"
+    },
+    "die-schere": {
+      "slug": "die-schere",
+      "text": "die Schere",
+      "file": "audio/de/die-schere.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:34.495Z",
+      "sha256": "10c7c3db770a080242ec6c706f699b3a362d81bdad81015af360724568d6f6de"
+    },
+    "die-scheren": {
+      "slug": "die-scheren",
+      "text": "die Scheren",
+      "file": "audio/de/die-scheren.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:34.660Z",
+      "sha256": "c216b4d82d3a6828e692d2013a94e96387b1089bc1ca0fe7920288116bbc07a8"
+    },
+    "der-radiergummi": {
+      "slug": "der-radiergummi",
+      "text": "der Radiergummi",
+      "file": "audio/de/der-radiergummi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:34.763Z",
+      "sha256": "7af5a603da4d21fa0eeccb2867058c0487a954f8e40c646e54b3c9fbe86f8e8c"
+    },
+    "die-radiergummis": {
+      "slug": "die-radiergummis",
+      "text": "die Radiergummis",
+      "file": "audio/de/die-radiergummis.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:35.222Z",
+      "sha256": "21a0cb9f4af9efe46fb5cfb838d4ff2e13b017d8b5230fe4c98d71de819b4c37"
+    },
+    "der-kleber": {
+      "slug": "der-kleber",
+      "text": "der Kleber",
+      "file": "audio/de/der-kleber.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:36.398Z",
+      "sha256": "f86541213da0de6390b9c8a214e42c8c39a29cefc0feee6fb08c31767b07e6cf"
+    },
+    "die-kleber": {
+      "slug": "die-kleber",
+      "text": "die Kleber",
+      "file": "audio/de/die-kleber.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:36.778Z",
+      "sha256": "55cb60e697475b798a1c36ad60a535010d829db44800fb39d17cdc52487beca9"
+    },
+    "das-maeppchen": {
+      "slug": "das-maeppchen",
+      "text": "das Mäppchen",
+      "file": "audio/de/das-maeppchen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:37.169Z",
+      "sha256": "63746c02514637a48dd30f6c5fab8e920c283ba3961407a3a2c7f0ba0439d375"
+    },
+    "die-maeppchen": {
+      "slug": "die-maeppchen",
+      "text": "die Mäppchen",
+      "file": "audio/de/die-maeppchen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:37.394Z",
+      "sha256": "55abeee98cd43211c0c5a8324a9ddf89846e6bc8972ceb258b147dba90f5c1f2"
+    },
+    "der-stuhl": {
+      "slug": "der-stuhl",
+      "text": "der Stuhl",
+      "file": "audio/de/der-stuhl.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:37.608Z",
+      "sha256": "45d05556ad9374ed81d0167ff59ed5deebf40993e119c84d361e081fd4d4150a"
+    },
+    "die-stuehle": {
+      "slug": "die-stuehle",
+      "text": "die Stühle",
+      "file": "audio/de/die-stuehle.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:38.838Z",
+      "sha256": "7c811e4e1792d5f7afe4bb79beefc4aa9edea275ceef17960606db3056bafb65"
+    },
+    "der-tisch": {
+      "slug": "der-tisch",
+      "text": "der Tisch",
+      "file": "audio/de/der-tisch.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:39.185Z",
+      "sha256": "539ae189177629f1c05aac7881e35b23c1376888a1dbbb0ca3ba676cb1c9140c"
+    },
+    "die-tische": {
+      "slug": "die-tische",
+      "text": "die Tische",
+      "file": "audio/de/die-tische.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:39.550Z",
+      "sha256": "d86d203d186cbe9fc9bcc6c2f1ba1abd559e614060a3c4b3c1ff709ca7edd464"
+    },
+    "die-tuer": {
+      "slug": "die-tuer",
+      "text": "die Tür",
+      "file": "audio/de/die-tuer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:39.860Z",
+      "sha256": "7193674bfbd93a8871455b20e196ac46f049d6acd2e784290b505c8cb4aed92f"
+    },
+    "die-tueren": {
+      "slug": "die-tueren",
+      "text": "die Türen",
+      "file": "audio/de/die-tueren.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:40.198Z",
+      "sha256": "1cbf2650c72d9769bbcbde3690274efa3d560a77cda5d75d31cb88d7d99e02b1"
+    },
+    "das-fenster": {
+      "slug": "das-fenster",
+      "text": "das Fenster",
+      "file": "audio/de/das-fenster.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:41.327Z",
+      "sha256": "d26f3426cb70acadee2a4fa8328a9f914423ad2acb89b8f5c4af387481eba49a"
+    },
+    "die-fenster": {
+      "slug": "die-fenster",
+      "text": "die Fenster",
+      "file": "audio/de/die-fenster.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:41.515Z",
+      "sha256": "e525f6583c5309572d1e380d8b33e43d06be0d3af8280184a50e39b9177b88df"
+    },
+    "der-muelleimer": {
+      "slug": "der-muelleimer",
+      "text": "der Mülleimer",
+      "file": "audio/de/der-muelleimer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:42.090Z",
+      "sha256": "dd8580e5d20fa938ba1a5e9b919b0df962238dae7dd47214e6d91f46517b2b5d"
+    },
+    "die-muelleimer": {
+      "slug": "die-muelleimer",
+      "text": "die Mülleimer",
+      "file": "audio/de/die-muelleimer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:42.347Z",
+      "sha256": "618a5182a06b87c7c5e42e3afc18f173513ecc64b993ec7b3aac92189c76802f"
+    },
+    "der-computer": {
+      "slug": "der-computer",
+      "text": "der Computer",
+      "file": "audio/de/der-computer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:42.959Z",
+      "sha256": "ba7f911ff7c9e0d42fa23d006e0f804c34efba92e9148a40e173f22c949bf70f"
+    },
+    "die-computer": {
+      "slug": "die-computer",
+      "text": "die Computer",
+      "file": "audio/de/die-computer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:44.078Z",
+      "sha256": "73396cd62cdd026534d13af776b14147b4827612839cdb1af64a84e5db5e9a54"
+    },
+    "die-bibliothek": {
+      "slug": "die-bibliothek",
+      "text": "die Bibliothek",
+      "file": "audio/de/die-bibliothek.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:44.182Z",
+      "sha256": "13cc16f8341b2ef8f0b6bd6304cd91514ed57432506828181a1788ebad77f99a"
+    },
+    "die-bibliotheken": {
+      "slug": "die-bibliotheken",
+      "text": "die Bibliotheken",
+      "file": "audio/de/die-bibliotheken.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:47.489Z",
+      "sha256": "e9854388d89636f4aa689d9a931503f099988dabe3386e1118bbb95d5f55fba9"
+    },
+    "die-krankenhaeuser": {
+      "slug": "die-krankenhaeuser",
+      "text": "die Krankenhäuser",
+      "file": "audio/de/die-krankenhaeuser.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:50.178Z",
+      "sha256": "5ee1231c742a66287ec97f0f0ad34cde2851945ffb687e8f09dd42f33ede80fa"
+    },
+    "das-wasser": {
+      "slug": "das-wasser",
+      "text": "das Wasser",
+      "file": "audio/de/das-wasser.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:50.426Z",
+      "sha256": "b3c6b85dbf631bc3336b69a73394f469a36dd8930c458fad67c90157ad3b9b31"
+    },
+    "das-krankenhaus": {
+      "slug": "das-krankenhaus",
+      "text": "das Krankenhaus",
+      "file": "audio/de/das-krankenhaus.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:51.132Z",
+      "sha256": "0af2b92aecbe94053435da4ea0caf4c7decea4660de5651c900688a68d0401a0"
+    },
+    "die-wasser": {
+      "slug": "die-wasser",
+      "text": "die Wasser",
+      "file": "audio/de/die-wasser.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T13:53:51.252Z",
+      "sha256": "f794c0742c25c178291c500f54deced8fbd6e1ebda1e474e01a4580b1bbd3462"
     }
   },
-  "updatedAt": "2026-11-29T12:35:15.447Z"
+  "updatedAt": "2026-11-29T13:53:51.252Z"
 }
