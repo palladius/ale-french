@@ -634,11 +634,34 @@
     .brush-pl { background: #fee2e2; color: #b91c1c; }
     .brush-btn.active { border-color: #0f172a; transform: scale(1.04); }
 
-    .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 540px; margin: 0 auto; }
-    .opt-btn { padding: 12px 10px; border-radius: 14px; border: 2px solid #cbd5e1; background: white; font-family: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .opt-btn:hover { border-color: var(--primary); background: #eff6ff; }
+    .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 640px; margin: 0 auto; }
+    .opt-btn {
+      padding: 16px 14px;
+      min-height: 60px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
+      background: white;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: clamp(1.32rem, 4.6vw, 1.62rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s, border-color 0.14s, background 0.14s;
+    }
+    .opt-btn .num-svg-icon { width: 18px; height: 18px; color: #b91c1c; }
+    .opt-btn:hover { border-color: var(--primary); background: #eff6ff; transform: translateY(-2px); }
     .opt-btn.correct { background: #dcfce7; border-color: #16a34a; color: #166534; }
     .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    @media (max-width: 560px) {
+      .options-grid { grid-template-columns: 1fr; gap: 10px; }
+      .opt-btn { padding: 14px 16px; min-height: 56px; font-size: 1.42rem; }
+    }
 
     .phonics-word { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
     .phonics-tile { min-width: 44px; height: 52px; padding: 0 9px; border-radius: 12px; border: 2.5px solid #cbd5e1; background: white; font-family: inherit; font-size: 1.55rem; font-weight: 700; cursor: pointer; }
