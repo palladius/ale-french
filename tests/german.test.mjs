@@ -13,9 +13,9 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const GERMAN_DATA = require('../german-data.js');
 const { germanPhraseToSlug } = require('../audio-player.js');
 
-test('1. german-data.js contains all worksheet nouns plus der Uhu and das Auto with valid articles and categories', () => {
+test('1. german-data.js contains 100 A2 German nouns including all worksheet nouns plus der Uhu, das Auto, der Drache, and der Papageientaucher', () => {
   const { GERMAN_NOUNS, GERMAN_CATEGORIES, GERMAN_ARTICLES } = GERMAN_DATA;
-  assert.ok(GERMAN_NOUNS.length >= 45, `Expected >= 45 German nouns, got ${GERMAN_NOUNS.length}`);
+  assert.ok(GERMAN_NOUNS.length >= 100, `Expected >= 100 German nouns, got ${GERMAN_NOUNS.length}`);
 
   const ids = new Set(GERMAN_NOUNS.map((n) => n.id));
   for (const required of [
@@ -108,6 +108,8 @@ test('6. german.html integrates shared scripts, contextual nav, top-left FR/DE s
   }
   assert.ok(germanHtml.includes('umlaut-pad'), 'german.html must include clickable Umlaut pad');
   assert.ok(germanHtml.includes('id="germanNavTabs"'), 'german.html must render contextual German nav tabs');
+  assert.ok(germanHtml.includes('exam-focus-mode'), 'german.html must support Full-Focus TV-Studio Exam Mode');
+  assert.ok(germanHtml.includes('right_answers') && germanHtml.includes('wrong_answers'), 'german.html must submit rich Firestore exam fingerprint');
 
   for (const page of ['index.html', 'cards.html', 'grid.html', 'quiz.html', 'seby.html']) {
     const html = fs.readFileSync(path.join(ROOT_DIR, page), 'utf8');

@@ -920,7 +920,889 @@
       "voiceName": "Aoede",
       "createdAt": "2026-11-27T17:36:31.071Z",
       "sha256": "0e9039193e9c546e259bbe35cfe9cfaff1645fd23ac07e5f75ffe49fed6e939f"
+    },
+    "die-muetter": {
+      "slug": "die-muetter",
+      "text": "die Mütter",
+      "file": "audio/de/die-muetter.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:31.035Z",
+      "sha256": "6fa5ba99c2e3a504d41ec6b3e789cf3b316ff9fa6c7e8ad909c94975fa3cecfe"
+    },
+    "die-mutter": {
+      "slug": "die-mutter",
+      "text": "die Mutter",
+      "file": "audio/de/die-mutter.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:31.177Z",
+      "sha256": "efc363a6e496aee361da88fdd8d94d8426dbeb0d59547bcfe38987537c9dc5c0"
+    },
+    "die-vaeter": {
+      "slug": "die-vaeter",
+      "text": "die Väter",
+      "file": "audio/de/die-vaeter.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:31.322Z",
+      "sha256": "7ae26414b29c5b2ba227184d33274a414c96a3f9493bd593e39226fc149fb7b2"
+    },
+    "der-vater": {
+      "slug": "der-vater",
+      "text": "der Vater",
+      "file": "audio/de/der-vater.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:31.455Z",
+      "sha256": "aa30fd66ea8c8e02ae7be1dfbc80c64de4fcf255b121db496e308856629d7192"
+    },
+    "der-grossvater": {
+      "slug": "der-grossvater",
+      "text": "der Großvater",
+      "file": "audio/de/der-grossvater.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:31.545Z",
+      "sha256": "7afe2f4a7a37cfffe55d3852c13f70768e57677fd3da00e4e5bc2a995bc3f108"
+    },
+    "die-grossvaeter": {
+      "slug": "die-grossvaeter",
+      "text": "die Großväter",
+      "file": "audio/de/die-grossvaeter.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:33.402Z",
+      "sha256": "5765e20b64c92c550667e0fe2f9a41e44323fe2ed80f3bf1a626ca1f0b55b435"
+    },
+    "die-grossmutter": {
+      "slug": "die-grossmutter",
+      "text": "die Großmutter",
+      "file": "audio/de/die-grossmutter.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:33.683Z",
+      "sha256": "aa7e7cf5f4d3f19df19a2f8f86efbd6fd14d3bb239918f60b84e8c5c2e808a31"
+    },
+    "der-lehrer": {
+      "slug": "der-lehrer",
+      "text": "der Lehrer",
+      "file": "audio/de/der-lehrer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:34.086Z",
+      "sha256": "999b2eae281ae36cc7af89e23f097e7a2bb5b4f80d42211c0c6706665cf2ff7e"
+    },
+    "die-lehrer": {
+      "slug": "die-lehrer",
+      "text": "die Lehrer",
+      "file": "audio/de/die-lehrer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:34.346Z",
+      "sha256": "74b15bfe05f2647012a6289356f001f9bb1a79d9c859c01f5f5aeb3186d7633d"
+    },
+    "die-grossmuetter": {
+      "slug": "die-grossmuetter",
+      "text": "die Großmütter",
+      "file": "audio/de/die-grossmuetter.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:34.606Z",
+      "sha256": "f8d17c5d20caf82c5b7392a8eaef66edb32abd9921ab4faa1e4aea0932d7d421"
+    },
+    "der-arzt": {
+      "slug": "der-arzt",
+      "text": "der Arzt",
+      "file": "audio/de/der-arzt.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:35.824Z",
+      "sha256": "cc4103aadf0043f33c586efe74e3e402e13d9270ad56f121e74ece8abfc4f786"
+    },
+    "die-aerzte": {
+      "slug": "die-aerzte",
+      "text": "die Ärzte",
+      "file": "audio/de/die-aerzte.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:36.000Z",
+      "sha256": "f59ed65a0c69aeaaa141df038e8388bb51af71c6508d4226e508f93c3cbdfe62"
+    },
+    "die-gaertnerin": {
+      "slug": "die-gaertnerin",
+      "text": "die Gärtnerin",
+      "file": "audio/de/die-gaertnerin.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:36.379Z",
+      "sha256": "e4a9cf8c2949296b98afffd8640bf8ba9eb10d8fd4cf1e29397a7b1aa4432aca"
+    },
+    "der-freund": {
+      "slug": "der-freund",
+      "text": "der Freund",
+      "file": "audio/de/der-freund.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:36.830Z",
+      "sha256": "2f2fcda0c0d6ff107be4b80db9b5a798956fdefcc5600120f098b2ad83f14395"
+    },
+    "die-gaertnerinnen": {
+      "slug": "die-gaertnerinnen",
+      "text": "die Gärtnerinnen",
+      "file": "audio/de/die-gaertnerinnen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:37.080Z",
+      "sha256": "41c95347717967e5f2aaad3e28142290882d75f16e867ac223339b984b18c898"
+    },
+    "die-freunde": {
+      "slug": "die-freunde",
+      "text": "die Freunde",
+      "file": "audio/de/die-freunde.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:37.750Z",
+      "sha256": "d24693d1d63deb895185211318c2fa3a0d1833bfe2ce678bfbe0bc90dbfa50ff"
+    },
+    "das-maedchen": {
+      "slug": "das-maedchen",
+      "text": "das Mädchen",
+      "file": "audio/de/das-maedchen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:38.545Z",
+      "sha256": "6dcb759a1cc54e1d31fa57cce3afa0409c2bfd795a27c226700010c994d47809"
+    },
+    "die-maedchen": {
+      "slug": "die-maedchen",
+      "text": "die Mädchen",
+      "file": "audio/de/die-maedchen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:39.001Z",
+      "sha256": "f40ce93b702a5bd9ed3f9a8555f15490cfdd1cc5d25033cb0b979a7ef912d934"
+    },
+    "die-jungen": {
+      "slug": "die-jungen",
+      "text": "die Jungen",
+      "file": "audio/de/die-jungen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:39.451Z",
+      "sha256": "8cd942e6b4cbbf5d66381eeb8b882095194cff83dc89d00f5626e34c7b34cf34"
+    },
+    "der-junge": {
+      "slug": "der-junge",
+      "text": "der Junge",
+      "file": "audio/de/der-junge.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:39.566Z",
+      "sha256": "151703caa80dda3eae4e526b059e2035236e5996787efb382c3a389b34078b06"
+    },
+    "der-hund": {
+      "slug": "der-hund",
+      "text": "der Hund",
+      "file": "audio/de/der-hund.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:40.182Z",
+      "sha256": "ed29f0bdf25df86fb731ad5252228f8d4298db2deb78878ecb65b495074611a4"
+    },
+    "die-hunde": {
+      "slug": "die-hunde",
+      "text": "die Hunde",
+      "file": "audio/de/die-hunde.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:40.751Z",
+      "sha256": "f47a9b52acd283068e66aac97ac999d69a7f6ce49ae1e6e846368bdcac0aa3e1"
+    },
+    "die-katze": {
+      "slug": "die-katze",
+      "text": "die Katze",
+      "file": "audio/de/die-katze.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:41.157Z",
+      "sha256": "a5372cf4e355744f9b9404c618e103b63877d913c6fa5df81cd90c87f4489c64"
+    },
+    "der-baer": {
+      "slug": "der-baer",
+      "text": "der Bär",
+      "file": "audio/de/der-baer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:41.828Z",
+      "sha256": "b241d331dca658656ddb24649755168fbabc31359cc3714d438fc5d92a874b08"
+    },
+    "die-katzen": {
+      "slug": "die-katzen",
+      "text": "die Katzen",
+      "file": "audio/de/die-katzen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:41.955Z",
+      "sha256": "d02cc1434c436c0fab413e5717b0ab8c78fda52cb9c34c6cc8693b4ed1bb9650"
+    },
+    "die-baeren": {
+      "slug": "die-baeren",
+      "text": "die Bären",
+      "file": "audio/de/die-baeren.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:42.391Z",
+      "sha256": "a809f6456ea9fa2cb7403b622dc9eed207592d3b470fbf3176223689406768ac"
+    },
+    "die-elefanten": {
+      "slug": "die-elefanten",
+      "text": "die Elefanten",
+      "file": "audio/de/die-elefanten.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:43.091Z",
+      "sha256": "610dea8c05be47cd7f9b63e3c199b563ab81c4037686c4bc1d571ba64be26bb2"
+    },
+    "der-elefant": {
+      "slug": "der-elefant",
+      "text": "der Elefant",
+      "file": "audio/de/der-elefant.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:43.174Z",
+      "sha256": "8f69689dd498c79847a7d311ee5a3bb9b47db2c3e0d0d3d6b31a6f063e8e60e9"
+    },
+    "der-affe": {
+      "slug": "der-affe",
+      "text": "der Affe",
+      "file": "audio/de/der-affe.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:44.156Z",
+      "sha256": "afa63351732bb9a756cfc6af18949132400f44ae282627ce0f4f305df7e07c7a"
+    },
+    "die-affen": {
+      "slug": "die-affen",
+      "text": "die Affen",
+      "file": "audio/de/die-affen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:44.242Z",
+      "sha256": "d92cce739546da0e8a5eb7b082fe4e9d797a2efb2b7b5e02a35c93e80bb6dbd4"
+    },
+    "der-pinguin": {
+      "slug": "der-pinguin",
+      "text": "der Pinguin",
+      "file": "audio/de/der-pinguin.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:44.520Z",
+      "sha256": "2955ada1154621b8239f9073fef709317038139e936241a7f63f17606b3f52df"
+    },
+    "die-biene": {
+      "slug": "die-biene",
+      "text": "die Biene",
+      "file": "audio/de/die-biene.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:45.426Z",
+      "sha256": "829be88f9ea7c7343fa900a31f25ad2527eed6eec6000504f788b69badb2e33c"
+    },
+    "die-pinguine": {
+      "slug": "die-pinguine",
+      "text": "die Pinguine",
+      "file": "audio/de/die-pinguine.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:45.522Z",
+      "sha256": "f26d3681ff995bf2f3cd4da6fd992c2393753399c78fc60c5480aa420a3153a2"
+    },
+    "die-bienen": {
+      "slug": "die-bienen",
+      "text": "die Bienen",
+      "file": "audio/de/die-bienen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:46.426Z",
+      "sha256": "1cef656e62ef648752f322acb215d791d8a7d4c7915ffd199ce0a0abde1f0763"
+    },
+    "die-spinne": {
+      "slug": "die-spinne",
+      "text": "die Spinne",
+      "file": "audio/de/die-spinne.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:46.529Z",
+      "sha256": "3b642f1c3239476d4c1d5ad2b9bc45d6a5ef85cf5b9d766da52a0d5905cc1ba5"
+    },
+    "die-spinnen": {
+      "slug": "die-spinnen",
+      "text": "die Spinnen",
+      "file": "audio/de/die-spinnen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:46.831Z",
+      "sha256": "86b144a2fd5c37a128d681e65a1aa242f79e9df811dfc65aae150e65ba12dfc6"
+    },
+    "der-wolf": {
+      "slug": "der-wolf",
+      "text": "der Wolf",
+      "file": "audio/de/der-wolf.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:47.724Z",
+      "sha256": "3bfa30cde85ea33174f81e36fceee20ce0a6eeea6f52314f81c9b6d1fe0c9ef3"
+    },
+    "die-woelfe": {
+      "slug": "die-woelfe",
+      "text": "die Wölfe",
+      "file": "audio/de/die-woelfe.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:47.824Z",
+      "sha256": "52961c4c7b610e6a5297627fa2d954d08952e5fdf7030b3578369d1d72cb93b8"
+    },
+    "die-fuechse": {
+      "slug": "die-fuechse",
+      "text": "die Füchse",
+      "file": "audio/de/die-fuechse.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:48.589Z",
+      "sha256": "650be279c37eba31227b8e8a081b721e5f289e8c4fb512e72ebac90d06a570f0"
+    },
+    "der-fuchs": {
+      "slug": "der-fuchs",
+      "text": "der Fuchs",
+      "file": "audio/de/der-fuchs.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:48.684Z",
+      "sha256": "82353c9171b98c2b402bc6adc3f9231dcd61a7e0bcb188ea930e76e43d0e584b"
+    },
+    "der-hase": {
+      "slug": "der-hase",
+      "text": "der Hase",
+      "file": "audio/de/der-hase.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:49.028Z",
+      "sha256": "b44bf3a671bb96ec1835f7e36661683cbbb361239c3fdca4cb183a1d809ce13a"
+    },
+    "die-hasen": {
+      "slug": "die-hasen",
+      "text": "die Hasen",
+      "file": "audio/de/die-hasen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:49.880Z",
+      "sha256": "623349764aa8aac716244e1950c0fa1575568e0d85b9278243f883256df2f575"
+    },
+    "die-kuh": {
+      "slug": "die-kuh",
+      "text": "die Kuh",
+      "file": "audio/de/die-kuh.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:50.068Z",
+      "sha256": "a11422d2b2724fcb5aa4c2c9a051f7c12d03688553c2b1ac675a8fccbbac2da0"
+    },
+    "die-kuehe": {
+      "slug": "die-kuehe",
+      "text": "die Kühe",
+      "file": "audio/de/die-kuehe.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:50.965Z",
+      "sha256": "fcbc7ee704dc002db96cc4a04efc6528341ac842f6d44c5db9ffbbf32d001bf5"
+    },
+    "das-schaf": {
+      "slug": "das-schaf",
+      "text": "das Schaf",
+      "file": "audio/de/das-schaf.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:51.046Z",
+      "sha256": "86a817c377265e16f05f18f1c566e7a96931b125f7290b4bf19ebf79dbf8e778"
+    },
+    "die-schafe": {
+      "slug": "die-schafe",
+      "text": "die Schafe",
+      "file": "audio/de/die-schafe.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:51.242Z",
+      "sha256": "bbb887d5dcd813360c602f6ab40dc86fa993d92cdfc061e33507e450124e03c9"
+    },
+    "die-ente": {
+      "slug": "die-ente",
+      "text": "die Ente",
+      "file": "audio/de/die-ente.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:52.085Z",
+      "sha256": "2e36565fccb40c09483d448879ae35aea381e4163df9074c38a45c959c666bc1"
+    },
+    "die-enten": {
+      "slug": "die-enten",
+      "text": "die Enten",
+      "file": "audio/de/die-enten.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:52.353Z",
+      "sha256": "ccac903d8032c38d8aa57e3d4d0120c690d1670b6cf79a3dd2890e3d036d5a09"
+    },
+    "der-jaguar": {
+      "slug": "der-jaguar",
+      "text": "der Jaguar",
+      "file": "audio/de/der-jaguar.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:53.245Z",
+      "sha256": "4100c3284f6bb4b0a33fab609a400cce61a3ff4cba1aaf5d2210d931b210b388"
+    },
+    "die-jaguare": {
+      "slug": "die-jaguare",
+      "text": "die Jaguare",
+      "file": "audio/de/die-jaguare.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:53.355Z",
+      "sha256": "cc1732aab8c7c6d46fc23ad5e348d1f503af445a25d6a8b9d72eb111bdd7b890"
+    },
+    "der-luchs": {
+      "slug": "der-luchs",
+      "text": "der Luchs",
+      "file": "audio/de/der-luchs.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:53.605Z",
+      "sha256": "4ff225c6473bea0d46ffbaab5eccbdf944358ba01641e571f5833a258c1fab7b"
+    },
+    "die-luchse": {
+      "slug": "die-luchse",
+      "text": "die Luchse",
+      "file": "audio/de/die-luchse.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:54.138Z",
+      "sha256": "890a27aeac4433dabb2a6300a9119eae65352f1495d7f0990516a225083b7250"
+    },
+    "der-krebs": {
+      "slug": "der-krebs",
+      "text": "der Krebs",
+      "file": "audio/de/der-krebs.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:54.579Z",
+      "sha256": "12b6b6e31d2385bc8e13655b137c6b5edd932198216ed9e9004488ed2b18665b"
+    },
+    "die-krebse": {
+      "slug": "die-krebse",
+      "text": "die Krebse",
+      "file": "audio/de/die-krebse.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:55.573Z",
+      "sha256": "7fbd4f921a5eadebf5dcd0da8cfa14d562329051cd49cd813b51df907e8e102c"
+    },
+    "die-qualle": {
+      "slug": "die-qualle",
+      "text": "die Qualle",
+      "file": "audio/de/die-qualle.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:55.659Z",
+      "sha256": "a48d99e7f1ac9e46635b6be531cd74537f4e52c28e6ec4db2b2879831c7de2b2"
+    },
+    "die-quallen": {
+      "slug": "die-quallen",
+      "text": "die Quallen",
+      "file": "audio/de/die-quallen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:55.740Z",
+      "sha256": "7ac7c7e9d3091cf304d253db1804e5fa1a8e8d3c1a37146833680506f790b687"
+    },
+    "der-yak": {
+      "slug": "der-yak",
+      "text": "der Yak",
+      "file": "audio/de/der-yak.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:56.268Z",
+      "sha256": "f6f6f652ea2b912958a8aa0a67e8b8aeb4fc2bead95d5ec3229fd7c091faf498"
+    },
+    "die-yaks": {
+      "slug": "die-yaks",
+      "text": "die Yaks",
+      "file": "audio/de/die-yaks.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:56.836Z",
+      "sha256": "2589f93911c69e54c2e4407d49c4ac4b7970ba8bbf98b0c5a3ec6d182c1692fb"
+    },
+    "die-laus": {
+      "slug": "die-laus",
+      "text": "die Laus",
+      "file": "audio/de/die-laus.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:57.727Z",
+      "sha256": "128dfaaa611e50d4249785bf8c53eb956496c17a716d729c875014b31f188a72"
+    },
+    "die-laeuse": {
+      "slug": "die-laeuse",
+      "text": "die Läuse",
+      "file": "audio/de/die-laeuse.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:57.943Z",
+      "sha256": "fd29ed56fcc0fd0f48fea2e0ae0e3d3d5ca164263b17b8cface2d829b24ec6aa"
+    },
+    "der-apfelbaum": {
+      "slug": "der-apfelbaum",
+      "text": "der Apfelbaum",
+      "file": "audio/de/der-apfelbaum.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:58.027Z",
+      "sha256": "50ced4ff00d722392fef6c03aaa30c21a318643854b65730397ee0823ec74d5f"
+    },
+    "die-apfelbaeume": {
+      "slug": "die-apfelbaeume",
+      "text": "die Apfelbäume",
+      "file": "audio/de/die-apfelbaeume.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:58.557Z",
+      "sha256": "05bfc8abb3c1e29865c38886a25bb2fe99125c8bc9094b3134b92f3f276082dd"
+    },
+    "die-fichte": {
+      "slug": "die-fichte",
+      "text": "die Fichte",
+      "file": "audio/de/die-fichte.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:34:59.262Z",
+      "sha256": "e1230a858db82e26e96988639204dd71fa42358f5e6bbd268f791889328c0bf7"
+    },
+    "die-fichten": {
+      "slug": "die-fichten",
+      "text": "die Fichten",
+      "file": "audio/de/die-fichten.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:00.035Z",
+      "sha256": "809fc862f439800dd0418d474392a52b13ad1fcc132d3c2cc14d63d577a701e5"
+    },
+    "der-kirschbaum": {
+      "slug": "der-kirschbaum",
+      "text": "der Kirschbaum",
+      "file": "audio/de/der-kirschbaum.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:00.208Z",
+      "sha256": "3bc1e6375edacba557b94ce417b0170b084096d6a9f7af4553f0471ab9a16a56"
+    },
+    "die-kirschbaeume": {
+      "slug": "die-kirschbaeume",
+      "text": "die Kirschbäume",
+      "file": "audio/de/die-kirschbaeume.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:00.414Z",
+      "sha256": "c1dd2946daee58e7b372c54c525a66e1c0274007092ae5da54897b4acaa7b61f"
+    },
+    "der-baum": {
+      "slug": "der-baum",
+      "text": "der Baum",
+      "file": "audio/de/der-baum.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:00.804Z",
+      "sha256": "7e9d1ee386cb14d4e81355d0941e70542e68974bdd4e3384eda45e9ab41ffe95"
+    },
+    "die-baeume": {
+      "slug": "die-baeume",
+      "text": "die Bäume",
+      "file": "audio/de/die-baeume.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:01.560Z",
+      "sha256": "11c8feb391b666b4bdc11fcf8651c539e5bb18c6828071e8eeb03e84e26b7d3b"
+    },
+    "der-pilz": {
+      "slug": "der-pilz",
+      "text": "der Pilz",
+      "file": "audio/de/der-pilz.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:02.431Z",
+      "sha256": "edced1adc6c4761cddb1c335c401e70b7647990ae7977364bdd86cc6f94e0b8d"
+    },
+    "die-blume": {
+      "slug": "die-blume",
+      "text": "die Blume",
+      "file": "audio/de/die-blume.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:02.523Z",
+      "sha256": "9e17317c7a1c31f6c1d656878dd777f6f5590095a23438dea4c808b2bd956cb1"
+    },
+    "die-blumen": {
+      "slug": "die-blumen",
+      "text": "die Blumen",
+      "file": "audio/de/die-blumen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:02.806Z",
+      "sha256": "931c52d32e780c660d812c6929655264a69ad8a4974215e9dc2bb67a9b597b84"
+    },
+    "die-pilze": {
+      "slug": "die-pilze",
+      "text": "die Pilze",
+      "file": "audio/de/die-pilze.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:03.098Z",
+      "sha256": "dfdb74114b4cc9bdac94fcd2cbf0687cc9056f9b1bda4bca84de35409f2cda8e"
+    },
+    "die-banane": {
+      "slug": "die-banane",
+      "text": "die Banane",
+      "file": "audio/de/die-banane.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:03.917Z",
+      "sha256": "82020b95d677efeeb20a1d64e18a1b4e21466837c6b51f451750ddfa44572390"
+    },
+    "die-bananen": {
+      "slug": "die-bananen",
+      "text": "die Bananen",
+      "file": "audio/de/die-bananen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:04.533Z",
+      "sha256": "e0697756fed9ff051d2000dfcfd96958a7faaecf3ae34da53fcfbca0a852e6fe"
+    },
+    "die-erdbeere": {
+      "slug": "die-erdbeere",
+      "text": "die Erdbeere",
+      "file": "audio/de/die-erdbeere.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:04.659Z",
+      "sha256": "cb1f3d1e17d59fd8ac433ca5fbd836b5e21f857f25042be6b9ff1a90314b4e0d"
+    },
+    "die-erdbeeren": {
+      "slug": "die-erdbeeren",
+      "text": "die Erdbeeren",
+      "file": "audio/de/die-erdbeeren.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:04.853Z",
+      "sha256": "2b0f2ba47987ba49f809fdc407ecfc73525575d5c640538be2b943da7badb9b0"
+    },
+    "das-heft": {
+      "slug": "das-heft",
+      "text": "das Heft",
+      "file": "audio/de/das-heft.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:05.171Z",
+      "sha256": "85962b525a2e6ae671b4c7a8da4b9d04113353530b83ae4ad292005825246ac3"
+    },
+    "die-hefte": {
+      "slug": "die-hefte",
+      "text": "die Hefte",
+      "file": "audio/de/die-hefte.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:06.056Z",
+      "sha256": "3a02231d591a9f3743a6c446dff10a0a7bffa795a37e5b776d99736a5b632d05"
+    },
+    "der-bleistift": {
+      "slug": "der-bleistift",
+      "text": "der Bleistift",
+      "file": "audio/de/der-bleistift.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:06.964Z",
+      "sha256": "d175e456803caad821e175a720a6e6d3a6ecae6b80fa88c6bcb651751591a5cb"
+    },
+    "der-fueller": {
+      "slug": "der-fueller",
+      "text": "der Füller",
+      "file": "audio/de/der-fueller.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:07.052Z",
+      "sha256": "a3eac59e18109d4b9042a4a570e92645f9c4a82342971bdbfe954c7ca02b4c45"
+    },
+    "die-bleistifte": {
+      "slug": "die-bleistifte",
+      "text": "die Bleistifte",
+      "file": "audio/de/die-bleistifte.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:07.214Z",
+      "sha256": "f2f66b4d9a62e2e4bdb01f4da2081fe4f4e57def365b97bd1fc88b573859861f"
+    },
+    "die-fueller": {
+      "slug": "die-fueller",
+      "text": "die Füller",
+      "file": "audio/de/die-fueller.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:07.487Z",
+      "sha256": "2d65d105b7cc6ea4aad1a0afce91bfb9963d68e855c01e546c603c27efb4ace9"
+    },
+    "das-motorrad": {
+      "slug": "das-motorrad",
+      "text": "das Motorrad",
+      "file": "audio/de/das-motorrad.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:08.540Z",
+      "sha256": "2dea2016d52b3e07912c423e01a795b8b5f6495878d708fd04ede68d2f72fb9a"
+    },
+    "die-motorraeder": {
+      "slug": "die-motorraeder",
+      "text": "die Motorräder",
+      "file": "audio/de/die-motorraeder.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:09.378Z",
+      "sha256": "0032dd1daa98985a6c2f9b4a86dd4492cc94c6e8250a9e2b57295cf370433771"
+    },
+    "der-schulbus": {
+      "slug": "der-schulbus",
+      "text": "der Schulbus",
+      "file": "audio/de/der-schulbus.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:09.650Z",
+      "sha256": "a5a236c56fd90f00ed6544f3a2121e51730748f5cb4782a84ccf4db9b491dc58"
+    },
+    "die-schulbusse": {
+      "slug": "die-schulbusse",
+      "text": "die Schulbusse",
+      "file": "audio/de/die-schulbusse.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:09.782Z",
+      "sha256": "f53ebede26dee14683f2c01f633fb687c315ce3cfb8f27138a55932d555b5ea6"
+    },
+    "der-roller": {
+      "slug": "der-roller",
+      "text": "der Roller",
+      "file": "audio/de/der-roller.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:09.871Z",
+      "sha256": "814c95a3446609473660cd7b0dab3a3060e795d25b3ea80efc88110db4fdab69"
+    },
+    "die-roller": {
+      "slug": "die-roller",
+      "text": "die Roller",
+      "file": "audio/de/die-roller.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:10.962Z",
+      "sha256": "4c69972ff43b56308b9324a37b486e526160ba0896bb2a65ddad4dfa42400ab1"
+    },
+    "der-zug": {
+      "slug": "der-zug",
+      "text": "der Zug",
+      "file": "audio/de/der-zug.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:11.776Z",
+      "sha256": "4df5243fb028ae912622490a4092e56b7462cafe509e82747696f9e3c80fdf32"
+    },
+    "das-fahrrad": {
+      "slug": "das-fahrrad",
+      "text": "das Fahrrad",
+      "file": "audio/de/das-fahrrad.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:11.855Z",
+      "sha256": "1fe89558818f43f12272f5abaa1ecfd7e3ab7d8c29a1c1c2a9f0f6e149a4dda7"
+    },
+    "die-fahrraeder": {
+      "slug": "die-fahrraeder",
+      "text": "die Fahrräder",
+      "file": "audio/de/die-fahrraeder.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:12.030Z",
+      "sha256": "053321f6315fc3ce148c0cb462e9bb515f5720e90798cda6e43de5ef4e98df98"
+    },
+    "die-zuege": {
+      "slug": "die-zuege",
+      "text": "die Züge",
+      "file": "audio/de/die-zuege.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:12.107Z",
+      "sha256": "fe13302179ea9629054f54d366462eeaec33a8906dc4dfe57a6b97cba146eb28"
+    },
+    "die-sonne": {
+      "slug": "die-sonne",
+      "text": "die Sonne",
+      "file": "audio/de/die-sonne.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:13.170Z",
+      "sha256": "570a5e68bef7497e0c641513b4f92a69f39443c223e50b0760c197653710d2fb"
+    },
+    "der-mond": {
+      "slug": "der-mond",
+      "text": "der Mond",
+      "file": "audio/de/der-mond.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:14.068Z",
+      "sha256": "0eddd552f8979d680bf91354df68ca9494e92a26bb7bff97005d5c41b0c69acc"
+    },
+    "die-sonnen": {
+      "slug": "die-sonnen",
+      "text": "die Sonnen",
+      "file": "audio/de/die-sonnen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:14.149Z",
+      "sha256": "913ecc159284695836a5d84b1aba48df87a5600d9387dc42da5fe68cbfdd22bc"
+    },
+    "der-stern": {
+      "slug": "der-stern",
+      "text": "der Stern",
+      "file": "audio/de/der-stern.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:14.340Z",
+      "sha256": "469a7d46bb6302cbc7593fa938dac8d9d410ebe4a09cae7bee590ba72aca76e7"
+    },
+    "die-monde": {
+      "slug": "die-monde",
+      "text": "die Monde",
+      "file": "audio/de/die-monde.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:14.441Z",
+      "sha256": "020a3e15b9ffde2b8f9da06b1835d829cc9cc7dfeb79dcfb5489ce7e245c6295"
+    },
+    "die-sterne": {
+      "slug": "die-sterne",
+      "text": "die Sterne",
+      "file": "audio/de/die-sterne.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-11-29T12:35:15.447Z",
+      "sha256": "ea40bf3e81b00cd85d61ebaf1da16dc33c438e7277e21939fb64464173e404db"
     }
   },
-  "updatedAt": "2026-11-27T17:36:31.071Z"
+  "updatedAt": "2026-11-29T12:35:15.447Z"
 }
