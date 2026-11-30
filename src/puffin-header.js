@@ -350,25 +350,92 @@
         flex-shrink: 0;
       }
 
-      /* Mobile responsive (412x915): ZERO horizontal overflow on BOTH hero & subpage headers */
+      /* Wide Desktop (> 1180px): single crisp row [Brand] [Nav Tabs] [PuffinLogin] */
+      @media (min-width: 1181px) {
+        header.puffin-sub-header,
+        header.hero-banner .hero-top-bar {
+          flex-wrap: nowrap !important;
+          gap: 8px !important;
+        }
+        header.puffin-sub-header .brand,
+        header.hero-banner .hero-top-bar .brand {
+          order: 1 !important;
+          flex-shrink: 0 !important;
+        }
+        header.puffin-sub-header .nav-tabs,
+        header.hero-banner .hero-top-bar .nav-tabs {
+          order: 2 !important;
+          flex: 0 1 auto !important;
+          flex-wrap: nowrap !important;
+        }
+        header.puffin-sub-header .nav-actions,
+        header.hero-banner .hero-top-bar .nav-actions {
+          order: 3 !important;
+          flex-shrink: 0 !important;
+        }
+      }
+
+      /* Split-Screen Desktop, Tablet & Mobile (<= 1180px):
+         Row 1 = .brand (left, order:1) + .nav-actions / puffin-login (right, order:2)
+         Row 2 = .nav-tabs centered full-width pill bar (order:3, flex: 1 0 100%) */
+      @media (max-width: 1180px) {
+        header.puffin-sub-header,
+        header.hero-banner .hero-top-bar {
+          flex-wrap: wrap !important;
+          align-items: center !important;
+          gap: 6px 8px !important;
+        }
+        header.puffin-sub-header .brand {
+          order: 1 !important;
+          flex: 0 1 auto !important;
+          min-width: 0;
+        }
+        header.puffin-sub-header .nav-actions {
+          order: 2 !important;
+          margin-left: auto !important;
+          flex-wrap: nowrap !important;
+          flex-shrink: 0 !important;
+        }
+        header.puffin-sub-header .nav-tabs {
+          order: 3 !important;
+          flex: 1 0 100% !important;
+          width: 100% !important;
+          flex-wrap: wrap !important;
+          justify-content: center !important;
+          border-radius: 14px !important;
+          overflow: visible !important;
+        }
+        header.hero-banner .hero-top-bar .brand {
+          order: 1 !important;
+          flex: 0 1 auto !important;
+          min-width: 0;
+        }
+        header.hero-banner .hero-top-bar .nav-actions {
+          order: 2 !important;
+          margin-left: auto !important;
+          flex-wrap: nowrap !important;
+          flex-shrink: 0 !important;
+        }
+        header.hero-banner .hero-top-bar .nav-tabs {
+          order: 3 !important;
+          flex: 1 0 100% !important;
+          width: 100% !important;
+          flex-wrap: wrap !important;
+          justify-content: center !important;
+          border-radius: 14px !important;
+          overflow: visible !important;
+        }
+      }
+
+      /* Mobile compact tweaks (<= 759px, e.g. 412x915) */
       @media (max-width: 759px) {
         header.puffin-sub-header {
           padding: 8px 10px !important;
           gap: 6px !important;
         }
-        header.puffin-sub-header .brand {
-          flex: 1 1 auto;
-          min-width: 0;
-        }
         header.puffin-sub-header .nav-actions {
-          margin-left: auto;
-        }
-        header.puffin-sub-header .nav-tabs {
-          order: 3;
-          width: 100%;
           flex-wrap: wrap !important;
-          justify-content: center;
-          border-radius: 14px !important;
+          justify-content: flex-end;
         }
         header.hero-banner {
           min-height: 175px !important;
@@ -380,14 +447,6 @@
         }
         header.hero-banner .hero-top-bar {
           gap: 6px !important;
-        }
-        header.hero-banner .nav-tabs {
-          order: 3;
-          width: 100%;
-          flex-wrap: wrap !important;
-          justify-content: center;
-          border-radius: 14px !important;
-          overflow: visible !important;
         }
         header.hero-banner .hero-flag {
           font-size: 1.6rem !important;
