@@ -1,0 +1,115 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+
+const GERMAN_DATA = require('../german-data.js');
+
+test('1. index.html is the Cartoon Kids Hub with Hero Language Banner, 4:3 NanoBanana cards, and Scopri vs Esame split', () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  assert.ok(html.includes('id="heroBanner"'), 'index.html must include clickable Hero Banner');
+  assert.ok(html.includes('Scopri &amp; Gioca'), 'index.html must include Scopri & Gioca mode');
+  assert.ok(html.includes('Esame Medaglia'), 'index.html must include Esame Medaglia mode');
+  assert.ok(html.includes('aspect-ratio: 4 / 3'), 'Hub cards must use uniform 4:3 aspect ratio');
+  assert.ok(html.includes('verbes.html'), 'French Verbs card must link to verbes.html');
+  assert.ok(html.includes('german.html?level=1'), 'German Articles card must link to german.html?level=1');
+  assert.ok(html.includes('ale-lang-switch'), 'index.html must listen to top-left FR/DE slider switches');
+
+  const expectedHubImages = [
+    'fr-numbers.jpg', 'fr-articles.jpg', 'fr-verbs.jpg', 'fr-objects.jpg', 'fr-colors.jpg',
+    'de-articles.jpg', 'de-plurals.jpg', 'de-categories.jpg', 'de-sounds.jpg', 'de-keyboard.jpg'
+  ];
+  for (const img of expectedHubImages) {
+    const p = path.join(ROOT_DIR, 'images', 'hub', img);
+    assert.ok(fs.existsSync(p), `Missing NanoBanana hub card image: images/hub/${img}`);
+    assert.ok(fs.statSync(p).size > 5000, `Hub card image images/hub/${img} is unexpectedly small`);
+  }
+});
+
+test('2. home.html is a synonym for index.html and Google-style /lang/*, /l/*, /french/*, /german/* routes exist', () => {
+  const homeHtml = fs.readFileSync(path.join(ROOT_DIR, 'home.html'), 'utf8');
+  assert.ok(homeHtml.includes('index.html'), 'home.html must redirect to index.html');
+
+  const requiredRoutes = [
+    'lang/fr/index.html',
+    'lang/de/index.html',
+    'l/fr/index.html',
+    'l/de/index.html',
+    'l/french/index.html',
+    'l/german/index.html',
+    'french/index.html',
+    'french/verbes/index.html',
+    'french/cards/index.html',
+    'french/quiz/index.html',
+    'french/seby/index.html',
+    'german/index.html',
+    'german/der-die-das/index.html',
+    'german/plurals/index.html',
+    'german/categories/index.html',
+    'german/sounds/index.html',
+    'german/keyboard/index.html'
+  ];
+
+  for (const rel of requiredRoutes) {
+    const full = path.join(ROOT_DIR, rel);
+    assert.ok(fs.existsSync(full), `Missing clean taxonomy route: ${rel}`);
+  }
+});
+
+test('3. Every sub-page provides a 1-tap Home link back to the Cartoon Hub and das (Neutrum) is boring grey', () => {
+  for (const page of ['verbes.html', 'cards.html', 'grid.html', 'quiz.html', 'seby.html']) {
+    const html = fs.readFileSync(path.join(ROOT_DIR, page), 'utf8');
+    assert.ok(html.includes('href="index.html?lang=fr"'), `${page} must include Home link to index.html?lang=fr`);
+    assert.ok(html.includes('href="verbes.html"'), `${page} must link Coniugazioni to verbes.html`);
+  }
+
+  const germanHtml = fs.readFileSync(path.join(ROOT_DIR, 'german.html'), 'utf8');
+  assert.ok(germanHtml.includes('href="index.html?lang=de"'), 'german.html must include Home link to index.html?lang=de');
+  assert.equal(GERMAN_DATA.GERMAN_ARTICLES.das.color, '#475569', 'das (Neutrum) must be neutral grey (#475569)');
+  assert.equal(GERMAN_DATA.GERMAN_ARTICLES.das.bg, '#e2e8f0', 'das (Neutrum) background must be neutral grey (#e2e8f0)');
+});
+
+test('4. TDD: FR/DE/IT top-left slider routing never kicks user off active language page and routes cleanly between languages', () => {
+  const { resolveLangSwitchTarget } = require('../profile-switcher.js');
+  assert.equal(typeof resolveLangSwitchTarget, 'function', 'profile-switcher.js must export resolveLangSwitchTarget');
+
+  // Staying on same language subpage must be a no-op (null) — NEVER kick user out!
+  assert.equal(resolveLangSwitchTarget('/german.html', '', 'de'), null);
+  assert.equal(resolveLangSwitchTarget('/seby.html', '', 'fr'), null);
+  assert.equal(resolveLangSwitchTarget('/verbes.html', '', 'fr'), null);
+  assert.equal(resolveLangSwitchTarget('/cards.html', '', 'fr'), null);
+  assert.equal(resolveLangSwitchTarget('/italian.html', '', 'it'), null);
+
+  // Switching to a different language from a subpage routes to that language Hub
+  assert.equal(resolveLangSwitchTarget('/seby.html', '', 'de'), 'index.html?lang=de');
+  assert.equal(resolveLangSwitchTarget('/german.html', '', 'fr'), 'index.html?lang=fr');
+  assert.equal(resolveLangSwitchTarget('/german.html', '', 'it'), 'index.html?lang=it');
+
+  // On Home (index.html / /), switching returns 'in-place' so Home updates without reload
+  assert.equal(resolveLangSwitchTarget('/index.html', '?lang=fr', 'de'), 'in-place');
+  assert.equal(resolveLangSwitchTarget('/', '', 'de'), 'in-place');
+  assert.equal(resolveLangSwitchTarget('/index.html', '?lang=de', 'de'), null);
+});
+
+test('5. TDD: seby.html only submits PuffinLogin score at round completion (never on every single number/question!)', () => {
+  const sebyHtml = fs.readFileSync(path.join(ROOT_DIR, 'seby.html'), 'utf8');
+  const calls = [...sebyHtml.matchAll(/submitPuffinScore\s*\(/g)];
+  // Only 1 definition + 1 end-of-round call (never 6 per-question calls!)
+  assert.ok(
+    calls.length <= 2,
+    `Expected submitPuffinScore to be called only once at round end (<=2 total occurrences incl. def), found ${calls.length}`
+  );
+});
+
+test('6. TDD: index.html uses PuffinLingua branding and preserves monochrome SVG contextual nav-tabs in header', () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  assert.ok(html.includes('PuffinLingua'), 'index.html must use inclusive PuffinLingua branding');
+  assert.ok(html.includes('class="nav-tabs"'), 'index.html must keep the contextual monochrome SVG nav-tabs in header');
+});

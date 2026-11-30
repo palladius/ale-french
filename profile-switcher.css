@@ -1,10 +1,10 @@
 /* profile-switcher.css - Stili per il selettore profilo Ale vs Seby e switch lingua FR/DE */
 
-/* Top-Left Sliding Language Switcher (FR <-> DE) */
+/* Top-Left Sliding Language Switcher (FR | DE | IT) */
 .lang-slider {
   position: relative;
   display: inline-grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   align-items: center;
   background: #e2e8f0;
   padding: 3px;
@@ -19,7 +19,7 @@
   position: absolute;
   top: 3px;
   left: 3px;
-  width: calc(50% - 3px);
+  width: calc(33.333% - 2px);
   height: calc(100% - 6px);
   border-radius: 999px;
   background: #ffffff;
@@ -32,6 +32,32 @@
   transform: translateX(100%);
   background: #fffbeb;
 }
+
+.lang-slider.is-it .lang-slider-thumb {
+  transform: translateX(200%);
+  background: #ecfdf5;
+}
+
+/* Compact hierarchical breadcrumb strip below header on sub-pages */
+.puffin-breadcrumbs {
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 4px 14px;
+  font-size: 0.78rem;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.puffin-breadcrumbs a {
+  color: #334155;
+  text-decoration: none;
+  font-weight: 600;
+}
+.puffin-breadcrumbs a:hover { color: #2563eb; text-decoration: underline; }
+.puffin-breadcrumbs .crumb-sep { opacity: 0.5; }
+.puffin-breadcrumbs .crumb-current { color: #0f172a; font-weight: 700; }
 
 .lang-slider-btn {
   position: relative;

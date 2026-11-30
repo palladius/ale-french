@@ -18,8 +18,8 @@
       --der-bg: #dbeafe;
       --die-color: #db2777;
       --die-bg: #fce7f3;
-      --das-color: #16a34a;
-      --das-bg: #dcfce7;
+      --das-color: #475569;
+      --das-bg: #e2e8f0;
       --plural-color: #dc2626;
       --plural-bg: #fee2e2;
       --text: #0f172a;
@@ -410,8 +410,8 @@
     .noun-card.art-der:hover { border-color: var(--der-color); background: linear-gradient(180deg, #eff6ff 0%, #ffffff 42%); }
     .noun-card.art-die { border-color: #f9a8d4; }
     .noun-card.art-die:hover { border-color: var(--die-color); background: linear-gradient(180deg, #fdf2f8 0%, #ffffff 42%); }
-    .noun-card.art-das { border-color: #86efac; }
-    .noun-card.art-das:hover { border-color: var(--das-color); background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 42%); }
+    .noun-card.art-das { border-color: #94a3b8; }
+    .noun-card.art-das:hover { border-color: var(--das-color); background: linear-gradient(180deg, #f1f5f9 0%, #ffffff 42%); }
 
     /* Hover-to-reveal mystery mode in Level 0 (ON by default) */
     .explore-grid.hover-quiz .noun-card { border-color: #e2e8f0 !important; background: #ffffff; }
@@ -420,7 +420,7 @@
     .explore-grid.hover-quiz .noun-card.art-die:hover,
     .explore-grid.hover-quiz .noun-card.art-die.revealed { border-color: var(--die-color) !important; background: linear-gradient(180deg, #fdf2f8 0%, #ffffff 42%); }
     .explore-grid.hover-quiz .noun-card.art-das:hover,
-    .explore-grid.hover-quiz .noun-card.art-das.revealed { border-color: var(--das-color) !important; background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 42%); }
+    .explore-grid.hover-quiz .noun-card.art-das.revealed { border-color: var(--das-color) !important; background: linear-gradient(180deg, #f1f5f9 0%, #ffffff 42%); }
     .explore-grid.hover-quiz .noun-card .art-real { display: none; }
     .explore-grid.hover-quiz .noun-card .art-mystery { display: inline-block; }
     .explore-grid.hover-quiz .noun-card .noun-plural,
@@ -572,7 +572,7 @@
 
     .dz-der { background: var(--der-bg); color: var(--der-color); border-color: #93c5fd; }
     .dz-die { background: var(--die-bg); color: var(--die-color); border-color: #f9a8d4; }
-    .dz-das { background: var(--das-bg); color: var(--das-color); border-color: #86efac; }
+    .dz-das { background: var(--das-bg); color: var(--das-color); border-color: #94a3b8; }
 
     .feedback-banner {
       max-width: 580px;
@@ -753,6 +753,7 @@
     </div>
 
     <div class="nav-tabs" id="germanNavTabs">
+      <a href="index.html?lang=de" class="nav-tab">Home</a>
       <button type="button" class="nav-tab active" data-nav-level="0">Esplora</button>
       <button type="button" class="nav-tab" data-nav-level="1">der/die/das</button>
       <button type="button" class="nav-tab" data-nav-level="2">Categorie</button>
@@ -1531,15 +1532,19 @@
         `;
 
         wireStudioBar();
+        let answered = false;
         stage.querySelectorAll('.phonics-tile').forEach((tile) => {
           tile.addEventListener('click', () => {
+            if (answered) return;
             const idx = Number(tile.dataset.idx);
+            if (state.l4Picked.has(idx)) return;
             const fb = document.getElementById('fbL4');
             const phrase = `${n.article} ${n.singular}`;
             if (tile.dataset.type === targetType) {
               state.l4Picked.add(idx);
               tile.classList.add('picked-ok');
               if (state.l4Picked.size >= expectedIndices.length) {
+                answered = true;
                 recordExamAttempt(true, n, phrase, 'l4-phonics', tile.textContent);
                 fb.className = 'feedback-banner ok';
                 fb.innerHTML = `✅ Grandissimo! Tutti i <b>${targetLabel}</b> trovati!`;
@@ -1718,8 +1723,19 @@
 
       updateFilterCounts();
       saveProgress();
-      prepareDeckForLevel();
-      renderStage();
+      const urlParams = new URLSearchParams(window.location.search);
+      const initLevel = Number(urlParams.get('level'));
+      const initSub = urlParams.get('sub');
+      if (!Number.isNaN(initLevel) && initLevel >= 0 && initLevel <= 5) {
+        selectLevel(initLevel);
+        if (initLevel === 3 && initSub === 'grid') {
+          state.l3Mode = 'grid';
+          renderStage();
+        }
+      } else {
+        prepareDeckForLevel();
+        renderStage();
+      }
     })();
   </script>
 </body>

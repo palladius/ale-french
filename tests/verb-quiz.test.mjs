@@ -16,8 +16,8 @@ test('1. verbs.json contains 26 conjugable verbs and 20 objects without conjugat
   assert.equal(objects.length, 20);
 });
 
-test('2. index.html filters conjugable verbs for quiz & sidebar, wraps header, includes smart accent bar and 10-question progress bar', () => {
-  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+test('2. verbes.html filters conjugable verbs for quiz & sidebar, wraps header, includes smart accent bar and 10-question progress bar', () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'verbes.html'), 'utf8');
   assert.match(html, /function getConjugableVerbs\(\)/);
   assert.match(html, /const pool = getConjugableVerbs\(\);/);
   assert.doesNotMatch(html, /tu \+ s'habiller = \?/);

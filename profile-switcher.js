@@ -263,6 +263,104 @@
     `;
   }
 
+  // Pure, testable language routing & breadcrumb helpers (used by both browser and Node TDD tests)
+  function detectPageLang(pathname, search) {
+    const p = String(pathname || '');
+    const qs = new URLSearchParams(String(search || ''));
+    const qLang = qs.get('lang');
+    const isHome = p === '/' || p.endsWith('/index.html') || p === 'index.html' || p.endsWith('/ale-french') || p.endsWith('/ale-french/');
+    if (isHome) {
+      if (qLang === 'de') return 'de';
+      if (qLang === 'it') return 'it';
+      return 'fr';
+    }
+    if (p.endsWith('german.html') || p.includes('/german/') || p.includes('/l/de') || p.includes('/lang/de')) return 'de';
+    if (p.endsWith('italian.html') || p.includes('/italian/') || p.includes('/l/it') || p.includes('/lang/it')) return 'it';
+    return 'fr';
+  }
+
+  function resolveLangSwitchTarget(pathname, search, targetLang) {
+    const p = String(pathname || '');
+    const currentLang = detectPageLang(p, search);
+    if (currentLang === targetLang) return null; // Never kick user off their current language!
+    const isHome = p === '/' || p.endsWith('/index.html') || p === 'index.html' || p.endsWith('/ale-french') || p.endsWith('/ale-french/');
+    if (isHome) return 'in-place';
+    return `index.html?lang=${targetLang}`;
+  }
+
+  function resolveBreadcrumbs(pathname, search) {
+    const p = String(pathname || '');
+    const qs = new URLSearchParams(String(search || ''));
+    const isHome = p === '/' || p.endsWith('/index.html') || p === 'index.html' || p.endsWith('/ale-french') || p.endsWith('/ale-french/');
+    if (isHome) return [];
+
+    if (p.endsWith('verbes.html')) {
+      return [
+        { label: 'PuffinLingua', href: 'index.html?lang=fr' },
+        { label: 'Français', href: 'index.html?lang=fr' },
+        { label: 'Verbes (Présent)', href: null }
+      ];
+    }
+    if (p.endsWith('cards.html')) {
+      return [
+        { label: 'PuffinLingua', href: 'index.html?lang=fr' },
+        { label: 'Français', href: 'index.html?lang=fr' },
+        { label: 'Flashcards 3D', href: null }
+      ];
+    }
+    if (p.endsWith('grid.html')) {
+      return [
+        { label: 'PuffinLingua', href: 'index.html?lang=fr' },
+        { label: 'Français', href: 'index.html?lang=fr' },
+        { label: 'Griglia 4x4', href: null }
+      ];
+    }
+    if (p.endsWith('quiz.html')) {
+      return [
+        { label: 'PuffinLingua', href: 'index.html?lang=fr' },
+        { label: 'Français', href: 'index.html?lang=fr' },
+        { label: 'Quiz Finale', href: null }
+      ];
+    }
+    if (p.endsWith('seby.html')) {
+      return [
+        { label: 'PuffinLingua', href: 'index.html?lang=fr' },
+        { label: 'Français', href: 'index.html?lang=fr' },
+        { label: 'Spazio Seby (A1)', href: null }
+      ];
+    }
+    if (p.endsWith('german.html')) {
+      const lv = qs.get('level');
+      const lvNames = { '0': 'Esplora', '1': 'der / die / das', '2': 'Categorie', '3': 'Plurali', '4': 'Laute', '5': 'Tastiera' };
+      const crumbs = [
+        { label: 'PuffinLingua', href: 'index.html?lang=de' },
+        { label: 'Deutsch', href: 'index.html?lang=de' }
+      ];
+      if (lv && lvNames[lv]) {
+        crumbs.push({ label: 'Nomen', href: 'german.html?level=0' });
+        crumbs.push({ label: lvNames[lv], href: null });
+      } else {
+        crumbs.push({ label: 'Nomen & Artikel', href: null });
+      }
+      return crumbs;
+    }
+    if (p.endsWith('italian.html')) {
+      return [
+        { label: 'PuffinLingua', href: 'index.html?lang=it' },
+        { label: 'Italiano', href: 'index.html?lang=it' },
+        { label: 'Verbi & Articoli', href: null }
+      ];
+    }
+    return [];
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { detectPageLang, resolveLangSwitchTarget, resolveBreadcrumbs };
+  }
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
+
   // Hook into PuffinLogin events
   window.addEventListener('puffin-user-changed', (e) => {
     const user = e.detail?.user;
@@ -287,49 +385,83 @@
     const brand = document.querySelector('header .brand') || document.querySelector('header');
     if (!brand) return;
 
-    const isGerman = window.location.pathname.endsWith('german.html');
+    const activeLang = detectPageLang(window.location.pathname, window.location.search);
     const slider = document.createElement('div');
     slider.id = 'lang-slider-control';
-    slider.className = `lang-slider ${isGerman ? 'is-de' : 'is-fr'}`;
+    slider.className = `lang-slider is-${activeLang}`;
     slider.setAttribute('role', 'group');
-    slider.setAttribute('aria-label', 'Scegli lingua: Francese o Tedesco');
+    slider.setAttribute('aria-label', 'Scegli lingua: Francese, Tedesco o Italiano');
     slider.innerHTML = `
       <span class="lang-slider-thumb" aria-hidden="true"></span>
-      <button type="button" class="lang-slider-btn ${!isGerman ? 'active' : ''}" data-lang="fr" title="Passa al Francese 🇫🇷">
+      <button type="button" class="lang-slider-btn ${activeLang === 'fr' ? 'active' : ''}" data-lang="fr" title="Francese 🇫🇷">
         <span class="lang-slider-flag">🇫🇷</span><span>FR</span>
       </button>
-      <button type="button" class="lang-slider-btn ${isGerman ? 'active' : ''}" data-lang="de" title="Passa al Tedesco 🇩🇪">
+      <button type="button" class="lang-slider-btn ${activeLang === 'de' ? 'active' : ''}" data-lang="de" title="Tedesco 🇩🇪">
         <span class="lang-slider-flag">🇩🇪</span><span>DE</span>
+      </button>
+      <button type="button" class="lang-slider-btn ${activeLang === 'it' ? 'active' : ''}" data-lang="it" title="Italiano 🇮🇹">
+        <span class="lang-slider-flag">🇮🇹</span><span>IT</span>
       </button>
     `;
 
     slider.querySelectorAll('.lang-slider-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const targetLang = btn.dataset.lang;
-        if (targetLang === 'de' && !isGerman) {
-          slider.classList.remove('is-fr');
-          slider.classList.add('is-de');
-          slider.querySelectorAll('.lang-slider-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === 'de'));
-          setTimeout(() => {
-            window.location.href = 'german.html';
-          }, 180);
-        } else if (targetLang === 'fr' && isGerman) {
-          slider.classList.remove('is-de');
-          slider.classList.add('is-fr');
-          slider.querySelectorAll('.lang-slider-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === 'fr'));
-          const dest = getActiveUser() === 'seby' ? 'seby.html' : 'index.html';
-          setTimeout(() => {
-            window.location.href = dest;
-          }, 180);
+        const dest = resolveLangSwitchTarget(window.location.pathname, window.location.search, targetLang);
+        if (!dest) return; // Already on this language!
+
+        slider.className = `lang-slider is-${targetLang}`;
+        slider.querySelectorAll('.lang-slider-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === targetLang));
+
+        if (dest === 'in-place') {
+          window.dispatchEvent(new CustomEvent('ale-lang-switch', { detail: { lang: targetLang } }));
+          return;
         }
+        setTimeout(() => {
+          window.location.href = dest;
+        }, 160);
       });
     });
+
+    const h1 = brand.querySelector('h1');
+    if (h1) {
+      h1.style.cursor = 'pointer';
+      h1.title = 'Torna alla Home PuffinLingua';
+      h1.addEventListener('click', () => {
+        window.location.href = `index.html?lang=${detectPageLang(window.location.pathname, window.location.search)}`;
+      });
+    }
 
     brand.insertBefore(slider, brand.firstChild);
   }
 
+  function ensureBreadcrumbs() {
+    if (document.getElementById('puffin-breadcrumbs')) return;
+    const crumbs = resolveBreadcrumbs(window.location.pathname, window.location.search);
+    if (!crumbs.length) return;
+    const header = document.querySelector('header');
+    if (!header) return;
+
+    const nav = document.createElement('nav');
+    nav.id = 'puffin-breadcrumbs';
+    nav.className = 'puffin-breadcrumbs';
+    nav.setAttribute('aria-label', 'Percorso di navigazione');
+    nav.innerHTML = crumbs
+      .map((c, idx) => {
+        const sep = idx > 0 ? '<span class="crumb-sep">›</span>' : '';
+        return c.href
+          ? `${sep}<a href="${c.href}">${c.label}</a>`
+          : `${sep}<span class="crumb-current">${c.label}</span>`;
+      })
+      .join('');
+    header.insertAdjacentElement('afterend', nav);
+  }
+
   const NAV_MONOCHROME_ICONS = {
-    'index.html': '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+    'index.html?lang=fr': '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+    'index.html?lang=de': '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+    'verbes.html': '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+    'index.html': '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
     'cards.html': '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="18" x="5" y="3" rx="2"/><path d="M9 7h6"/><path d="M9 11h6"/></svg>',
     'grid.html': '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>',
     'quiz.html': '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
@@ -368,6 +500,7 @@
 
     ensureLangSlider();
     upgradeNavIcons();
+    ensureBreadcrumbs();
     updateBadge();
     ensureLoveFooter();
     const defaults = getFrenchProfileDefaults();

@@ -179,7 +179,7 @@ test('3. playFrenchAudio plays MP3 when available AND falls back to French speec
 });
 
 test('4. All 5 HTML pages (including seby.html) load audio-player.js, escape apostrophes in onclick handlers, and play audio on card/quiz actions', () => {
-  const htmlFiles = ['index.html', 'cards.html', 'grid.html', 'quiz.html', 'seby.html'];
+  const htmlFiles = ['verbes.html', 'cards.html', 'grid.html', 'quiz.html', 'seby.html'];
   for (const file of htmlFiles) {
     const fullPath = path.join(ROOT_DIR, file);
     const html = fs.readFileSync(fullPath, 'utf8');

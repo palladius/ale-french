@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ale Italiano — Verbi &amp; Articoli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="profile-switcher.css">
+  <script type="module" src="./src/puffin-login.js"></script>
+  <style>
+    :root { --bg: #f1f5f9; --primary: #059669; --border: #cbd5e1; --text: #0f172a; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Fredoka', 'Lexend', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: white; border-bottom: 1.5px solid var(--border); padding: 4px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 40; min-height: 48px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand h1 { font-size: 1.08rem; font-weight: 700; color: #065f46; white-space: nowrap; }
+    .nav-tabs { display: flex; gap: 3px; background: #f1f5f9; padding: 3px; border-radius: 999px; border: 1px solid #e2e8f0; }
+    .nav-tab { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; text-decoration: none; color: #475569; border: none; background: transparent; cursor: pointer; font-family: inherit; }
+    .nav-tab.active { background: white; color: #059669; box-shadow: 0 2px 5px rgba(0,0,0,0.08); font-weight: 700; }
+    .nav-actions { display: flex; align-items: center; gap: 6px; }
+
+    main { max-width: 1120px; width: 100%; margin: 0 auto; padding: 14px 16px 36px; flex: 1; }
+    .verbs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .verb-card { background: white; border-radius: 20px; border: 2px solid #e2e8f0; padding: 14px; box-shadow: 0 8px 20px -6px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 8px; }
+    .verb-head { display: flex; align-items: center; gap: 12px; }
+    .verb-head img { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; border: 1px solid #e2e8f0; }
+    .verb-name { font-size: 1.25rem; font-weight: 700; color: #065f46; }
+    .verb-sub { font-size: 0.8rem; color: #64748b; }
+    .conj-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-size: 0.88rem; }
+    .conj-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 5px 8px; }
+    .conj-item b { color: #2563eb; }
+    .conj-item span { color: #0f172a; font-weight: 600; }
+
+    .exam-box { max-width: 580px; margin: 0 auto; background: white; border-radius: 22px; border: 2px solid #e2e8f0; padding: 20px; text-align: center; box-shadow: 0 10px 24px rgba(15,23,42,0.08); }
+    .exam-prompt { font-size: 1.7rem; font-weight: 700; margin: 12px 0; color: #0f172a; }
+    .exam-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    .opt-btn { padding: 14px; border-radius: 14px; border: 2px solid #cbd5e1; background: #f8fafc; font-family: inherit; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+    .opt-btn:hover { border-color: #059669; background: #ecfdf5; }
+    .opt-btn.ok { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .opt-btn.err { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    .fb { margin-top: 12px; font-weight: 700; min-height: 28px; }
+    footer { text-align: center; padding: 12px; color: #64748b; font-size: 0.8rem; border-top: 1px solid #e2e8f0; background: white; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Ale Italiano</h1>
+    </div>
+    <div class="nav-tabs" id="itNavTabs">
+      <a href="index.html?lang=it" class="nav-tab">Home</a>
+      <button type="button" class="nav-tab active" data-tab="verbs">Verbi (-are/-ere/-ire)</button>
+      <button type="button" class="nav-tab" data-tab="articles">Esame Articoli (il/lo/la/l')</button>
+    </div>
+    <div class="nav-actions">
+      <puffin-login id="puffin-widget" app-id="ale-french"></puffin-login>
+    </div>
+  </header>
+
+  <main id="stage"></main>
+  <footer></footer>
+
+  <script src="audio-player.js"></script>
+  <script src="telemetry.js"></script>
+  <script src="profile-switcher.js"></script>
+  <script>
+    (function () {
+      const IT_VERBS = [
+        { inf: 'guardare', group: '1ª (-are)', img: 'images/regarder.jpg', forms: ['io guardo', 'tu guardi', 'lui/lei guarda', 'noi guardiamo', 'voi guardate', 'loro guardano'] },
+        { inf: 'ascoltare', group: '1ª (-are)', img: 'images/ecouter.jpg', forms: ['io ascolto', 'tu ascolti', 'lui/lei ascolta', 'noi ascoltiamo', 'voi ascoltate', 'loro ascoltano'] },
+        { inf: 'cantare', group: '1ª (-are)', img: 'images/chanter.jpg', forms: ['io canto', 'tu canti', 'lui/lei canta', 'noi cantiamo', 'voi cantate', 'loro cantano'] },
+        { inf: 'mangiare', group: '1ª (-are)', img: 'images/manger.jpg', forms: ['io mangio', 'tu mangi', 'lui/lei mangia', 'noi mangiamo', 'voi mangiate', 'loro mangiano'] },
+        { inf: 'camminare', group: '1ª (-are)', img: 'images/marcher.jpg', forms: ['io cammino', 'tu cammini', 'lui/lei cammina', 'noi camminiamo', 'voi camminate', 'loro camminano'] },
+        { inf: 'leggere', group: '2ª (-ere)', img: 'images/lire.jpg', forms: ['io leggo', 'tu leggi', 'lui/lei legge', 'noi leggiamo', 'voi leggete', 'loro leggono'] },
+        { inf: 'scrivere', group: '2ª (-ere)', img: 'images/ecrire.jpg', forms: ['io scrivo', 'tu scrivi', 'lui/lei scrive', 'noi scriviamo', 'voi scrivete', 'loro scrivono'] },
+        { inf: 'bere', group: '2ª (-ere)', img: 'images/boire.jpg', forms: ['io bevo', 'tu bevi', 'lui/lei beve', 'noi beviamo', 'voi bevete', 'loro bevono'] },
+        { inf: 'dormire', group: '3ª (-ire)', img: 'images/dormir.jpg', forms: ['io dormo', 'tu dormi', 'lui/lei dorme', 'noi dormiamo', 'voi dormite', 'loro dormono'] },
+        { inf: 'essere', group: 'Irregolare', img: 'images/etre.jpg', forms: ['io sono', 'tu sei', 'lui/lei è', 'noi siamo', 'voi siete', 'loro sono'] },
+        { inf: 'avere', group: 'Irregolare', img: 'images/avoir.jpg', forms: ['io ho', 'tu hai', 'lui/lei ha', 'noi abbiamo', 'voi avete', 'loro hanno'] },
+        { inf: 'andare', group: 'Irregolare', img: 'images/aller.jpg', forms: ['io vado', 'tu vai', 'lui/lei va', 'noi andiamo', 'voi andate', 'loro vanno'] }
+      ];
+
+      const IT_ARTICLES = [
+        { word: 'zaino', art: 'lo', plural: 'gli zaini', img: 'images/un-cartable.jpg' },
+        { word: 'squalo', art: 'lo', plural: 'gli squali', img: 'images/de/der-hai.jpg' },
+        { word: 'armadio', art: "l'", plural: 'gli armadi', img: 'images/une-armoire.jpg' },
+        { word: 'albero', art: "l'", plural: 'gli alberi', img: 'images/de/der-baum.jpg' },
+        { word: 'orso', art: "l'", plural: 'gli orsi', img: 'images/de/der-baer.jpg' },
+        { word: 'drago', art: 'il', plural: 'i draghi', img: 'images/de/der-drache.jpg' },
+        { word: 'gufo', art: 'il', plural: 'i gufi', img: 'images/de/der-uhu.jpg' },
+        { word: 'cavallo', art: 'il', plural: 'i cavalli', img: 'images/de/das-pferd.jpg' },
+        { word: 'matita', art: 'la', plural: 'le matite', img: 'images/un-crayon.jpg' },
+        { word: 'tartaruga', art: 'la', plural: 'le tartarughe', img: 'images/de/die-schildkroete.jpg' }
+      ];
+
+      let tab = new URLSearchParams(window.location.search).get('tab') === 'articles' ? 'articles' : 'verbs';
+      let qIdx = 0;
+      let score = 0;
+
+      function renderVerbs() {
+        document.getElementById('stage').innerHTML = `
+          <div class="verbs-grid">
+            ${IT_VERBS.map((v) => `
+              <article class="verb-card">
+                <div class="verb-head">
+                  <img src="${v.img}" alt="${v.inf}" loading="lazy">
+                  <div>
+                    <div class="verb-name">${v.inf}</div>
+                    <div class="verb-sub">${v.group}</div>
+                  </div>
+                </div>
+                <div class="conj-list">
+                  ${v.forms.map((f) => {
+                    const [p, ...rest] = f.split(' ');
+                    return `<div class="conj-item"><b>${p}</b> <span>${rest.join(' ')}</span></div>`;
+                  }).join('')}
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderArticles() {
+        const item = IT_ARTICLES[qIdx % IT_ARTICLES.length];
+        document.getElementById('stage').innerHTML = `
+          <div class="exam-box">
+            <div style="font-size:0.9rem;font-weight:700;color:#64748b;">Domanda ${(qIdx % IT_ARTICLES.length) + 1} / ${IT_ARTICLES.length} · Punti: ${score}</div>
+            <img src="${item.img}" alt="${item.word}" style="width:150px;height:150px;border-radius:18px;object-fit:cover;margin-top:12px;">
+            <div class="exam-prompt">___ ${item.word}</div>
+            <div class="exam-opts">
+              ${['il', 'lo', 'la', "l'"].map((opt) => `<button type="button" class="opt-btn" data-opt="${opt}">${opt}</button>`).join('')}
+            </div>
+            <div class="fb" id="itFb">Scegli l'articolo giusto!</div>
+          </div>
+        `;
+        document.querySelectorAll('.opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const fb = document.getElementById('itFb');
+            if (btn.dataset.opt === item.art) {
+              btn.classList.add('ok');
+              score += 100;
+              fb.style.color = '#166534';
+              fb.textContent = `✅ Bravo! ${item.art === "l'" ? "l'" + item.word : item.art + ' ' + item.word} → plurale: ${item.plural}`;
+              setTimeout(() => { qIdx += 1; renderArticles(); }, 1050);
+            } else {
+              btn.classList.add('err');
+              fb.style.color = '#991b1b';
+              fb.textContent = `❌ Non è "${btn.dataset.opt}" — riprova!`;
+            }
+          });
+        });
+      }
+
+      function render() {
+        document.querySelectorAll('#itNavTabs [data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+        if (tab === 'verbs') renderVerbs();
+        else renderArticles();
+      }
+
+      document.querySelectorAll('#itNavTabs [data-tab]').forEach((b) => {
+        b.addEventListener('click', () => { tab = b.dataset.tab; render(); });
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

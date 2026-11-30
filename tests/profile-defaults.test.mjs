@@ -22,8 +22,8 @@ test('1. profile-switcher.js defines smart defaults for Seby and Ale', () => {
   assert.match(profileJs, /verbQuizMode:\s*['"]typing['"]/, 'Ale must default to typing');
 });
 
-test('2. index.html has dual exercise mode selectors and loads telemetry.js', () => {
-  const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+test('2. verbes.html has dual exercise mode selectors and loads telemetry.js', () => {
+  const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'verbes.html'), 'utf8');
   assert.match(indexHtml, /id="btn-verb-choice"/, 'Must have easy choice button');
   assert.match(indexHtml, /id="btn-verb-typing"/, 'Must have typing button');
   assert.match(indexHtml, /id="quiz-choice-options"/, 'Must have choice options container');

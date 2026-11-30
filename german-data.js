@@ -9,7 +9,7 @@
   const GERMAN_ARTICLES = {
     der: { article: 'der', indef: 'ein', akk: 'einen', dat: 'einem', label: 'Maskulin (der)', color: '#2563eb', bg: '#dbeafe', border: '#60a5fa' },
     die: { article: 'die', indef: 'eine', akk: 'eine', dat: 'einer', label: 'Feminin (die)', color: '#db2777', bg: '#fce7f3', border: '#f472b6' },
-    das: { article: 'das', indef: 'ein', akk: 'ein', dat: 'einem', label: 'Neutrum (das)', color: '#16a34a', bg: '#dcfce7', border: '#4ade80' }
+    das: { article: 'das', indef: 'ein', akk: 'ein', dat: 'einem', label: 'Neutrum (das)', color: '#475569', bg: '#e2e8f0', border: '#94a3b8' }
   };
 
   // Curated nouns extracted from Alessandro's 3 Tandem IMS Deutschwissen worksheets

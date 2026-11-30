@@ -833,8 +833,9 @@
 
     <!-- TABS -->
     <div class="nav-tabs">
+      <a href="index.html?lang=fr" class="nav-tab">Home</a>
       <a href="seby.html" class="nav-tab active">🧒 Spazio Seby (A1)</a>
-      <a href="index.html" class="nav-tab">📖 Verbi Ale (P3)</a>
+      <a href="verbes.html" class="nav-tab">📖 Verbi Ale (P3)</a>
       <a href="cards.html" class="nav-tab">🃏 Flashcards</a>
       <a href="grid.html" class="nav-tab">🔲 Griglia 4x4</a>
       <a href="quiz.html" class="nav-tab">🎯 Quiz Ale</a>
@@ -1246,7 +1247,6 @@
         playTone('correct');
         spellScore += 10;
         document.getElementById('game-score-val').textContent = spellScore;
-        submitPuffinScore(spellScore, 'numbers');
         fb.innerHTML = `<span style="color: #059669;">🌟 Bravo! C'est parfait ! (${currentQuestion.fr.toUpperCase()})</span>`;
         speakFr(`Bravo ! C'est ${currentQuestion.fr}`);
 
@@ -1374,7 +1374,6 @@
         playTone('correct');
         spellScore += 10;
         document.getElementById('game-score-val').textContent = spellScore;
-        submitPuffinScore(spellScore, 'counting');
         fb.innerHTML = `<span style="color: #059669;">🌟 Esatto! C'est parfait : il y a ${currentQuestion.fr} croissants !</span>`;
         speakFr(`Très bien ! ${currentQuestion.fr} croissants !`);
 
@@ -1508,7 +1507,6 @@
         fb.innerHTML = `<span style="color: #059669;">🌟 Fantastico! C'est parfait : ${currentSpellWord.toUpperCase()} !</span>`;
         spellScore += 15;
         document.getElementById('game-score-val').textContent = spellScore;
-        submitPuffinScore(spellScore, 'spell');
         speakFr(currentSpellWord);
 
         setTimeout(() => {
@@ -1640,7 +1638,6 @@
         playTone('correct');
         spellScore += 10;
         document.getElementById('game-score-val').textContent = spellScore;
-        submitPuffinScore(spellScore, 'salutations');
         fb.innerHTML = `<span style="color: #059669;">🎉 Très bien ! C'est parfait !</span>`;
 
         setTimeout(() => {
@@ -1799,7 +1796,6 @@
         playTone('correct');
         spellScore += 10;
         document.getElementById('game-score-val').textContent = spellScore;
-        submitPuffinScore(spellScore, 'colors');
         fb.innerHTML = `<span style="color: #059669;">🎉 Super! Bravissimo! C'est ${correct} !</span>`;
 
         setTimeout(() => {
@@ -1950,7 +1946,6 @@
         playTone('correct');
         spellScore += 10;
         document.getElementById('game-score-val').textContent = spellScore;
-        submitPuffinScore(spellScore, 'objets');
         fb.innerHTML = `<span style="color: #059669;">🎉 Super! Bravissimo! C'est ${correct} !</span>`;
 
         setTimeout(() => {
@@ -1971,6 +1966,7 @@
     // =========================================================================
     function renderRoundVictory(stageEl, categoryName) {
       playTone('fanfare');
+      submitPuffinScore(spellScore, categoryName);
 
       stageEl.innerHTML = `
         <div class="game-stage-card" style="border-color: #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);">
