@@ -1,0 +1,121 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+
+const MAIN_PAGES = [
+  'index.html',
+  'verbes.html',
+  'cards.html',
+  'grid.html',
+  'quiz.html',
+  'seby.html',
+  'german.html',
+  'italian.html'
+];
+
+test('1. Single Source of Truth: src/puffin-header.js and src/puffin-footer.js exist and export render helpers', () => {
+  const headerPath = path.join(ROOT_DIR, 'src', 'puffin-header.js');
+  const footerPath = path.join(ROOT_DIR, 'src', 'puffin-footer.js');
+  assert.ok(fs.existsSync(headerPath), 'src/puffin-header.js must exist');
+  assert.ok(fs.existsSync(footerPath), 'src/puffin-footer.js must exist');
+
+  const headerMod = require(headerPath);
+  const footerMod = require(footerPath);
+  assert.equal(typeof headerMod.buildHeaderHTML, 'function', 'puffin-header.js must export buildHeaderHTML');
+  assert.equal(typeof footerMod.buildFooterHTML, 'function', 'puffin-footer.js must export buildFooterHTML');
+});
+
+test('2. All 8 main pages mount <puffin-header> and <puffin-footer> with ZERO duplicated <header> or <footer> markup', () => {
+  for (const page of MAIN_PAGES) {
+    const html = fs.readFileSync(path.join(ROOT_DIR, page), 'utf8');
+    assert.match(html, /<puffin-header\b/, `${page} must mount <puffin-header>`);
+    assert.match(html, /<puffin-footer\b/, `${page} must mount <puffin-footer>`);
+    assert.match(html, /src="src\/puffin-header\.js/, `${page} must load src/puffin-header.js`);
+    assert.match(html, /src="src\/puffin-footer\.js/, `${page} must load src/puffin-footer.js`);
+    assert.doesNotMatch(html, /<header[\s>]/i, `${page} must NOT contain hand-coded <header> markup`);
+    assert.doesNotMatch(html, /<footer[\s>]/i, `${page} must NOT contain hand-coded <footer> markup`);
+  }
+});
+
+test('3. puffin-header.js renders FR|DE|IT slider, PuffinLingua branding, monochrome SVGs, non-blocking puffin-login, and breadcrumbs', () => {
+  const { buildHeaderHTML } = require(path.join(ROOT_DIR, 'src', 'puffin-header.js'));
+
+  const heroHtml = buildHeaderHTML({ mode: 'hero', lang: 'fr', page: 'index.html' });
+  assert.ok(heroHtml.includes('id="heroBanner"'), 'Hero header must include id="heroBanner"');
+  assert.ok(heroHtml.includes('PuffinLingua'), 'Hero header must use PuffinLingua branding');
+  assert.ok(heroHtml.includes('lang-slider'), 'Hero header must include FR|DE|IT slider');
+  assert.ok(heroHtml.includes('data-lang="it"'), 'Slider must include IT option');
+  assert.ok(heroHtml.includes('require-login="false"'), 'puffin-login must have require-login="false" so it never blocks clicks');
+  assert.ok(heroHtml.includes('class="nav-tabs"'), 'Hero header must include contextual nav-tabs');
+
+  const gridHtml = buildHeaderHTML({ mode: 'subpage', lang: 'fr', page: 'grid.html' });
+  assert.ok(gridHtml.includes('PuffinLingua'), 'Subpage header must use PuffinLingua branding');
+  assert.ok(gridHtml.includes('href="index.html?lang=fr"'), 'FR subpage must link Home to index.html?lang=fr');
+  assert.ok(gridHtml.includes('href="verbes.html"'), 'FR subpage must link verbes.html');
+  assert.ok(gridHtml.includes('nav-svg-icon'), 'Subpage header must include monochrome SVG icons');
+  assert.ok(gridHtml.includes('puffin-breadcrumbs'), 'Subpage header must include breadcrumbs');
+  assert.ok(!gridHtml.includes('🥖'), 'Subpage header must not show legacy baguette emoji');
+
+  const deHtml = buildHeaderHTML({ mode: 'subpage', lang: 'de', page: 'german.html' });
+  assert.ok(deHtml.includes('id="germanNavTabs"'), 'German header must preserve #germanNavTabs');
+  assert.ok(deHtml.includes('href="index.html?lang=de"'), 'German header must link Home to index.html?lang=de');
+
+  const itHtml = buildHeaderHTML({ mode: 'subpage', lang: 'it', page: 'italian.html' });
+  assert.ok(itHtml.includes('id="itNavTabs"'), 'Italian header must preserve #itNavTabs');
+  assert.ok(itHtml.includes('href="index.html?lang=it"'), 'Italian header must link Home to index.html?lang=it');
+});
+
+test('4. puffin-footer.js renders language-aware footer with consistent VERSION and GitHub link', () => {
+  const version = fs.readFileSync(path.join(ROOT_DIR, 'VERSION'), 'utf8').trim();
+  const { buildFooterHTML } = require(path.join(ROOT_DIR, 'src', 'puffin-footer.js'));
+
+  const frFooter = buildFooterHTML('fr');
+  assert.ok(frFooter.includes('Fait avec'), 'FR footer must be in French');
+  assert.ok(frFooter.includes(`v${version}`), 'FR footer must include VERSION');
+  assert.ok(frFooter.includes('https://github.com/palladius/ale-french'), 'FR footer must include GitHub link');
+
+  const itFooter = buildFooterHTML('it');
+  assert.ok(itFooter.includes('Fatto con'), 'IT footer must be in Italian (not French!)');
+  assert.ok(!itFooter.includes('Fait avec'), 'IT footer must NOT render French text');
+
+  const deFooter = buildFooterHTML('de');
+  assert.ok(deFooter.includes('Mit'), 'DE footer must be in German');
+});
+
+test('5. puffin-login.js guards un-upgraded custom element before calling el.getCurrentUser / el.getAuthSession', () => {
+  const src = fs.readFileSync(path.join(ROOT_DIR, 'src', 'puffin-login.js'), 'utf8');
+  assert.doesNotMatch(src, /if\s*\(el\)\s*return\s+el\.getCurrentUser\(\)/, 'Must guard typeof el.getCurrentUser === "function"');
+  assert.doesNotMatch(src, /if\s*\(el\)\s*return\s+el\.getAuthSession\(\)/, 'Must guard typeof el.getAuthSession === "function"');
+});
+
+test('6. critic-it regressions: IT hub CTA, IT Feeling Lucky, /l/italian/ route, and italian.html quiz & audio fixes', () => {
+  const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  // IT switchLabel must point to French, not Italian
+  assert.match(indexHtml, /it:\s*\{[\s\S]*?switchLabel:\s*['"]Passa al Francese 🇫🇷 →['"]/, 'IT hub switchLabel must say Passa al Francese');
+  // Feeling Lucky must scope to activeLang
+  assert.match(indexHtml, /LUCKY_POOLS|activeLang === 'it'/, 'Feeling Lucky must pick from activeLang pool');
+  // IT Articoli card must not reuse French "le la les" image
+  assert.doesNotMatch(indexHtml, /id:\s*'it-articles'[\s\S]*?fr-articles\.jpg/, 'IT Articoli card must not use French le/la/les image');
+  // IT hub Scopri vs Esame links must be distinct
+  assert.match(indexHtml, /id:\s*'it-verbs'[\s\S]*?examUrl:\s*'italian\.html\?tab=verbs&mode=exam'/, 'IT Verbs Esame link must open exam mode');
+  assert.match(indexHtml, /id:\s*'it-articles'[\s\S]*?playUrl:\s*'italian\.html\?tab=articles&mode=play'/, 'IT Articles Scopri link must open play mode');
+
+  // /l/italian/ route must exist
+  const lItalian = path.join(ROOT_DIR, 'l', 'italian', 'index.html');
+  assert.ok(fs.existsSync(lItalian), '/l/italian/index.html route must exist');
+
+  // italian.html fixes: audio playback, locked answer buttons, 10-question completion screen, URL sync
+  const italianHtml = fs.readFileSync(path.join(ROOT_DIR, 'italian.html'), 'utf8');
+  assert.match(italianHtml, /speakItalian\s*\(/, 'italian.html must provide Italian audio pronunciation');
+  assert.match(italianHtml, /answered\s*=\s*true|disabled\s*=\s*true/, 'italian.html articles quiz must disable buttons after answering');
+  assert.match(italianHtml, /qIdx\s*>=\s*IT_ARTICLES\.length/, 'italian.html articles quiz must end cleanly after all 10 questions');
+  assert.match(italianHtml, /replaceState/, 'italian.html tab switch must sync ?tab= in URL');
+});

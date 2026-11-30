@@ -7,8 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css">
+  <link rel="stylesheet" href="profile-switcher.css?v=4">
   <script type="module" src="./src/puffin-login.js"></script>
+  <script src="src/puffin-header.js?v=1"></script>
+  <script src="src/puffin-footer.js?v=1"></script>
   <style>
     :root {
       --bg-main: #f1f5f9;
@@ -1046,33 +1048,13 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span style="font-size: 1.8rem;">🥖</span>
-      <h1>Ale French</h1>
-      <span class="badge-ale">Pour Alessandro 🦁</span>
-    </div>
-
-    <!-- TABS TO SWITCH BETWEEN CONJUGATION & VOCAB FLASHCARDS & GRID -->
-    <div class="nav-tabs">
-      <a href="index.html?lang=fr" class="nav-tab">Home</a>
-      <a href="verbes.html" class="nav-tab active">📖 Coniugazioni</a>
-      <a href="cards.html" class="nav-tab">🃏 Flashcards</a>
-      <a href="grid.html" class="nav-tab">🔲 Griglia 4x4</a>
-      <a href="quiz.html" class="nav-tab">🎯 Quiz Ale</a>
-      <a href="seby.html" class="nav-tab" style="color: #059669; font-weight: 700;">🧒 Spazio Seby (A1)</a>
-    </div>
-
-    <div class="nav-actions">
-      <puffin-login id="puffin-widget" app-id="ale-french"></puffin-login>
-
-      <button class="btn-toggle-it active" id="btn-toggle-italian" onclick="toggleItalianMode()">
-        <span id="toggle-it-icon">👁️</span> <span id="toggle-it-label">Italiano</span>
-      </button>
-      <button class="btn-mode active" id="btn-mode-study" onclick="setMode('study')">📖 Studio</button>
-      <button class="btn-mode" id="btn-mode-quiz" onclick="setMode('quiz')">✍️ Quiz</button>
-    </div>
-  </header>
+  <puffin-header mode="subpage" lang="fr" page="verbes.html">
+    <button class="btn-toggle-it active" id="btn-toggle-italian" onclick="toggleItalianMode()">
+      <span id="toggle-it-icon">👁️</span> <span id="toggle-it-label">Italiano</span>
+    </button>
+    <button class="btn-mode active" id="btn-mode-study" onclick="setMode('study')">📖 Studio</button>
+    <button class="btn-mode" id="btn-mode-quiz" onclick="setMode('quiz')">✍️ Quiz</button>
+  </puffin-header>
 
   <div class="app-container">
     <!-- SIDEBAR: THREE VERB SECTIONS -->
@@ -1483,6 +1465,11 @@
           const titleEl = document.getElementById('practice-title-el');
           if (titleEl) titleEl.textContent = '🦁 Allenamento Scrittura per Ale (P3)';
         }
+      }
+      const params = new URLSearchParams(window.location.search);
+      const modeParam = params.get('mode');
+      if (modeParam === 'quiz' || modeParam === 'exam') {
+        setMode('quiz');
       }
     }
     window.addEventListener('french-profile-updated', applyVerbProfileDefaults);
@@ -2230,6 +2217,7 @@
       }
     });
   </script>
+  <puffin-footer lang="fr"></puffin-footer>
   <script src="profile-switcher.js"></script>
 </body>
 </html>

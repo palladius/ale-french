@@ -7,8 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css">
+  <link rel="stylesheet" href="profile-switcher.css?v=4">
   <script type="module" src="./src/puffin-login.js"></script>
+  <script src="src/puffin-header.js?v=1"></script>
+  <script src="src/puffin-footer.js?v=1"></script>
   <style>
     :root {
       --bg-main: #f1f5f9;
@@ -45,8 +47,12 @@
       background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 75%);
     }
     body.exam-focus-mode header,
+    body.exam-focus-mode puffin-header,
+    body.exam-focus-mode .puffin-breadcrumbs,
+    body.exam-focus-mode .breadcrumb-bar,
     body.exam-focus-mode .side-rail,
-    body.exam-focus-mode footer {
+    body.exam-focus-mode footer,
+    body.exam-focus-mode puffin-footer {
       display: none !important;
     }
     body.exam-focus-mode .workspace {
@@ -747,25 +753,7 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>Ale German</h1>
-    </div>
-
-    <div class="nav-tabs" id="germanNavTabs">
-      <a href="index.html?lang=de" class="nav-tab">Home</a>
-      <button type="button" class="nav-tab active" data-nav-level="0">Esplora</button>
-      <button type="button" class="nav-tab" data-nav-level="1">der/die/das</button>
-      <button type="button" class="nav-tab" data-nav-level="2">Categorie</button>
-      <button type="button" class="nav-tab" data-nav-level="3">Plurali</button>
-      <button type="button" class="nav-tab" data-nav-level="4">Laute</button>
-      <button type="button" class="nav-tab" data-nav-level="5">Tastiera</button>
-    </div>
-
-    <div class="nav-actions">
-      <puffin-login id="puffin-widget" app-id="ale-french"></puffin-login>
-    </div>
-  </header>
+  <puffin-header mode="subpage" lang="de" page="german.html"></puffin-header>
 
   <main class="workspace">
     <div id="appStage"></div>
@@ -808,10 +796,7 @@
     </aside>
   </main>
 
-  <footer>
-    Ale German · Modulo Tandem IMS (Primary 3) · Audio <strong>gemini-3.8-flash-tts</strong> ·
-    <a href="https://github.com/palladius/ale-french" target="_blank" rel="noopener">GitHub</a>
-  </footer>
+  <puffin-footer lang="de"></puffin-footer>
 
   <script src="audio-player.js"></script>
   <script src="telemetry.js"></script>
@@ -1029,13 +1014,29 @@
         return `<div class="card-visual">${noun.emoji}</div>`;
       }
 
+      let advanceTimer = null;
+      function clearAdvanceTimer() {
+        if (advanceTimer) {
+          clearTimeout(advanceTimer);
+          advanceTimer = null;
+        }
+      }
+      function scheduleAdvance(ms) {
+        clearAdvanceTimer();
+        advanceTimer = setTimeout(() => {
+          advanceTimer = null;
+          advanceExamOrNext();
+        }, ms);
+      }
+
       function prepareDeckForLevel() {
         let pool = getFilteredNouns();
         if (state.level === 4) {
-          pool = GERMAN_NOUNS.filter((n) => {
+          const phonicsPool = pool.filter((n) => {
             const toks = tokenizeGermanPhonics(n.singular);
             return toks.some((t) => t.type === 'umlaut' || t.type === 'zwielaut' || n.worksheet === 3);
           });
+          if (phonicsPool.length) pool = phonicsPool;
         }
         state.deck = shuffle(pool);
         state.qIndex = 0;
@@ -1045,6 +1046,7 @@
       }
 
       function startFreshExam() {
+        clearAdvanceTimer();
         prepareDeckForLevel();
         setFocusMode(true);
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1052,6 +1054,7 @@
       }
 
       function exitExamMode() {
+        clearAdvanceTimer();
         setFocusMode(false);
         prepareDeckForLevel();
         renderStage();
@@ -1296,7 +1299,7 @@
             fb.className = 'feedback-banner ok';
             fb.innerHTML = `✅ ${firstTry ? '+100 pt!' : '+30 pt'} <b>${phrase}</b> · ${ICON_PLURAL} <b>die ${n.plural}</b>`;
             speakDe(phrase);
-            setTimeout(advanceExamOrNext, 1050);
+            scheduleAdvance(1050);
           } else {
             recordExamAttempt(false, n, phrase, 'l1-article', chosen);
             fb.className = 'feedback-banner err';
@@ -1329,6 +1332,7 @@
                 <span class="article-pill ${n.article}">${n.article}</span>
                 <span>${n.singular}</span>
               </div>
+              <button class="btn-audio" id="btnHearL2" type="button" style="margin-top:6px;">🔊 Ascolta</button>
               ${state.showIt ? `<div class="noun-it" style="margin-top:3px;">(${n.it})</div>` : ''}
             </div>
 
@@ -1346,8 +1350,8 @@
         `;
 
         wireStudioBar();
-        const hearL3 = document.getElementById('btnHearL3');
-        if (hearL3) hearL3.addEventListener('click', () => speakDe(`${n.article} ${n.singular}`));
+        const hearL2 = document.getElementById('btnHearL2');
+        if (hearL2) hearL2.addEventListener('click', () => speakDe(`${n.article} ${n.singular}`));
         let answered = false;
         function checkCat(chosen) {
           if (answered) return;
@@ -1359,7 +1363,7 @@
             fb.className = 'feedback-banner ok';
             fb.innerHTML = `✅ Perfetto! <b>${phrase}</b> → <b>${n.category}</b>!`;
             speakDe(phrase);
-            setTimeout(advanceExamOrNext, 1000);
+            scheduleAdvance(1000);
           } else {
             recordExamAttempt(false, n, phrase, 'l2-category', chosen);
             fb.className = 'feedback-banner err';
@@ -1484,7 +1488,7 @@
               fb.className = 'feedback-banner ok';
               fb.innerHTML = `✅ Esatto! ${ICON_PLURAL} <b>die ${n.plural}</b> (${n.pluralRule})`;
               speakDe(phrase);
-              setTimeout(advanceExamOrNext, 1050);
+              scheduleAdvance(1050);
             } else {
               btn.classList.add('wrong');
               recordExamAttempt(false, n, phrase, 'l3-plural', `die ${btn.dataset.opt}`);
@@ -1521,6 +1525,7 @@
             <div class="prompt-card">
               ${renderVisualHtml(n)}
               <div style="font-size:0.9rem;color:#475569;font-weight:600;">Trova: <b style="color:#db2777;">${targetLabel}</b></div>
+              <button class="btn-audio" id="btnHearL4" type="button" style="margin:6px 0;">🔊 Ascolta</button>
               <div class="phonics-word">
                 ${tokens.map((t, idx) => `<button class="phonics-tile ${state.l4Picked.has(idx) ? 'picked-ok' : ''}" data-idx="${idx}" data-type="${t.type}" type="button">${t.text}</button>`).join('')}
               </div>
@@ -1532,6 +1537,8 @@
         `;
 
         wireStudioBar();
+        const hearL4 = document.getElementById('btnHearL4');
+        if (hearL4) hearL4.addEventListener('click', () => speakDe(`${n.article} ${n.singular}`));
         let answered = false;
         stage.querySelectorAll('.phonics-tile').forEach((tile) => {
           tile.addEventListener('click', () => {
@@ -1549,7 +1556,7 @@
                 fb.className = 'feedback-banner ok';
                 fb.innerHTML = `✅ Grandissimo! Tutti i <b>${targetLabel}</b> trovati!`;
                 speakDe(phrase);
-                setTimeout(advanceExamOrNext, 1050);
+                scheduleAdvance(1050);
               } else {
                 fb.className = 'feedback-banner info';
                 fb.innerHTML = `👍 Bene! Ne mancano ${expectedIndices.length - state.l4Picked.size}...`;
@@ -1641,16 +1648,22 @@
           });
         });
 
+        let answered = false;
+        const checkBtn = document.getElementById('btnCheckL5');
         function submitAnswer() {
+          if (answered) return;
           const res = evaluateGermanTyping(inputEl.value, n, state.l5Mode);
           const fb = document.getElementById('fbL5');
           const expectedPhrase = isPlural ? `die ${n.plural}` : `${n.article} ${n.singular}`;
           if (res.ok) {
+            answered = true;
+            if (checkBtn) checkBtn.disabled = true;
+            inputEl.disabled = true;
             recordExamAttempt(true, n, expectedPhrase, 'l5-typing', inputEl.value);
             fb.className = 'feedback-banner ok';
             fb.innerHTML = `🏆 Perfetto! <b>${res.expected}</b>!`;
             speakDe(res.expected);
-            setTimeout(advanceExamOrNext, 1050);
+            scheduleAdvance(1050);
           } else {
             recordExamAttempt(false, n, expectedPhrase, 'l5-typing', inputEl.value);
             fb.className = 'feedback-banner err';
@@ -1659,7 +1672,7 @@
           }
         }
 
-        document.getElementById('btnCheckL5').addEventListener('click', submitAnswer);
+        if (checkBtn) checkBtn.addEventListener('click', submitAnswer);
         inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAnswer(); });
       }
 
@@ -1673,7 +1686,24 @@
         else renderLevel5(stage);
       }
 
+      function updateGermanBreadcrumb(lv) {
+        const nav = document.getElementById('puffin-breadcrumbs');
+        if (!nav) return;
+        const lvNames = { 0: 'Esplora', 1: 'der / die / das', 2: 'Categorie', 3: 'Plurali', 4: 'Laute', 5: 'Tastiera' };
+        const label = lvNames[Number(lv)] || 'Nomen & Artikel';
+        nav.innerHTML = `
+          <a href="index.html?lang=de">PuffinLingua</a>
+          <span class="crumb-sep">›</span>
+          <a href="index.html?lang=de">Deutsch</a>
+          <span class="crumb-sep">›</span>
+          <a href="german.html?level=0">Nomen</a>
+          <span class="crumb-sep">›</span>
+          <span class="crumb-current">${label}</span>
+        `;
+      }
+
       function selectLevel(lv) {
+        clearAdvanceTimer();
         state.level = Number(lv);
         state.l3Mode = 'plural';
         setFocusMode(false);
@@ -1682,6 +1712,12 @@
           t.classList.toggle('active', isAct);
           t.style.background = isAct ? 'white' : 'transparent';
         });
+        updateGermanBreadcrumb(state.level);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('level', String(state.level));
+          window.history.replaceState({}, '', u);
+        } catch {}
         prepareDeckForLevel();
         renderStage();
       }
@@ -1724,6 +1760,13 @@
       updateFilterCounts();
       saveProgress();
       const urlParams = new URLSearchParams(window.location.search);
+      const initFilter = urlParams.get('filter');
+      if (initFilter && ['all', '1', '2', '3'].includes(initFilter)) {
+        state.filter = initFilter;
+        document.querySelectorAll('#worksheetFilters .rail-chip').forEach((c) => {
+          c.classList.toggle('active', c.dataset.filter === initFilter);
+        });
+      }
       const initLevel = Number(urlParams.get('level'));
       const initSub = urlParams.get('sub');
       if (!Number.isNaN(initLevel) && initLevel >= 0 && initLevel <= 5) {

@@ -7,8 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css">
+  <link rel="stylesheet" href="profile-switcher.css?v=4">
   <script type="module" src="./src/puffin-login.js"></script>
+  <script src="src/puffin-header.js?v=1"></script>
+  <script src="src/puffin-footer.js?v=1"></script>
   <style>
     :root {
       --bg-seby: #f0fdf4;
@@ -824,39 +826,18 @@
 <body>
 
   <!-- HEADER -->
-  <header>
-    <div class="brand">
-      <span style="font-size: 1.8rem;">🥐</span>
-      <h1>Seby French</h1>
-      <span class="badge-seby">Primary 1 • 6 ans 🎈</span>
-    </div>
-
-    <!-- TABS -->
-    <div class="nav-tabs">
-      <a href="index.html?lang=fr" class="nav-tab">Home</a>
-      <a href="seby.html" class="nav-tab active">🧒 Spazio Seby (A1)</a>
-      <a href="verbes.html" class="nav-tab">📖 Verbi Ale (P3)</a>
-      <a href="cards.html" class="nav-tab">🃏 Flashcards</a>
-      <a href="grid.html" class="nav-tab">🔲 Griglia 4x4</a>
-      <a href="quiz.html" class="nav-tab">🎯 Quiz Ale</a>
-    </div>
-
-    <!-- ACTIONS & USER BADGE -->
-    <div class="nav-actions">
-      <puffin-login id="puffin-widget" app-id="ale-french"></puffin-login>
-
-      <button class="btn-toggle-it active" id="btn-toggle-italian" onclick="toggleItalianMode()">
-        <span id="toggle-it-icon">👁️</span> <span id="toggle-it-label">Italiano</span>
-      </button>
-    </div>
-  </header>
+  <puffin-header mode="subpage" lang="fr" page="seby.html">
+    <button class="btn-toggle-it active" id="btn-toggle-italian" onclick="toggleItalianMode()">
+      <span id="toggle-it-icon">👁️</span> <span id="toggle-it-label">Italiano</span>
+    </button>
+  </puffin-header>
 
   <!-- CATEGORY SELECTION BAR -->
   <div class="category-bar">
-    <button class="cat-btn active" id="cat-salutations" onclick="setCategory('salutations')">
+    <button class="cat-btn" id="cat-salutations" onclick="setCategory('salutations')">
       <span>👋</span> Saluti & Presentazione
     </button>
-    <button class="cat-btn" id="cat-nombres" onclick="setCategory('nombres')">
+    <button class="cat-btn active" id="cat-nombres" onclick="setCategory('nombres')">
       <span>🔢</span> I Numeri (0 - 12)
     </button>
     <button class="cat-btn" id="cat-couleurs" onclick="setCategory('couleurs')">
@@ -2068,13 +2049,18 @@
     document.addEventListener('DOMContentLoaded', () => {
       applyProfileDefaults();
       const params = new URLSearchParams(window.location.search);
+      const modeParam = params.get('mode');
+      if (modeParam === 'study' || modeParam === 'game') {
+        viewMode = modeParam;
+      }
       const catParam = params.get('cat') || window.location.hash.replace('#', '');
-      if (catParam && ['salutations', 'nombres', 'couleurs', 'quiz'].includes(catParam)) {
+      if (catParam && ['salutations', 'nombres', 'couleurs', 'objets', 'quiz'].includes(catParam)) {
         setCategory(catParam);
       } else {
-        renderCategory();
+        setCategory(currentCategory);
       }
     });
   </script>
+  <puffin-footer lang="fr"></puffin-footer>
 </body>
 </html>

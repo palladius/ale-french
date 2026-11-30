@@ -7,8 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css">
+  <link rel="stylesheet" href="profile-switcher.css?v=4">
   <script type="module" src="./src/puffin-login.js"></script>
+  <script src="src/puffin-header.js?v=1"></script>
+  <script src="src/puffin-footer.js?v=1"></script>
   <style>
     :root {
       --bg-main: #f1f5f9;
@@ -580,27 +582,7 @@
 </head>
 <body>
 
-  <header>
-    <div class="brand">
-      <span style="font-size: 1.8rem;">🥖</span>
-      <h1>Ale French</h1>
-      <span class="badge-ale">Pour Alessandro 🦁</span>
-    </div>
-
-    <!-- MAIN NAVIGATION TABS -->
-    <div class="nav-tabs">
-      <a href="index.html?lang=fr" class="nav-tab">Home</a>
-      <a href="verbes.html" class="nav-tab">📖 Coniugazioni</a>
-      <a href="cards.html" class="nav-tab">🃏 Flashcards</a>
-      <a href="grid.html" class="nav-tab active">🔲 Griglia 4x4</a>
-      <a href="quiz.html" class="nav-tab">🎯 Quiz Ale</a>
-      <a href="seby.html" class="nav-tab" style="color: #059669; font-weight: 700;">🧒 Spazio Seby (A1)</a>
-    </div>
-
-    <div class="nav-actions">
-      <puffin-login id="puffin-widget" app-id="ale-french"></puffin-login>
-    </div>
-  </header>
+  <puffin-header mode="subpage" lang="fr" page="grid.html"></puffin-header>
 
   <!-- MULTI-SELECTION CONTROL BAR -->
   <div class="selection-toolbar">
@@ -731,11 +713,18 @@
       updateSelectedCounter();
     }
 
+    let activeGridFilter = 'all'; // 'all' | 'objects' | 'verbs' | 'colors' | 'reflexive' | 'school' | 'common'
+
     fetch('verbs.json')
       .then(res => res.json())
       .then(data => {
         rawVerbsData = data;
         rebuildGridForProfile(true);
+        const params = new URLSearchParams(window.location.search);
+        const filterParam = params.get('filter');
+        if (filterParam === 'objects') selectOnlyObjects();
+        else if (filterParam === 'verbs') selectOnlyVerbs();
+        else if (filterParam === 'colors') selectOnlyColors();
       })
       .catch(err => console.error("Error loading verbs:", err));
 
@@ -765,7 +754,15 @@
       const container = document.getElementById('cards-grid-el');
       container.innerHTML = '';
 
-      verbsData.forEach(verb => {
+      const visibleVerbs = verbsData.filter(verb => {
+        if (activeGridFilter === 'objects') return verb.category === 'objects';
+        if (activeGridFilter === 'colors') return verb.category === 'colors';
+        if (activeGridFilter === 'verbs') return verb.category !== 'objects' && verb.category !== 'colors';
+        if (['reflexive', 'school', 'common'].includes(activeGridFilter)) return verb.category === activeGridFilter;
+        return true;
+      });
+
+      visibleVerbs.forEach(verb => {
         const isSelected = selectedIds.has(verb.id);
         const isRevealed = revealedIds.has(verb.id);
         const isRefl = verb.category === 'reflexive';
@@ -982,6 +979,7 @@
     }
 
     function selectAll(state) {
+      activeGridFilter = 'all';
       if (state) {
         verbsData.forEach(v => selectedIds.add(v.id));
       } else {
@@ -992,6 +990,7 @@
     }
 
     function selectOnlyColors() {
+      activeGridFilter = 'colors';
       selectedIds.clear();
       verbsData.filter(v => v.category === 'colors').forEach(v => selectedIds.add(v.id));
       renderGrid();
@@ -999,6 +998,7 @@
     }
 
     function selectOnlyObjects() {
+      activeGridFilter = 'objects';
       selectedIds.clear();
       verbsData.filter(v => v.category === 'objects').forEach(v => selectedIds.add(v.id));
       renderGrid();
@@ -1006,6 +1006,7 @@
     }
 
     function selectOnlyVerbs() {
+      activeGridFilter = 'verbs';
       selectedIds.clear();
       verbsData.filter(v => v.category !== 'objects' && v.category !== 'colors').forEach(v => selectedIds.add(v.id));
       renderGrid();
@@ -1013,6 +1014,7 @@
     }
 
     function selectByCategory(cat) {
+      activeGridFilter = cat;
       selectedIds.clear();
       verbsData.filter(v => v.category === cat).forEach(v => selectedIds.add(v.id));
       renderGrid();
@@ -1142,6 +1144,7 @@
       window.location.href = `cards.html?ids=${ids.join(',')}`;
     }
   </script>
+  <puffin-footer lang="fr"></puffin-footer>
   <script src="profile-switcher.js"></script>
 </body>
 </html>

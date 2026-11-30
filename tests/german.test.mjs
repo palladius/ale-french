@@ -107,7 +107,8 @@ test('6. german.html integrates shared scripts, contextual nav, top-left FR/DE s
     assert.ok(germanHtml.includes(reqScript), `german.html must load ${reqScript}`);
   }
   assert.ok(germanHtml.includes('umlaut-pad'), 'german.html must include clickable Umlaut pad');
-  assert.ok(germanHtml.includes('id="germanNavTabs"'), 'german.html must render contextual German nav tabs');
+  const headerJs = fs.readFileSync(path.join(ROOT_DIR, 'src', 'puffin-header.js'), 'utf8');
+  assert.ok(germanHtml.includes('<puffin-header') && headerJs.includes('id="germanNavTabs"'), 'german.html must render contextual German nav tabs via puffin-header');
   assert.ok(germanHtml.includes('exam-focus-mode'), 'german.html must support Full-Focus TV-Studio Exam Mode');
   assert.ok(germanHtml.includes('right_answers') && germanHtml.includes('wrong_answers'), 'german.html must submit rich Firestore exam fingerprint');
 

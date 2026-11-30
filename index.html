@@ -7,8 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css?v=3">
+  <link rel="stylesheet" href="profile-switcher.css?v=4">
   <script type="module" src="./src/puffin-login.js"></script>
+  <script src="src/puffin-header.js?v=1"></script>
+  <script src="src/puffin-footer.js?v=1"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -78,14 +80,14 @@
       color: white;
     }
 
-    /* Subtle edge-only scrims so Ale, Seby, and Puffin stay bright & unobstructed in the center */
+    /* Subtle edge-only scrims so Ale, Seby, and Puffin stay bright while bottom text stays legible */
     header.hero-banner::after {
       content: '';
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(180deg, rgba(15,23,42,0.42) 0%, rgba(15,23,42,0.02) 34%, rgba(15,23,42,0.02) 62%, rgba(15,23,42,0.62) 100%),
-        linear-gradient(90deg, rgba(15,23,42,0.48) 0%, rgba(15,23,42,0.0) 32%, rgba(15,23,42,0.0) 68%, rgba(15,23,42,0.45) 100%);
+        linear-gradient(180deg, rgba(15,23,42,0.48) 0%, rgba(15,23,42,0.06) 32%, rgba(15,23,42,0.22) 56%, rgba(15,23,42,0.82) 100%),
+        linear-gradient(90deg, rgba(15,23,42,0.52) 0%, rgba(15,23,42,0.0) 32%, rgba(15,23,42,0.0) 68%, rgba(15,23,42,0.48) 100%);
       pointer-events: none;
       z-index: 0;
     }
@@ -381,37 +383,8 @@
   </style>
 </head>
 <body>
-  <!-- Single Unified Full-Bleed PuffinLingua Header Banner (replaces separate white header bar) -->
-  <header class="hero-banner lang-fr" id="heroBanner" aria-label="PuffinLingua Header e Selezione Lingua">
-    <img class="hero-banner-bg" src="images/hub/puffin-lingua-wide-banner.jpg" alt="PuffinLingua con Alessandro, Sebastian e le bandiere" onerror="this.src='images/hub/puffin-lingua-banner.jpg'">
-    <div class="hero-banner-overlay">
-      <div class="hero-top-bar">
-        <div class="brand">
-          <h1 id="headerTitle">PuffinLingua</h1>
-        </div>
-
-        <div class="nav-tabs" id="homeNavTabs"></div>
-
-        <div class="nav-actions">
-          <puffin-login id="puffin-widget" app-id="ale-french"></puffin-login>
-        </div>
-      </div>
-
-      <div class="hero-bottom-bar" id="heroBottomBar" role="button" tabindex="0" aria-label="Cambia lingua tra Francese, Tedesco e Italiano">
-        <div class="hero-left">
-          <div class="hero-flag" id="heroFlag">🇫🇷</div>
-          <div>
-            <div class="hero-title" id="heroTitle">Bienvenue ! Hai scelto il Francese 🇫🇷</div>
-            <div class="hero-sub" id="heroSub">Tocca una carta per giocare gratis oppure sfida la Medaglia con l'Esame!</div>
-          </div>
-        </div>
-        <div class="hero-right">
-          <button type="button" class="btn-lucky" id="btnFeelingLucky">🎲 Mi sento fortunato!</button>
-          <button type="button" class="hero-switch-cta" id="heroSwitchBtn">Passa al Tedesco 🇩🇪 →</button>
-        </div>
-      </div>
-    </div>
-  </header>
+  <!-- Single Source of Truth Unified Full-Bleed PuffinLingua Header Banner -->
+  <puffin-header mode="hero"></puffin-header>
 
   <main>
 
@@ -434,7 +407,7 @@
     <section class="cards-grid" id="cardsGrid"></section>
   </main>
 
-  <footer></footer>
+  <puffin-footer></puffin-footer>
 
   <script src="audio-player.js"></script>
   <script src="telemetry.js"></script>
@@ -456,8 +429,8 @@
               accent: '#2563eb',
               image: 'images/hub/fr-numbers.jpg',
               desc: '1, 2, 3… conta con i pallini, ascolta la pronuncia lenta e trova il numero giusto!',
-              playUrl: 'seby.html',
-              examUrl: 'seby.html'
+              playUrl: 'seby.html?cat=nombres&mode=study',
+              examUrl: 'seby.html?cat=nombres&mode=game'
             },
             {
               id: 'fr-objects',
@@ -467,7 +440,7 @@
               image: 'images/hub/fr-objects.jpg',
               desc: '«Ma cos\'è? Un tavolo, un armadio o uno stylo?» Scopri colla, matita, lavagna e righello!',
               playUrl: 'cards.html',
-              examUrl: 'quiz.html'
+              examUrl: 'quiz.html?cat=objects'
             },
             {
               id: 'fr-verbs',
@@ -477,7 +450,7 @@
               image: 'images/hub/fr-verbs.jpg',
               desc: 'Correre, mangiare, leggere, cantare: allena i 26 verbi francesi al presente!',
               playUrl: 'verbes.html',
-              examUrl: 'quiz.html'
+              examUrl: 'quiz.html?cat=verbs'
             },
             {
               id: 'fr-articles',
@@ -486,8 +459,8 @@
               accent: '#db2777',
               image: 'images/hub/fr-articles.jpg?v=2',
               desc: 'Azzurro, rosa o verde: riconosci un/une e le/la/les sugli oggetti della classe!',
-              playUrl: 'grid.html',
-              examUrl: 'quiz.html'
+              playUrl: 'grid.html?filter=objects',
+              examUrl: 'quiz.html?cat=objects'
             },
             {
               id: 'fr-colors',
@@ -496,8 +469,8 @@
               accent: '#f59e0b',
               image: 'images/hub/fr-colors.jpg',
               desc: 'Rouge, bleu, vert, cercle, carré, triangle: gioco visivo e audio per Sebastian!',
-              playUrl: 'seby.html',
-              examUrl: 'seby.html'
+              playUrl: 'seby.html?cat=couleurs&mode=study',
+              examUrl: 'seby.html?cat=couleurs&mode=game'
             }
           ]
         },
@@ -535,7 +508,7 @@
               accent: '#16a34a',
               image: 'images/hub/de-categories.jpg',
               desc: 'Menschen, Tiere, Pflanzen o Dinge? Ordina i 116 sostantivi nei 4 mondi!',
-              playUrl: 'german.html?level=0',
+              playUrl: 'german.html?level=0&filter=2',
               examUrl: 'german.html?level=2'
             },
             {
@@ -545,7 +518,7 @@
               accent: '#db2777',
               image: 'images/hub/de-sounds.jpg',
               desc: 'Caccia a Vokale (a,e,i,o,u), Umlaute (ä,ö,ü) e Zwielaute (eu,ei,au) con gli animali!',
-              playUrl: 'german.html?level=0',
+              playUrl: 'german.html?level=0&filter=3',
               examUrl: 'german.html?level=4'
             },
             {
@@ -555,7 +528,7 @@
               accent: '#d97706',
               image: 'images/hub/de-keyboard.jpg',
               desc: 'Scrivi le parole con la tastiera del computer, maiuscole e tasti rapidi ä ö ü ß!',
-              playUrl: 'german.html?level=0',
+              playUrl: 'german.html?level=0&filter=1',
               examUrl: 'german.html?level=5'
             }
           ]
@@ -565,7 +538,7 @@
           headerTitle: 'Ale Italiano',
           heroTitle: 'Ciao! Hai scelto l\'Italiano 🇮🇹',
           heroSub: 'Allena i verbi (-are, -ere, -ire) e gli articoli difficili (il, lo, la, l\', gli)!',
-          switchLabel: 'Passa all\'Italiano 🇮🇹 →',
+          switchLabel: 'Passa al Francese 🇫🇷 →',
           cards: [
             {
               id: 'it-verbs',
@@ -574,18 +547,18 @@
               accent: '#059669',
               image: 'images/hub/fr-verbs.jpg',
               desc: 'Coniugazione al presente di guardare, ascoltare, cantare, mangiare, leggere, scrivere, essere e avere!',
-              playUrl: 'italian.html?tab=verbs',
-              examUrl: 'italian.html?tab=verbs'
+              playUrl: 'italian.html?tab=verbs&mode=play',
+              examUrl: 'italian.html?tab=verbs&mode=exam'
             },
             {
               id: 'it-articles',
               title: 'Articoli (il / lo / la / l\')',
               tag: 'Singolare & Plurale',
               accent: '#dc2626',
-              image: 'images/hub/fr-articles.jpg?v=2',
+              image: 'images/un-cartable.jpg',
               desc: 'Lo squalo / gli squali, lo zaino / gli zaini, l\'armadio / gli armadi: sfida gli articoli italiani!',
-              playUrl: 'italian.html?tab=articles',
-              examUrl: 'italian.html?tab=articles'
+              playUrl: 'italian.html?tab=articles&mode=play',
+              examUrl: 'italian.html?tab=articles&mode=exam'
             }
           ]
         }
@@ -656,18 +629,14 @@
         const strip = document.getElementById('modeStrip');
         if (activeMode === 'play') {
           strip.innerHTML = `
-            <div class="mode-strip-info">
-              <span class="mode-badge play">🎮 Scopri &amp; Gioca</span>
-              <span>Gioco libero senza login e senza salvare punteggi — perfetto per esplorare e divertirsi!</span>
-            </div>
+            <span class="mode-badge play">🎮 Scopri &amp; Gioca</span>
+            <span>Gioco libero senza login e senza salvare punteggi — perfetto per esplorare e divertirsi!</span>
           `;
         } else {
           const user = (typeof window.getFrenchProfileDefaults === 'function' && window.getFrenchProfileDefaults()?.name) || 'Alessandro';
           strip.innerHTML = `
-            <div class="mode-strip-info">
-              <span class="mode-badge exam">🏅 Esame Medaglia</span>
-              <span>10 domande in modalità Studio TV per <b>${user}</b> · salva su Firestore e assegna Medaglie 🥉🥈🥇!</span>
-            </div>
+            <span class="mode-badge exam">🏅 Esame Medaglia</span>
+            <span>10 domande in modalità Studio TV per <b>${user}</b> · salva su Firestore e assegna Medaglie 🥉🥈🥇!</span>
           `;
         }
 
@@ -699,6 +668,7 @@
         const url = new URL(window.location.href);
         url.searchParams.set('lang', activeLang);
         window.history.replaceState({}, '', url);
+        window.dispatchEvent(new CustomEvent('ale-lang-switch', { detail: { lang: activeLang } }));
         render();
       }
 
@@ -713,13 +683,26 @@
       document.getElementById('btnGlobalPlay').addEventListener('click', () => { activeMode = 'play'; render(); });
       document.getElementById('btnGlobalExam').addEventListener('click', () => { activeMode = 'exam'; render(); });
 
-      // I'm Feeling Lucky tailored to Seby vs Ale!
+      // I'm Feeling Lucky scoped to activeLang and tailored to Seby vs Ale!
+      const LUCKY_POOLS = {
+        fr: {
+          seby: ['seby.html?cat=nombres&mode=game', 'seby.html?cat=couleurs&mode=game', 'cards.html'],
+          ale: ['verbes.html', 'cards.html', 'grid.html?filter=objects', 'quiz.html?cat=verbs', 'quiz.html?cat=objects']
+        },
+        de: {
+          seby: ['german.html?level=0', 'german.html?level=1', 'german.html?level=2'],
+          ale: ['german.html?level=1', 'german.html?level=2', 'german.html?level=3', 'german.html?level=4', 'german.html?level=5']
+        },
+        it: {
+          seby: ['italian.html?tab=verbs&mode=play', 'italian.html?tab=articles&mode=play'],
+          ale: ['italian.html?tab=verbs&mode=exam', 'italian.html?tab=articles&mode=exam']
+        }
+      };
       document.getElementById('btnFeelingLucky').addEventListener('click', (e) => {
         e.stopPropagation();
-        const uid = (typeof window.getActiveFrenchUser === 'function' && window.getActiveFrenchUser()) || 'ale';
-        const pool = uid === 'seby'
-          ? ['seby.html', 'german.html?level=1', 'german.html?level=0', 'cards.html']
-          : ['german.html?level=1', 'german.html?level=3', 'german.html?level=5', 'verbes.html', 'quiz.html', 'italian.html?tab=articles'];
+        const uid = (typeof window.getActiveFrenchUser === 'function' && window.getActiveFrenchUser()) === 'seby' ? 'seby' : 'ale';
+        const langPools = LUCKY_POOLS[activeLang] || LUCKY_POOLS.fr;
+        const pool = langPools[uid] || langPools.ale;
         const pick = pool[Math.floor(Math.random() * pool.length)];
         window.location.href = pick;
       });

@@ -14,7 +14,8 @@ const GERMAN_DATA = require('../german-data.js');
 
 test('1. index.html is the Cartoon Kids Hub with Hero Language Banner, 4:3 NanoBanana cards, and Scopri vs Esame split', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
-  assert.ok(html.includes('id="heroBanner"'), 'index.html must include clickable Hero Banner');
+  const headerJs = fs.readFileSync(path.join(ROOT_DIR, 'src', 'puffin-header.js'), 'utf8');
+  assert.ok(html.includes('<puffin-header mode="hero">') && headerJs.includes('id="heroBanner"'), 'index.html must include clickable Hero Banner via puffin-header');
   assert.ok(html.includes('Scopri &amp; Gioca'), 'index.html must include Scopri & Gioca mode');
   assert.ok(html.includes('Esame Medaglia'), 'index.html must include Esame Medaglia mode');
   assert.ok(html.includes('aspect-ratio: 4 / 3'), 'Hub cards must use uniform 4:3 aspect ratio');
@@ -64,14 +65,18 @@ test('2. home.html is a synonym for index.html and Google-style /lang/*, /l/*, /
 });
 
 test('3. Every sub-page provides a 1-tap Home link back to the Cartoon Hub and das (Neutrum) is boring grey', () => {
+  const { buildHeaderHTML } = require('../src/puffin-header.js');
   for (const page of ['verbes.html', 'cards.html', 'grid.html', 'quiz.html', 'seby.html']) {
     const html = fs.readFileSync(path.join(ROOT_DIR, page), 'utf8');
-    assert.ok(html.includes('href="index.html?lang=fr"'), `${page} must include Home link to index.html?lang=fr`);
-    assert.ok(html.includes('href="verbes.html"'), `${page} must link Coniugazioni to verbes.html`);
+    assert.ok(html.includes('<puffin-header'), `${page} must mount <puffin-header>`);
+    const rendered = buildHeaderHTML({ mode: 'subpage', lang: 'fr', page });
+    assert.ok(rendered.includes('href="index.html?lang=fr"'), `${page} header must include Home link to index.html?lang=fr`);
+    assert.ok(rendered.includes('href="verbes.html"'), `${page} header must link Coniugazioni to verbes.html`);
   }
 
   const germanHtml = fs.readFileSync(path.join(ROOT_DIR, 'german.html'), 'utf8');
-  assert.ok(germanHtml.includes('href="index.html?lang=de"'), 'german.html must include Home link to index.html?lang=de');
+  assert.ok(germanHtml.includes('<puffin-header'), 'german.html must mount <puffin-header>');
+  assert.ok(buildHeaderHTML({ mode: 'subpage', lang: 'de', page: 'german.html' }).includes('href="index.html?lang=de"'), 'german.html header must include Home link to index.html?lang=de');
   assert.equal(GERMAN_DATA.GERMAN_ARTICLES.das.color, '#475569', 'das (Neutrum) must be neutral grey (#475569)');
   assert.equal(GERMAN_DATA.GERMAN_ARTICLES.das.bg, '#e2e8f0', 'das (Neutrum) background must be neutral grey (#e2e8f0)');
 });
@@ -110,6 +115,7 @@ test('5. TDD: seby.html only submits PuffinLogin score at round completion (neve
 
 test('6. TDD: index.html uses PuffinLingua branding and preserves monochrome SVG contextual nav-tabs in header', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  const { buildHeaderHTML } = require('../src/puffin-header.js');
   assert.ok(html.includes('PuffinLingua'), 'index.html must use inclusive PuffinLingua branding');
-  assert.ok(html.includes('class="nav-tabs"'), 'index.html must keep the contextual monochrome SVG nav-tabs in header');
+  assert.ok(buildHeaderHTML({ mode: 'hero', lang: 'fr', page: 'index.html' }).includes('class="nav-tabs"'), 'index.html hero header must keep the contextual monochrome SVG nav-tabs');
 });

@@ -241,6 +241,7 @@
   const GITHUB_REPO_URL = 'https://github.com/palladius/ale-french';
 
   function ensureLoveFooter() {
+    if (document.querySelector('puffin-footer')) return;
     let footer = document.querySelector('footer');
     if (!footer) {
       footer = document.createElement('footer');

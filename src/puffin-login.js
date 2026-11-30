@@ -5256,7 +5256,7 @@ export const PuffinLogin = {
       throw new Error('Invalid UAT Bot secret');
     }
     const el = document.querySelector('puffin-login');
-    if (el) {
+    if (el && typeof el.getCurrentUser === 'function') {
       el.saveActiveSession('saga', true);
       if (el.$dialog?.open) el.$dialog.close();
       return el.getCurrentUser();
@@ -5269,7 +5269,7 @@ export const PuffinLogin = {
   loginAsGuest(guestName = null) {
     const cleanGuest = normalizeGuestName(guestName);
     const el = typeof document !== 'undefined' ? document.querySelector('puffin-login') : null;
-    if (el) {
+    if (el && typeof el.getCurrentUser === 'function') {
       el.saveActiveSession('guest', true, { guest_name: cleanGuest });
       if (el.$dialog?.open) el.$dialog.close();
       return el.getCurrentUser();
@@ -5324,7 +5324,7 @@ export const PuffinLogin = {
    */
   getAuthSession() {
     const el = typeof document !== 'undefined' ? document.querySelector('puffin-login') : null;
-    if (el) return el.getAuthSession();
+    if (el && typeof el.getAuthSession === 'function') return el.getAuthSession();
     try {
       const raw = typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEYS.AUTH);
       if (raw) {
@@ -5342,7 +5342,7 @@ export const PuffinLogin = {
    */
   getCurrentUser() {
     const el = typeof document !== 'undefined' ? document.querySelector('puffin-login') : null;
-    if (el) return el.getCurrentUser();
+    if (el && typeof el.getCurrentUser === 'function') return el.getCurrentUser();
     const session = this.getAuthSession();
     if (!session?.userId) return null;
     const found = PUFFIN_PROFILES.find((p) => p.id === session.userId);
