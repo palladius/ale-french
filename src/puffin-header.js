@@ -78,7 +78,7 @@
     if (lang === 'de') {
       return `
         <div class="nav-tabs" id="germanNavTabs">
-          <a href="index.html?lang=de" class="nav-tab">${ICONS.home}<span>Home</span></a>
+          <a href="index.html?lang=de" class="nav-tab nav-tab-home" aria-label="Home" title="Home">${ICONS.home}<span class="home-label">Home</span></a>
           <button type="button" class="nav-tab active" data-nav-level="0">${ICONS.explore}<span>Esplora</span></button>
           <button type="button" class="nav-tab" data-nav-level="1">${ICONS.articles}<span>der/die/das</span></button>
           <button type="button" class="nav-tab" data-nav-level="2">${ICONS.categories}<span>Categorie</span></button>
@@ -92,7 +92,7 @@
     if (lang === 'it') {
       return `
         <div class="nav-tabs" id="itNavTabs">
-          <a href="index.html?lang=it" class="nav-tab">${ICONS.home}<span>Home</span></a>
+          <a href="index.html?lang=it" class="nav-tab nav-tab-home" aria-label="Home" title="Home">${ICONS.home}<span class="home-label">Home</span></a>
           <button type="button" class="nav-tab active" data-tab="verbs">${ICONS.verbes}<span>Verbi</span></button>
           <button type="button" class="nav-tab" data-tab="articles">${ICONS.articles}<span>Articoli</span></button>
         </div>
@@ -100,18 +100,21 @@
     }
 
     const frTabs = [
-      { href: 'index.html?lang=fr', page: 'index.html', label: 'Home', icon: ICONS.home },
-      { href: 'verbes.html', page: 'verbes.html', label: 'Coniugazioni', icon: ICONS.verbes },
+      { href: 'index.html?lang=fr', page: 'index.html', label: 'Home', icon: ICONS.home, isHome: true },
+      { href: 'verbes.html', page: 'verbes.html', label: 'Coniug.', icon: ICONS.verbes },
       { href: 'cards.html', page: 'cards.html', label: 'Flashcards', icon: ICONS.cards },
-      { href: 'grid.html', page: 'grid.html', label: 'Griglia 4x4', icon: ICONS.grid },
-      { href: 'quiz.html', page: 'quiz.html', label: 'Quiz Ale', icon: ICONS.quiz },
-      { href: 'seby.html', page: 'seby.html', label: 'Spazio Seby', icon: ICONS.seby, extraClass: 'nav-tab-seby' }
+      { href: 'grid.html', page: 'grid.html', label: 'Griglia', icon: ICONS.grid },
+      { href: 'quiz.html', page: 'quiz.html', label: 'Quiz', icon: ICONS.quiz },
+      { href: 'seby.html', page: 'seby.html', label: 'Seby', icon: ICONS.seby, extraClass: 'nav-tab-seby' }
     ];
     return `
       <div class="nav-tabs" id="frNavTabs">
         ${frTabs.map((t) => {
           const isActive = activePage === t.page ? ' active' : '';
           const extra = t.extraClass ? ` ${t.extraClass}` : '';
+          if (t.isHome) {
+            return `<a href="${t.href}" class="nav-tab nav-tab-home${isActive}" aria-label="Home" title="Home">${t.icon}<span class="home-label">${t.label}</span></a>`;
+          }
           return `<a href="${t.href}" class="nav-tab${isActive}${extra}">${t.icon}<span>${t.label}</span></a>`;
         }).join('')}
       </div>
@@ -350,53 +353,133 @@
         flex-shrink: 0;
       }
 
-      /* Wide Desktop (> 1180px): single crisp row [Brand] [Nav Tabs] [PuffinLogin] */
-      @media (min-width: 1181px) {
+      /* Compact Home label on <= 1240px so Home tab is crisp icon-only */
+      @media (max-width: 1240px) {
+        header.puffin-sub-header .nav-tab-home .home-label {
+          display: none !important;
+        }
+      }
+
+      /* Desktop & Split-Screen (>= 900px): SINGLE COMPACT ROW for ALL languages (FR, DE, IT) */
+      @media (min-width: 900px) {
         header.puffin-sub-header,
         header.hero-banner .hero-top-bar {
           flex-wrap: nowrap !important;
-          gap: 8px !important;
+          gap: 6px !important;
+          padding: 4px 10px !important;
+          min-height: 46px !important;
         }
         header.puffin-sub-header .brand,
         header.hero-banner .hero-top-bar .brand {
           order: 1 !important;
           flex-shrink: 0 !important;
+          gap: 6px !important;
+        }
+        header.puffin-sub-header .brand h1,
+        header.hero-banner .hero-top-bar .brand h1 {
+          font-size: 0.96rem !important;
+        }
+        header .lang-slider-btn {
+          padding: 2px 6px !important;
+          font-size: 0.72rem !important;
+          gap: 2px !important;
+        }
+        header .lang-slider-flag {
+          font-size: 0.92rem !important;
         }
         header.puffin-sub-header .nav-tabs,
         header.hero-banner .hero-top-bar .nav-tabs {
           order: 2 !important;
           flex: 0 1 auto !important;
+          width: auto !important;
           flex-wrap: nowrap !important;
+          gap: 2px !important;
+          padding: 2px !important;
+          min-width: 0 !important;
+        }
+        header.puffin-sub-header .nav-tab,
+        header.hero-banner .hero-top-bar .nav-tab {
+          padding: 4px 7px !important;
+          font-size: 0.74rem !important;
+          gap: 3px !important;
         }
         header.puffin-sub-header .nav-actions,
         header.hero-banner .hero-top-bar .nav-actions {
           order: 3 !important;
           flex-shrink: 0 !important;
+          flex-wrap: nowrap !important;
+          margin-left: 0 !important;
+          gap: 4px !important;
+        }
+        header puffin-login {
+          transform: scale(0.84);
+          transform-origin: right center;
         }
       }
 
-      /* Split-Screen Desktop, Tablet & Mobile (<= 1180px):
-         Row 1 = .brand (left, order:1) + .nav-actions / puffin-login (right, order:2)
-         Row 2 = .nav-tabs centered full-width pill bar (order:3, flex: 1 0 100%) */
-      @media (max-width: 1180px) {
-        header.puffin-sub-header,
-        header.hero-banner .hero-top-bar {
+      /* Split-screen 900px..1140px: hide non-Home tab SVGs so 6-7 tabs fit comfortably inside 960px on 1 row */
+      @media (min-width: 900px) and (max-width: 1140px) {
+        header.puffin-sub-header:not(.lang-it) .nav-tab:not(.nav-tab-home) .nav-svg-icon,
+        header.hero-banner:not(.lang-it) .hero-top-bar .nav-tab .nav-svg-icon {
+          display: none !important;
+        }
+        header.puffin-sub-header:not(.lang-it) .nav-tab,
+        header.hero-banner:not(.lang-it) .hero-top-bar .nav-tab {
+          padding: 4px 6px !important;
+          font-size: 0.73rem !important;
+        }
+      }
+
+      /* Italian (>= 720px): ONLY 3 tiny tabs -> stays SINGLE ROW even on narrow tablets! */
+      @media (min-width: 720px) {
+        header.puffin-sub-header.lang-it,
+        header.hero-banner.lang-it .hero-top-bar {
+          flex-wrap: nowrap !important;
+          gap: 6px !important;
+        }
+        header.puffin-sub-header.lang-it .brand,
+        header.hero-banner.lang-it .hero-top-bar .brand {
+          order: 1 !important;
+          flex-shrink: 0 !important;
+        }
+        header.puffin-sub-header.lang-it .nav-tabs,
+        header.hero-banner.lang-it .hero-top-bar .nav-tabs {
+          order: 2 !important;
+          flex: 0 1 auto !important;
+          width: auto !important;
+          flex-wrap: nowrap !important;
+        }
+        header.puffin-sub-header.lang-it .nav-actions,
+        header.hero-banner.lang-it .hero-top-bar .nav-actions {
+          order: 3 !important;
+          flex-shrink: 0 !important;
+          margin-left: 0 !important;
+        }
+      }
+
+      /* Narrow Tablet / Mobile fallback (<= 899px for FR/DE): Row 1 = brand + login, Row 2 = centered nav-tabs */
+      @media (max-width: 899px) {
+        header.puffin-sub-header:not(.lang-it),
+        header.hero-banner:not(.lang-it) .hero-top-bar {
           flex-wrap: wrap !important;
           align-items: center !important;
           gap: 6px 8px !important;
         }
-        header.puffin-sub-header .brand {
+        header.puffin-sub-header:not(.lang-it) .brand,
+        header.hero-banner:not(.lang-it) .hero-top-bar .brand {
           order: 1 !important;
           flex: 0 1 auto !important;
           min-width: 0;
         }
-        header.puffin-sub-header .nav-actions {
+        header.puffin-sub-header:not(.lang-it) .nav-actions,
+        header.hero-banner:not(.lang-it) .hero-top-bar .nav-actions {
           order: 2 !important;
           margin-left: auto !important;
           flex-wrap: nowrap !important;
           flex-shrink: 0 !important;
         }
-        header.puffin-sub-header .nav-tabs {
+        header.puffin-sub-header:not(.lang-it) .nav-tabs,
+        header.hero-banner:not(.lang-it) .hero-top-bar .nav-tabs {
           order: 3 !important;
           flex: 1 0 100% !important;
           width: 100% !important;
@@ -405,18 +488,31 @@
           border-radius: 14px !important;
           overflow: visible !important;
         }
-        header.hero-banner .hero-top-bar .brand {
+      }
+
+      /* Mobile fallback for Italian (<= 719px): Row 1 = brand + login, Row 2 = centered nav-tabs */
+      @media (max-width: 719px) {
+        header.puffin-sub-header.lang-it,
+        header.hero-banner.lang-it .hero-top-bar {
+          flex-wrap: wrap !important;
+          align-items: center !important;
+          gap: 6px 8px !important;
+        }
+        header.puffin-sub-header.lang-it .brand,
+        header.hero-banner.lang-it .hero-top-bar .brand {
           order: 1 !important;
           flex: 0 1 auto !important;
           min-width: 0;
         }
-        header.hero-banner .hero-top-bar .nav-actions {
+        header.puffin-sub-header.lang-it .nav-actions,
+        header.hero-banner.lang-it .hero-top-bar .nav-actions {
           order: 2 !important;
           margin-left: auto !important;
           flex-wrap: nowrap !important;
           flex-shrink: 0 !important;
         }
-        header.hero-banner .hero-top-bar .nav-tabs {
+        header.puffin-sub-header.lang-it .nav-tabs,
+        header.hero-banner.lang-it .hero-top-bar .nav-tabs {
           order: 3 !important;
           flex: 1 0 100% !important;
           width: 100% !important;

@@ -120,13 +120,17 @@ test('6. critic-it regressions: IT hub CTA, IT Feeling Lucky, /l/italian/ route,
   assert.match(italianHtml, /replaceState/, 'italian.html tab switch must sync ?tab= in URL');
 });
 
-test('7. Split-screen desktop header (<=1180px) keeps .brand (order:1) & .nav-actions (order:2, right) on Row 1 and moves .nav-tabs (order:3, full-width) to Row 2', () => {
+test('7. Single-row compact header on desktop & split-screen (>=900px FR/DE, >=720px IT), 2-row fallback only on narrow screens, and ?v=2 cache-bust', () => {
   const headerJs = fs.readFileSync(path.join(ROOT_DIR, 'src', 'puffin-header.js'), 'utf8');
-  assert.match(headerJs, /@media\s*\(max-width:\s*1180px\)/, 'puffin-header.js must define <=1180px split-screen breakpoint');
-  assert.match(headerJs, /header\.puffin-sub-header\s+\.brand[\s\S]*?order:\s*1/, 'brand must have order: 1 at <=1180px');
-  assert.match(headerJs, /header\.puffin-sub-header\s+\.nav-actions[\s\S]*?order:\s*2[\s\S]*?margin-left:\s*auto/, 'nav-actions must have order: 2 and margin-left: auto at <=1180px');
-  assert.match(headerJs, /header\.puffin-sub-header\s+\.nav-tabs[\s\S]*?order:\s*3[\s\S]*?flex:\s*1\s+0\s+100%/, 'nav-tabs must drop to Row 2 (order: 3; flex: 1 0 100%) at <=1180px');
-  assert.match(headerJs, /header\.hero-banner\s+\.hero-top-bar\s+\.nav-tabs[\s\S]*?order:\s*3[\s\S]*?flex:\s*1\s+0\s+100%/, 'hero-top-bar nav-tabs must also drop cleanly to Row 2 at <=1180px');
-  assert.match(headerJs, /@media\s*\(min-width:\s*1181px\)[\s\S]*?flex-wrap:\s*nowrap/, 'wide desktop (>1180px) must stay single crisp row');
+  assert.match(headerJs, /@media\s*\(min-width:\s*900px\)[\s\S]*?flex-wrap:\s*nowrap/, 'FR/DE desktop & split-screen (>=900px) must stay single row (flex-wrap: nowrap)');
+  assert.match(headerJs, /@media\s*\(min-width:\s*720px\)[\s\S]*?\.lang-it[\s\S]*?flex-wrap:\s*nowrap/, 'IT header (>=720px) must stay single row (flex-wrap: nowrap)');
+  assert.match(headerJs, /@media\s*\(max-width:\s*899px\)[\s\S]*?\.nav-tabs[\s\S]*?order:\s*3[\s\S]*?flex:\s*1\s+0\s+100%/, 'Only narrow screens (<=899px) should drop FR/DE nav-tabs to Row 2');
+  assert.match(headerJs, /@media\s*\(max-width:\s*719px\)[\s\S]*?\.lang-it[\s\S]*?\.nav-tabs[\s\S]*?order:\s*3/, 'Only narrow screens (<=719px) should drop IT nav-tabs to Row 2');
+  assert.doesNotMatch(headerJs, /@media\s*\(max-width:\s*1180px\)/, 'Must NOT force 2-row header at 1180px split-screen');
+
+  for (const page of MAIN_PAGES) {
+    const html = fs.readFileSync(path.join(ROOT_DIR, page), 'utf8');
+    assert.match(html, /src="src\/puffin-header\.js\?v=2"/, `${page} must cache-bust puffin-header.js with ?v=2`);
+  }
 });
 

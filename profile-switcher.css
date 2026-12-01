@@ -96,8 +96,8 @@
   line-height: 1;
 }
 
-/* Shared single-row compact header on wide desktop (>1180px); <=1180px handled by puffin-header.js */
-@media (min-width: 1181px) {
+/* Shared single-row compact header on desktop & split-screen (>=900px) */
+@media (min-width: 900px) {
   header {
     flex-wrap: nowrap !important;
     padding: 4px 10px !important;
