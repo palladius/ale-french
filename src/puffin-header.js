@@ -241,15 +241,18 @@
     const crumbsHtml = buildBreadcrumbsHTML(page, search);
     return `
       <header class="puffin-sub-header lang-${lang}" id="puffinMainHeader">
-        <div class="brand">
-          ${sliderHtml}
-          <a class="puffin-brand-link" href="index.html?lang=${lang}" title="Torna alla Home PuffinLingua">
-            <h1 id="headerTitle">PuffinLingua</h1>
-          </a>
-        </div>
-        ${navHtml}
-        <div class="nav-actions" id="puffinHeaderActions">
-          ${loginHtml}
+        <img class="hero-banner-bg" src="images/hub/puffin-lingua-wide-banner.jpg" alt="" onerror="this.src='images/hub/puffin-lingua-banner.jpg'">
+        <div class="sub-header-row">
+          <div class="brand">
+            ${sliderHtml}
+            <a class="puffin-brand-link" href="index.html?lang=${lang}" title="Torna alla Home PuffinLingua">
+              <h1 id="headerTitle">PuffinLingua</h1>
+            </a>
+          </div>
+          ${navHtml}
+          <div class="nav-actions" id="puffinHeaderActions">
+            ${loginHtml}
+          </div>
         </div>
       </header>
       ${crumbsHtml}
@@ -264,25 +267,58 @@
       puffin-header { display: block; width: 100%; }
 
       header.puffin-sub-header {
-        background: #ffffff !important;
-        border-bottom: 2.5px solid #3b82f6 !important;
-        padding: 6px 12px !important;
+        background: #0f172a !important;
+        border-bottom: 3px solid #3b82f6 !important;
+        padding: 8px 14px !important;
         display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 8px !important;
-        flex-wrap: wrap !important;
-        position: sticky;
-        top: 0;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        position: relative !important;
+        overflow: hidden !important;
         z-index: 40;
-        min-height: 50px !important;
+        min-height: 118px !important;
         width: 100%;
         max-width: 100%;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+        box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.28);
       }
       header.puffin-sub-header.lang-fr { border-bottom-color: #3b82f6 !important; }
       header.puffin-sub-header.lang-de { border-bottom-color: #f59e0b !important; }
       header.puffin-sub-header.lang-it { border-bottom-color: #10b981 !important; }
+
+      header.puffin-sub-header .hero-banner-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 42%;
+        display: block;
+        z-index: 0;
+      }
+
+      header.puffin-sub-header::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(15,23,42,0.54) 0%, rgba(15,23,42,0.06) 46%, rgba(15,23,42,0.28) 100%),
+          linear-gradient(90deg, rgba(15,23,42,0.48) 0%, rgba(15,23,42,0.0) 32%, rgba(15,23,42,0.0) 68%, rgba(15,23,42,0.45) 100%);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      header.puffin-sub-header .sub-header-row {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
 
       header.puffin-sub-header .brand {
         display: flex !important;
@@ -298,12 +334,11 @@
       header.puffin-sub-header .brand h1 {
         font-size: 1.05rem !important;
         font-weight: 700 !important;
-        color: #1e3a8a !important;
+        color: #ffffff !important;
+        text-shadow: 0 2px 6px rgba(15, 23, 42, 0.65);
         white-space: nowrap !important;
         margin: 0;
       }
-      header.puffin-sub-header.lang-de .brand h1 { color: #b45309 !important; }
-      header.puffin-sub-header.lang-it .brand h1 { color: #065f46 !important; }
 
       header.puffin-sub-header .nav-tabs {
         display: flex !important;
@@ -311,10 +346,12 @@
         flex-wrap: wrap !important;
         justify-content: center;
         gap: 3px !important;
-        background: #f1f5f9 !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        backdrop-filter: blur(8px);
         padding: 3px !important;
-        border-radius: 16px !important;
-        border: 1px solid #e2e8f0 !important;
+        border-radius: 999px !important;
+        border: 1px solid rgba(255, 255, 255, 0.72) !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
         overflow: visible !important;
         max-width: 100%;
       }
@@ -324,7 +361,7 @@
         font-size: 0.78rem !important;
         font-weight: 600 !important;
         text-decoration: none !important;
-        color: #475569;
+        color: #334155;
         border: none;
         background: transparent;
         cursor: pointer;
@@ -335,7 +372,7 @@
         gap: 4px !important;
       }
       header.puffin-sub-header .nav-tab.nav-tab-seby { color: #059669; font-weight: 700 !important; }
-      header.puffin-sub-header .nav-tab:hover { color: #1e3a8a; background: rgba(255,255,255,0.7); }
+      header.puffin-sub-header .nav-tab:hover { color: #1e3a8a; background: rgba(241,245,249,0.85); }
       header.puffin-sub-header .nav-tab.active {
         background: #ffffff !important;
         color: #1e3a8a !important;
@@ -362,12 +399,14 @@
 
       /* Desktop & Split-Screen (>= 900px): SINGLE COMPACT ROW for ALL languages (FR, DE, IT) */
       @media (min-width: 900px) {
-        header.puffin-sub-header,
+        header.puffin-sub-header {
+          padding: 8px 12px !important;
+          min-height: 118px !important;
+        }
+        header.puffin-sub-header .sub-header-row,
         header.hero-banner .hero-top-bar {
           flex-wrap: nowrap !important;
           gap: 6px !important;
-          padding: 4px 10px !important;
-          min-height: 46px !important;
         }
         header.puffin-sub-header .brand,
         header.hero-banner .hero-top-bar .brand {
@@ -432,7 +471,7 @@
 
       /* Italian (>= 720px): ONLY 3 tiny tabs -> stays SINGLE ROW even on narrow tablets! */
       @media (min-width: 720px) {
-        header.puffin-sub-header.lang-it,
+        header.puffin-sub-header.lang-it .sub-header-row,
         header.hero-banner.lang-it .hero-top-bar {
           flex-wrap: nowrap !important;
           gap: 6px !important;
@@ -459,7 +498,7 @@
 
       /* Narrow Tablet / Mobile fallback (<= 899px for FR/DE): Row 1 = brand + login, Row 2 = centered nav-tabs */
       @media (max-width: 899px) {
-        header.puffin-sub-header:not(.lang-it),
+        header.puffin-sub-header:not(.lang-it) .sub-header-row,
         header.hero-banner:not(.lang-it) .hero-top-bar {
           flex-wrap: wrap !important;
           align-items: center !important;
@@ -492,7 +531,7 @@
 
       /* Mobile fallback for Italian (<= 719px): Row 1 = brand + login, Row 2 = centered nav-tabs */
       @media (max-width: 719px) {
-        header.puffin-sub-header.lang-it,
+        header.puffin-sub-header.lang-it .sub-header-row,
         header.hero-banner.lang-it .hero-top-bar {
           flex-wrap: wrap !important;
           align-items: center !important;

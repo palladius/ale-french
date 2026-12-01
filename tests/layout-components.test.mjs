@@ -130,7 +130,41 @@ test('7. Single-row compact header on desktop & split-screen (>=900px FR/DE, >=7
 
   for (const page of MAIN_PAGES) {
     const html = fs.readFileSync(path.join(ROOT_DIR, page), 'utf8');
-    assert.match(html, /src="src\/puffin-header\.js\?v=2"/, `${page} must cache-bust puffin-header.js with ?v=2`);
+    assert.match(html, /src="src\/puffin-header\.js\?v=3"/, `${page} must cache-bust puffin-header.js with ?v=3`);
+  }
+});
+
+test('8. Anti-White-Header Guard: ALL 8 pages render PuffinLingua panoramic banner inside <header> and puffin-header.js NEVER sets white background on header', () => {
+  const headerSrc = fs.readFileSync(path.join(ROOT_DIR, 'src', 'puffin-header.js'), 'utf8');
+  assert.doesNotMatch(
+    headerSrc,
+    /header\.puffin-sub-header\s*\{[^}]*background:\s*(?:#fff(?:fff)?|white)\b/is,
+    'src/puffin-header.js must NEVER set white background on header.puffin-sub-header'
+  );
+  assert.doesNotMatch(
+    headerSrc,
+    /header\.hero-banner\s*\{[^}]*background:\s*(?:#fff(?:fff)?|white)\b/is,
+    'src/puffin-header.js must NEVER set white background on header.hero-banner'
+  );
+
+  const { buildHeaderHTML } = require(path.join(ROOT_DIR, 'src', 'puffin-header.js'));
+  const pageConfigs = [
+    { mode: 'hero', lang: 'fr', page: 'index.html' },
+    { mode: 'subpage', lang: 'fr', page: 'verbes.html' },
+    { mode: 'subpage', lang: 'fr', page: 'cards.html' },
+    { mode: 'subpage', lang: 'fr', page: 'grid.html' },
+    { mode: 'subpage', lang: 'fr', page: 'quiz.html' },
+    { mode: 'subpage', lang: 'fr', page: 'seby.html' },
+    { mode: 'subpage', lang: 'de', page: 'german.html' },
+    { mode: 'subpage', lang: 'it', page: 'italian.html' }
+  ];
+  for (const cfg of pageConfigs) {
+    const html = buildHeaderHTML(cfg);
+    assert.ok(html.includes('images/hub/puffin-lingua-wide-banner.jpg'), `${cfg.page} header must render PuffinLingua panoramic banner`);
+    assert.ok(html.includes('class="hero-banner-bg"'), `${cfg.page} header must include .hero-banner-bg`);
+    if (cfg.mode === 'subpage') {
+      assert.ok(html.includes('class="sub-header-row"'), `${cfg.page} subpage header must wrap top controls in .sub-header-row`);
+    }
   }
 });
 
