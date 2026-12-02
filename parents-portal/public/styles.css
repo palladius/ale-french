@@ -138,8 +138,30 @@ h1, h2, h3 { font-family: 'Fredoka', 'Inter', sans-serif; }
 }
 .child-card.seby { border-top-color: #10b981; }
 
-.child-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.child-title { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.child-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.child-id-wrap { display: flex; align-items: center; gap: 12px; }
+.child-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--blue);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+  flex-shrink: 0;
+}
+.child-card.seby .child-avatar {
+  border-color: #10b981;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+}
+.mini-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #cbd5e1;
+  vertical-align: middle;
+}
+.child-title { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 .child-grade { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 .child-kpis { display: flex; gap: 8px; flex-wrap: wrap; }
 .kpi-badge {
@@ -157,15 +179,53 @@ h1, h2, h3 { font-family: 'Fredoka', 'Inter', sans-serif; }
 }
 .lang-cell {
   background: #f8fafc;
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: 12px;
   padding: 9px 10px;
   text-align: center;
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
 }
-.lang-cell.empty { opacity: 0.55; }
-.lang-cell-head { font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; }
+.lang-cell:hover {
+  transform: translateY(-2px);
+  border-color: var(--blue);
+  background: #eff6ff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+}
+.lang-cell.selected {
+  border-color: var(--blue);
+  background: #dbeafe;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
+}
+.lang-cell.empty { opacity: 0.58; }
+.lang-cell-head { font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; color: var(--text); }
 .lang-cell-pct { font-size: 1.15rem; font-weight: 800; }
 .lang-cell-meta { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+.lang-cell-cta { font-size: 0.7rem; font-weight: 700; color: var(--blue); margin-top: 4px; }
+.drill-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  color: #1e3a8a;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.drill-reset-btn {
+  border: none;
+  background: #2563eb;
+  color: white;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
 
 .week-strip {
   display: grid;
@@ -214,10 +274,31 @@ h1, h2, h3 { font-family: 'Fredoka', 'Inter', sans-serif; }
   flex-direction: column;
   gap: 8px;
 }
-.plan-col.retry { background: #fef2f2; border-color: #fecaca; }
-.plan-col.watch { background: #fffbeb; border-color: #fde68a; }
-.plan-col.noop { background: #f0fdf4; border-color: #bbf7d0; }
+.plan-col.retry { background: #eff6ff; border-color: #93c5fd; }
+.plan-col.watch { background: #f0fdf4; border-color: #bbf7d0; }
+.plan-col.noop { background: #fffbeb; border-color: #fde68a; }
 .plan-col h3 { font-size: 0.96rem; margin-bottom: 2px; }
+
+.ver-pill {
+  display: inline-block;
+  background: #e2e8f0;
+  color: #334155;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-left: 4px;
+}
+.diff-pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.diff-pill.weak { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.diff-pill.ideal { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.diff-pill.retry { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
 
 .plan-card {
   background: white;

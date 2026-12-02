@@ -393,24 +393,25 @@ export function generateRemediationPlan(report, { baseUrl = APP_BASE_URL } = {})
       retry.push({
         ...item,
         action: 'RETRY',
-        verdict: '🔴 SBAGLIATISSIMO → RIFACCIAMOLO!',
-        reason: `Precisione ${pct}% su ${t.attempts} tentativ${t.attempts === 1 ? 'o' : 'i'}`
+        verdict: '🎯 SFIDA PERFETTA — Da Richiedere',
+        reason: `Precisione ${pct}% su ${t.attempts} tentativ${t.attempts === 1 ? 'o' : 'i'} — errori utili, ottimo da riproporre!`
       });
     } else if (acc !== null && acc >= 0.85) {
       noop.push({
         ...item,
-        action: 'NOOP',
-        verdict: '✅ OK — NOOP',
-        reason: acc >= 0.95 && t.attempts >= 2
-          ? `Padroneggiato (${pct}%) — pronto per salire di livello!`
-          : `Ottimo (${pct}%) — non serve rifarlo`
+        action: 'WEAK_TEST',
+        weakTest: true,
+        verdict: '⚠️ TEST DEBOLE — Troppo Banale',
+        reason: acc >= 0.95
+          ? `Sempre quasi perfetto (${pct}%) — esercizio troppo facile: aggiungi trappole, eccezioni o alza il livello!`
+          : `Troppo facile (${pct}%) — test debole, conviene renderlo più sfidante.`
       });
     } else {
       watch.push({
         ...item,
         action: 'WATCH',
-        verdict: '🟡 TIENI D\'OCCHIO',
-        reason: pct !== null ? `Zona di apprendimento (${pct}%) — richiamo leggero` : 'Dati parziali'
+        verdict: '🟢 CALIBRAZIONE IDEALE (60–84%)',
+        reason: pct !== null ? `Zona ideale (${pct}%) — ben tarato per l'apprendimento` : 'Dati parziali'
       });
     }
   }
