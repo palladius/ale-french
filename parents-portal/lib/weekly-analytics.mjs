@@ -12,8 +12,12 @@ export const LANG_META = {
 };
 
 export const CHILD_META = {
-  ale: { id: 'ale', name: 'Alessandro', short: 'Ale', grade: 'P3 • 8 anni', emoji: '🦁' },
-  seby: { id: 'seby', name: 'Sebastian', short: 'Seby', grade: 'P1 • 6 anni', emoji: '🐻' }
+  ale: { id: 'ale', name: 'Alessandro', short: 'Ale', grade: 'P3 • 8 anni', emoji: '🦁', ring: '#ef4444' },
+  seby: { id: 'seby', name: 'Sebastian', short: 'Seby', grade: 'P1 • 6 anni', emoji: '🐻', ring: '#3b82f6' },
+  riccardo: { id: 'riccardo', name: 'Papà Riccardo', short: 'Papà', grade: 'Genitori', emoji: '👑', ring: '#facc15' },
+  kate: { id: 'kate', name: 'Mamma Kate', short: 'Mamma', grade: 'Genitori', emoji: '💜', ring: '#a855f7' },
+  lucilla: { id: 'lucilla', name: 'Nonna Lucilla', short: 'Nonna', grade: 'Famiglia', emoji: '🌸', ring: '#ec4899' },
+  guest: { id: 'guest', name: 'Guest / Test', short: 'Guest', grade: 'Ospiti & Test', emoji: '🐧', ring: '#94a3b8' }
 };
 
 export function normalizeChildId(scoreObj) {
@@ -232,7 +236,8 @@ export function computeWeeklyReport(scores, { now = new Date() } = {}) {
     dailyStrip: weekBounds.days.map((dayKey, i) => ({ dayKey, label: dayLabels[i], exams: 0, langs: [] }))
   });
 
-  const byChild = { ale: makeChildBucket('ale'), seby: makeChildBucket('seby') };
+  const allMemberIds = ['ale', 'seby', 'riccardo', 'kate', 'lucilla', 'guest'];
+  const byChild = Object.fromEntries(allMemberIds.map((id) => [id, makeChildBucket(id)]));
   const topicMap = new Map();
   const itemMap = new Map();
 
@@ -312,7 +317,7 @@ export function computeWeeklyReport(scores, { now = new Date() } = {}) {
     }
   }
 
-  for (const cid of ['ale', 'seby']) {
+  for (const cid of allMemberIds) {
     const c = byChild[cid];
     c.avgAccuracy = c.accCount ? c.accSum / c.accCount : null;
     for (const l of ['fr', 'de', 'it']) {

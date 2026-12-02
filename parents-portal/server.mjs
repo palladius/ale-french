@@ -106,6 +106,9 @@ export function createPortalServer({ scoresFetcher = fetchLiveScores } = {}) {
         const { scores, cached, fetchedAt } = await scoresFetcher(forceRefresh);
         const filtered = filterWeeklyScores(scores, { range, child, lang, includeNonKids });
         const report = computeWeeklyReport(filtered);
+        // Always keep Ale & Seby's card totals accurate for the selected time range (never zeroed when viewing Kate/Riccardo/Guest)
+        const kidsInRange = filterWeeklyScores(scores, { range, child: 'all', lang: 'all', includeNonKids: false });
+        const kidsByChild = computeWeeklyReport(kidsInRange).byChild;
         const plan = generateRemediationPlan(report, { baseUrl: APP_BASE_URL });
         const markdown = formatPlanMarkdown(report, plan, { periodLabel: range });
 
@@ -133,6 +136,7 @@ export function createPortalServer({ scoresFetcher = fetchLiveScores } = {}) {
           totalRawScores: scores.length,
           filteredScores: filtered,
           otherPlayers,
+          kidsByChild,
           report,
           plan,
           markdown

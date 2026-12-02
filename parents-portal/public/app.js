@@ -202,14 +202,16 @@ function updateFooterBugLink(version, env) {
   bugLink.href = `https://github.com/palladius/ale-french/issues/new?title=${encodeURIComponent('[Parents Portal] ')}&body=${body}`;
 }
 
-function renderChildren(report) {
+function renderChildren(report, kidsByChild) {
   const grid = document.getElementById('childrenGrid');
-  const kids = (state.child === 'ale' || state.child === 'seby') ? [state.child] : ['ale', 'seby'];
+  const members = state.child === 'all' ? ['ale', 'seby'] : [state.child];
+  const sourceByChild = state.child === 'all' ? (kidsByChild || report.byChild) : report.byChild;
 
-  grid.innerHTML = kids.map((cid) => {
-    const c = report.byChild[cid];
+  grid.innerHTML = members.map((cid) => {
+    const c = sourceByChild[cid];
     if (!c) return '';
     const avatarUrl = getAvatarUrl(cid);
+    const ringColor = c.ring || (cid === 'seby' ? '#3b82f6' : '#ef4444');
     const langCells = ['fr', 'de', 'it'].map((l) => {
       const lb = c.byLanguage[l];
       const pctColor = lb.avgAccuracy === null ? 'var(--muted)' : (lb.avgAccuracy >= 0.85 ? '#b45309' : (lb.avgAccuracy >= 0.60 ? '#15803d' : '#dc2626'));
@@ -234,7 +236,7 @@ function renderChildren(report) {
       <article class="child-card ${cid}">
         <div class="child-head">
           <div class="child-id-wrap">
-            ${avatarUrl ? `<img class="child-avatar" src="${avatarUrl}" alt="${c.name}">` : ''}
+            ${avatarUrl ? `<img class="child-avatar" src="${avatarUrl}" alt="${c.name}" style="border-color:${ringColor};">` : ''}
             <div>
               <div class="child-title">${c.name}</div>
               <div class="child-grade">${c.grade}</div>
@@ -570,7 +572,7 @@ async function loadReport(forceRefresh = false, { scrollToHistory = false } = {}
 
     statusEl.textContent = `${data.report.totalExams} / ${data.totalRawScores} esami`;
 
-    renderChildren(data.report);
+    renderChildren(data.report, data.kidsByChild);
     renderOthers(data.otherPlayers);
     renderPlan(data.plan);
     renderMistakes(data.report.mistakes, data.report.wordMastery);
