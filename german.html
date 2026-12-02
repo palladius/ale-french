@@ -972,7 +972,7 @@
               extra: {
                 language: 'de',
                 level: levelNum,
-                app_version: window.ALE_FRENCH_VERSION || '2.0.7',
+                app_version: window.ALE_FRENCH_VERSION || '2.1.0',
                 worksheet_filter: FILTER_LABELS[state.filter] || state.filter,
                 correct: exam.firstTryCorrect,
                 total: exam.total,
@@ -1269,7 +1269,7 @@
               </div>
               ${state.showIt ? `<div class="noun-it" style="margin-top:3px;">(${n.it})</div>` : ''}
               <div style="margin-top:7px;">
-                <button class="btn-audio" id="btnHearL1" type="button">🔊 Ascolta</button>
+                <button class="btn-audio" id="btnHearL1" type="button">🔊 Ascolta parola</button>
               </div>
             </div>
 
@@ -1286,7 +1286,8 @@
         wireStudioBar();
         const card = document.getElementById('dragCardL1');
         card.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', n.id));
-        document.getElementById('btnHearL1').addEventListener('click', () => speakDe(`${n.article} ${n.singular}`));
+        // Anti-cheat (v2.1.0): pronounce ONLY the bare noun before answering (never leak der/die/das!)
+        document.getElementById('btnHearL1').addEventListener('click', () => speakDe(n.singular));
 
         let answered = false;
         function checkArt(chosen) {

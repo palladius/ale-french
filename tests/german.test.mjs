@@ -127,3 +127,17 @@ test('6. german.html integrates shared scripts, contextual nav, top-left FR/DE s
   assert.ok(switcherCss.includes('.nav-svg-icon'), 'profile-switcher.css must style monochrome SVG nav icons');
   assert.ok(puffinJs.includes('puffin-quick-group'), 'src/puffin-login.js must group trophy/cards/ring in a unified pill');
 });
+
+test('7. Anti-cheat (v2.1.0): Level 1 der/die/das audio speaks ONLY bare noun (n.singular), never leaking article', () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'german.html'), 'utf8');
+  assert.match(
+    html,
+    /getElementById\('btnHearL1'\)\.addEventListener\('click',\s*\(\)\s*=>\s*speakDe\(n\.singular\)\)/,
+    'btnHearL1 must speak ONLY n.singular before answering (no der/die/das leak)'
+  );
+  assert.doesNotMatch(
+    html,
+    /getElementById\('btnHearL1'\)\.addEventListener\('click',\s*\(\)\s*=>\s*speakDe\(`\$\{n\.article\}/,
+    'btnHearL1 must NEVER include n.article in pre-answer audio'
+  );
+});
