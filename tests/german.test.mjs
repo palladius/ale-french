@@ -127,3 +127,48 @@ test('6. german.html integrates shared scripts, contextual nav, top-left FR/DE s
   assert.ok(switcherCss.includes('.nav-svg-icon'), 'profile-switcher.css must style monochrome SVG nav icons');
   assert.ok(puffinJs.includes('puffin-quick-group'), 'src/puffin-login.js must group trophy/cards/ring in a unified pill');
 });
+
+test('7. Anti-cheat (v2.1.0): Level 1 der/die/das audio speaks ONLY bare noun (n.singular), never leaking article', () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'german.html'), 'utf8');
+  assert.match(
+    html,
+    /getElementById\('btnHearL1'\)\.addEventListener\('click',\s*\(\)\s*=>\s*speakDe\(n\.singular\)\)/,
+    'btnHearL1 must speak ONLY n.singular before answering (no der/die/das leak)'
+  );
+  assert.doesNotMatch(
+    html,
+    /getElementById\('btnHearL1'\)\.addEventListener\('click',\s*\(\)\s*=>\s*speakDe\(`\$\{n\.article\}/,
+    'btnHearL1 must NEVER include n.article in pre-answer audio'
+  );
+});
+
+test('8. Anti-cheat & Versioning (v2.1.0): Level 2 Categories hides image/IT hint, launch gate shows per-exam version tag, and exercises-meta.json exists', () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'german.html'), 'utf8');
+  const l2Match = html.match(/function renderLevel2\(stage\)[\s\S]*?function renderLevel3/);
+  assert.ok(l2Match, 'renderLevel2 must exist');
+  assert.doesNotMatch(l2Match[0], /renderVisualHtml\(n\)/, 'Level 2 Categories must NOT render visual image before answering');
+  assert.match(html, /class="exam-ver-tag"/, 'Launch gate must show per-exam version + difficulty badge');
+  assert.match(html, /exam_version:/, 'submitGermanScore must log exam_version to Firestore');
+
+  const meta = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'exercises-meta.json'), 'utf8'));
+  assert.equal(meta.exams['deutsch-l1'].exam_version, '2.1.0');
+  assert.equal(meta.exams['deutsch-l2'].exam_version, '2.1.0');
+  assert.equal(meta.exams['deutsch-l2'].difficulty, 3);
+  assert.equal(meta.exams['deutsch-l5'].exam_version, '2.1.0');
+});
+
+test('9. Swiss German (de-CH, v2.1.0): evaluateGermanTyping accepts ss equivalent to ß (Grossmutter, Füsse) while still enforcing capitalization and Umlauts', () => {
+  const { GERMAN_NOUNS, evaluateGermanTyping } = require(path.join(ROOT_DIR, 'german-data.js'));
+  const oma = GERMAN_NOUNS.find((n) => n.singular === 'Großmutter');
+  assert.ok(oma, 'Großmutter must exist in GERMAN_NOUNS');
+  assert.equal(evaluateGermanTyping('Grossmutter', oma, 'singular').ok, true, 'Swiss Grossmutter must be accepted');
+  assert.equal(evaluateGermanTyping('die Grossmutter', oma, 'singular').ok, true, 'Swiss die Grossmutter must be accepted');
+  assert.equal(evaluateGermanTyping('Großmutter', oma, 'singular').ok, true, 'Standard Großmutter must still be accepted');
+  assert.equal(evaluateGermanTyping('grossmutter', oma, 'singular').reason, 'capitalization', 'Lowercase grossmutter must still fail capitalization');
+
+  const fuss = GERMAN_NOUNS.find((n) => n.plural === 'Füße');
+  if (fuss) {
+    assert.equal(evaluateGermanTyping('Füsse', fuss, 'plural').ok, true, 'Swiss Füsse must be accepted');
+    assert.equal(evaluateGermanTyping('Fusse', fuss, 'plural').ok, false, 'Missing Umlaut Fusse must still fail');
+  }
+});

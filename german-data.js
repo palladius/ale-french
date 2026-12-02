@@ -912,20 +912,27 @@
       return { ok: false, reason: 'empty', hint: 'Scrivi la parola con la tastiera!' };
     }
 
-    // Exact match (with or without article, or "viele ..." for plural)
+    // Swiss Standard German (de-CH, Zurich schools): ß is always written "ss" (e.g. Grossmutter, Fuss, Füsse).
+    const toSwiss = (s) => s.replace(/ß/g, 'ss');
+    const swissInput = toSwiss(cleanInput);
+    const swissWord = toSwiss(expectedWord);
+    const swissWithArt = toSwiss(expectedWithArticle);
+    const swissViele = expectedViele ? toSwiss(expectedViele) : null;
+
+    // Exact match (with or without article, or "viele ..." for plural; accepts both ß and Swiss ss)
     if (
-      cleanInput === expectedWord ||
-      cleanInput === expectedWithArticle ||
-      (expectedViele && cleanInput === expectedViele)
+      swissInput === swissWord ||
+      swissInput === swissWithArt ||
+      (swissViele && swissInput === swissViele)
     ) {
       return { ok: true, reason: 'exact', expected: expectedWithArticle };
     }
 
     // Check capitalization mistake (Nomen must start with uppercase!)
-    const lowerInput = cleanInput.toLowerCase();
-    const lowerWord = expectedWord.toLowerCase();
-    const lowerWithArt = expectedWithArticle.toLowerCase();
-    const lowerViele = expectedViele ? expectedViele.toLowerCase() : null;
+    const lowerInput = swissInput.toLowerCase();
+    const lowerWord = swissWord.toLowerCase();
+    const lowerWithArt = swissWithArt.toLowerCase();
+    const lowerViele = swissViele ? swissViele.toLowerCase() : null;
 
     if (
       lowerInput === lowerWord ||

@@ -1,6 +1,6 @@
 // src/puffin-footer.js — Single Source of Truth for PuffinLingua Language-Aware Footer
 (function () {
-  const APP_VERSION = '2.0.7';
+  const APP_VERSION = '2.1.0';
   const GITHUB_REPO_URL = 'https://github.com/palladius/ale-french';
 
   function detectFooterLang(pathname, search, explicitLang) {
