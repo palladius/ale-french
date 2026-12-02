@@ -1,0 +1,1844 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "voiceName": "Aoede",
+  "lang": "de-DE",
+  "clips": {
+    "zitrone": {
+      "slug": "zitrone",
+      "text": "Zitrone",
+      "file": "audio/de/p3/zitrone.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:41.363Z",
+      "sha256": "fd999489a626214cc5cca9381af05432d5ac6242afc8ca897392bf8e32d32d10"
+    },
+    "moehre": {
+      "slug": "moehre",
+      "text": "Möhre",
+      "file": "audio/de/p3/moehre.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:41.479Z",
+      "sha256": "50ff38b359e01b1a0dcb2136ce6849a6405306bf8b04126607f2e53f7c2de611"
+    },
+    "eule": {
+      "slug": "eule",
+      "text": "Eule",
+      "file": "audio/de/p3/eule.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:41.609Z",
+      "sha256": "c398439752a1c315ea407dfaf51b4d7b14a8bc451b044d51cec4c9584f2041ef"
+    },
+    "loewe": {
+      "slug": "loewe",
+      "text": "Löwe",
+      "file": "audio/de/p3/loewe.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:41.704Z",
+      "sha256": "eae0dd89353b3244ea0b1d32f87db95985408ba32e106611964562de01ddcd2b"
+    },
+    "korb": {
+      "slug": "korb",
+      "text": "Korb",
+      "file": "audio/de/p3/korb.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:41.778Z",
+      "sha256": "dbc393b607260af03f985bc071cb0b4565d2b91b97d3ff6d25d17127601325ea"
+    },
+    "kaenguru": {
+      "slug": "kaenguru",
+      "text": "Känguru",
+      "file": "audio/de/p3/kaenguru.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:41.868Z",
+      "sha256": "7d8ad1018ac7207cf7c13251ca75285632a277caa4206c4646bf8d3da7df069c"
+    },
+    "hai": {
+      "slug": "hai",
+      "text": "Hai",
+      "file": "audio/de/p3/hai.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:43.591Z",
+      "sha256": "c73125cbf8f2b87f13d824a0f4763e4a60363cd12c623d2fadc2920faf6b3c1b"
+    },
+    "pirat": {
+      "slug": "pirat",
+      "text": "Pirat",
+      "file": "audio/de/p3/pirat.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:43.699Z",
+      "sha256": "3c5b91ac5d4cd131a2cbcba17c62fa731e5d3a1a1127a9472cdc6897b60f96b5"
+    },
+    "eimer": {
+      "slug": "eimer",
+      "text": "Eimer",
+      "file": "audio/de/p3/eimer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:43.779Z",
+      "sha256": "4d5ddbfb4c8b971a224aa3cbc0637373ea3a6a533286af6b8433007b08e33550"
+    },
+    "vollkornbrot": {
+      "slug": "vollkornbrot",
+      "text": "Vollkornbrot",
+      "file": "audio/de/p3/vollkornbrot.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:44.133Z",
+      "sha256": "52e3c297eb8d4ae79b1ed3b99990f1d69e9e4d5007c1832eed09248660e080bb"
+    },
+    "dezember": {
+      "slug": "dezember",
+      "text": "Dezember",
+      "file": "audio/de/p3/dezember.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:44.653Z",
+      "sha256": "2457372e64e158a0a70bcc9f1dcfd8b201f863dc1fad13ddb7137b0604d576d1"
+    },
+    "in-jeder-silbe-befindet-sich-stets-ein-vokal-umlaut-oder-zwielaut": {
+      "slug": "in-jeder-silbe-befindet-sich-stets-ein-vokal-umlaut-oder-zwielaut",
+      "text": "In jeder Silbe befindet sich stets ein Vokal, Umlaut oder Zwielaut.",
+      "file": "audio/de/p3/in-jeder-silbe-befindet-sich-stets-ein-vokal-umlaut-oder-zwielaut.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:45.539Z",
+      "sha256": "5056cc44af77b2042da8f1a2a99e1b0a2b0bc899cc3dec3a4d7b85ed0e52b9ee"
+    },
+    "ente": {
+      "slug": "ente",
+      "text": "Ente",
+      "file": "audio/de/p3/ente.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:45.646Z",
+      "sha256": "5ffec6ee310a704b1437c5596b89550b735561de21580ea994e4074350127c96"
+    },
+    "gras": {
+      "slug": "gras",
+      "text": "Gras",
+      "file": "audio/de/p3/gras.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:45.749Z",
+      "sha256": "e14592abd293641a1b9621f23b2810a1b117acc925b1aedcf04208072140fefe"
+    },
+    "trompete": {
+      "slug": "trompete",
+      "text": "Trompete",
+      "file": "audio/de/p3/trompete.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:46.228Z",
+      "sha256": "0e0e8b8602e9bfc12d0e55083011600599ccdc21a09366fcc14ec89301acc82a"
+    },
+    "telefonbuch": {
+      "slug": "telefonbuch",
+      "text": "Telefonbuch",
+      "file": "audio/de/p3/telefonbuch.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:46.524Z",
+      "sha256": "f88a9ae14779a6ff8bd32554782fb7cfc0157bd206239c348e0e8e65d85a455b"
+    },
+    "wassermelone": {
+      "slug": "wassermelone",
+      "text": "Wassermelone",
+      "file": "audio/de/p3/wassermelone.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:47.550Z",
+      "sha256": "0163b22f766bac41bdcf9be1c94150ee5d869bafa7a4af065456a8a753fa88b7"
+    },
+    "luftschlange": {
+      "slug": "luftschlange",
+      "text": "Luftschlange",
+      "file": "audio/de/p3/luftschlange.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:47.986Z",
+      "sha256": "114b20d0f9ea1b610f4e0210ff5d2427d775cb61ec2c2d50a82edb60a2b13067"
+    },
+    "apfelkuchen": {
+      "slug": "apfelkuchen",
+      "text": "Apfelkuchen",
+      "file": "audio/de/p3/apfelkuchen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:48.104Z",
+      "sha256": "555bc3ed49bacea194c21389eca2e1226eb2baf3cc98406e61da1674b68d186d"
+    },
+    "bananenschale": {
+      "slug": "bananenschale",
+      "text": "Bananenschale",
+      "file": "audio/de/p3/bananenschale.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:48.210Z",
+      "sha256": "ac09e108bb1f2f5da3f4301725d71aa986aadc8343d2b1bf8bcdd8d75be33462"
+    },
+    "nest": {
+      "slug": "nest",
+      "text": "Nest",
+      "file": "audio/de/p3/nest.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:48.538Z",
+      "sha256": "d896fb26121db89007dbca72cfec223d1a41d42275e4ab15a33134dd518d132e"
+    },
+    "nudelauflauf": {
+      "slug": "nudelauflauf",
+      "text": "Nudelauflauf",
+      "file": "audio/de/p3/nudelauflauf.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:48.910Z",
+      "sha256": "f74154eb370b10d127b8e7054e78fb401197b33e814a40fdccba63df06a826bd"
+    },
+    "glueckslos": {
+      "slug": "glueckslos",
+      "text": "Glückslos",
+      "file": "audio/de/p3/glueckslos.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:49.575Z",
+      "sha256": "931d415e4392969b4ebee914dce8d27b9e8aced7bf2a234e563e02dbaa566685"
+    },
+    "uhu": {
+      "slug": "uhu",
+      "text": "Uhu",
+      "file": "audio/de/p3/uhu.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:50.119Z",
+      "sha256": "911c88b0e1f67ca3e2f81c42d08eb2be4799aed0dca59c17b1977bd241079550"
+    },
+    "tomatensalat": {
+      "slug": "tomatensalat",
+      "text": "Tomatensalat",
+      "file": "audio/de/p3/tomatensalat.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:50.253Z",
+      "sha256": "93e8e9d80c071a78fa0804eaef4549adf631f38ca816551f8ba85af8456500ee"
+    },
+    "elefantenfuss": {
+      "slug": "elefantenfuss",
+      "text": "Elefantenfuß",
+      "file": "audio/de/p3/elefantenfuss.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:50.620Z",
+      "sha256": "b1e9c55348c86f4e6edc3ebe0dfb8dda6830ed0e270d4b26085774d6953732fa"
+    },
+    "weintrauben": {
+      "slug": "weintrauben",
+      "text": "Weintrauben",
+      "file": "audio/de/p3/weintrauben.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:50.939Z",
+      "sha256": "db251ab8bbee0947034db0538135699fbce3bc7246caf4ef5ee7bb311d144f23"
+    },
+    "regenmantel": {
+      "slug": "regenmantel",
+      "text": "Regenmantel",
+      "file": "audio/de/p3/regenmantel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:51.283Z",
+      "sha256": "3a903cfdcf34d53ee26fc9014b7fd9f19c3d38081def8e1f5391cc7a6e00a49c"
+    },
+    "beule": {
+      "slug": "beule",
+      "text": "Beule",
+      "file": "audio/de/p3/beule.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:51.899Z",
+      "sha256": "1ef180de65f1614b3417baeec867049ff6cfa128c8cbabe5c9409c9c3af4bebb"
+    },
+    "schwan": {
+      "slug": "schwan",
+      "text": "Schwan",
+      "file": "audio/de/p3/schwan.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:52.648Z",
+      "sha256": "096d94fb135ee5e90b99eca0a26e6c8d7a50f3a30a91019b05b8e3c970cc2de7"
+    },
+    "weihnachten": {
+      "slug": "weihnachten",
+      "text": "Weihnachten",
+      "file": "audio/de/p3/weihnachten.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:52.809Z",
+      "sha256": "58e5de6bd043885e0eafa29c85f80512dff0968fa8482fbe36c63f10c8262efd"
+    },
+    "paprikaschote": {
+      "slug": "paprikaschote",
+      "text": "Paprikaschote",
+      "file": "audio/de/p3/paprikaschote.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:53.360Z",
+      "sha256": "7a722d0ef793fae03c70a362815f7f2d727d2188289bed00b91277657603830c"
+    },
+    "schultasche": {
+      "slug": "schultasche",
+      "text": "Schultasche",
+      "file": "audio/de/p3/schultasche.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:53.687Z",
+      "sha256": "39355b0f3a01950b947bf904afc68e18f642d795bac3817ca4b0bf49746f5863"
+    },
+    "hundeleine": {
+      "slug": "hundeleine",
+      "text": "Hundeleine",
+      "file": "audio/de/p3/hundeleine.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:53.957Z",
+      "sha256": "49a6f665f9e4d19ff4bc4e69b6353cafec09e7aca516babeea1f1d3616b1c460"
+    },
+    "schokoladenkuchen": {
+      "slug": "schokoladenkuchen",
+      "text": "Schokoladenkuchen",
+      "file": "audio/de/p3/schokoladenkuchen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:54.861Z",
+      "sha256": "dc087998ef9a2ce58c035fe23eea3eaeceac2a5add38504165259717290b4770"
+    },
+    "geburtstagseinladung": {
+      "slug": "geburtstagseinladung",
+      "text": "Geburtstagseinladung",
+      "file": "audio/de/p3/geburtstagseinladung.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:55.274Z",
+      "sha256": "eabad09c87cb2fb773d09856960e9350789046419a1870248ea2f43b4cb6b53b"
+    },
+    "erdbeermarmelade": {
+      "slug": "erdbeermarmelade",
+      "text": "Erdbeermarmelade",
+      "file": "audio/de/p3/erdbeermarmelade.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:55.500Z",
+      "sha256": "dd66d04db5c798c86b34a17379bce44e0bc647e97846b15db7462803e1be5b6a"
+    },
+    "affe": {
+      "slug": "affe",
+      "text": "Affe",
+      "file": "audio/de/p3/affe.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:55.578Z",
+      "sha256": "981970b0f010fa0b33db33176367d79f0fc2f445cf0f0db56c5af3cfb5d78de2"
+    },
+    "giraffe": {
+      "slug": "giraffe",
+      "text": "Giraffe",
+      "file": "audio/de/p3/giraffe.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:55.831Z",
+      "sha256": "41f52540fa84d94b3f5e3856b06a9a835ac7c69c0f47359f273a2ae3e6acb1cc"
+    },
+    "lama": {
+      "slug": "lama",
+      "text": "Lama",
+      "file": "audio/de/p3/lama.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:55.937Z",
+      "sha256": "a41156b97bb7ebf1957ffb5d80c20dc46194a135c67ae163b7be6aeadd78db91"
+    },
+    "zebra": {
+      "slug": "zebra",
+      "text": "Zebra",
+      "file": "audio/de/p3/zebra.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:57.068Z",
+      "sha256": "10d0a3c8c580a4ad23c60f95e945bdb69239eda68e17348a413ef9eeb1cff203"
+    },
+    "hose": {
+      "slug": "hose",
+      "text": "Hose",
+      "file": "audio/de/p3/hose.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:57.394Z",
+      "sha256": "80624c0acc7bb00824b70387184dc82732e5c73bdff15ca7fcf5db8f2359688e"
+    },
+    "jacke": {
+      "slug": "jacke",
+      "text": "Jacke",
+      "file": "audio/de/p3/jacke.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:57.707Z",
+      "sha256": "37ee5dbafcb5ba3c98bb20701021af1e164a527741b5edce495d86fb79957536"
+    },
+    "pullover": {
+      "slug": "pullover",
+      "text": "Pullover",
+      "file": "audio/de/p3/pullover.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:57.941Z",
+      "sha256": "18deb0954f74a1a8c1f4f97549c304d620345045dbf0b0087eafcc41ba024ed2"
+    },
+    "muetze": {
+      "slug": "muetze",
+      "text": "Mütze",
+      "file": "audio/de/p3/muetze.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:58.060Z",
+      "sha256": "18073c1e17d0d3f0a2b2f47913197e59f6fd64287fe2b6cee18bfeb059b781a9"
+    },
+    "gurke": {
+      "slug": "gurke",
+      "text": "Gurke",
+      "file": "audio/de/p3/gurke.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:58.274Z",
+      "sha256": "2467b5c283a1218ec27d70c840329813e55bcaf6b89b9553339a5795ff1c1fb6"
+    },
+    "lauch": {
+      "slug": "lauch",
+      "text": "Lauch",
+      "file": "audio/de/p3/lauch.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:59.281Z",
+      "sha256": "6c7d37df10c7d3408512d3fbcf6df1c8f687ba921ed05eb4d6506d43c5475dc0"
+    },
+    "paprika": {
+      "slug": "paprika",
+      "text": "Paprika",
+      "file": "audio/de/p3/paprika.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:59.535Z",
+      "sha256": "86ae9628e9cb920f008fbd9101743c6d7725502e2a431720a38d5ecc43789ff9"
+    },
+    "tomate": {
+      "slug": "tomate",
+      "text": "Tomate",
+      "file": "audio/de/p3/tomate.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:28:59.707Z",
+      "sha256": "1e18ac92bdffc994a448dbad6b4a2498c51f5e66ae39189222c9fdd59733d7ad"
+    },
+    "kaffee": {
+      "slug": "kaffee",
+      "text": "Kaffee",
+      "file": "audio/de/p3/kaffee.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:00.070Z",
+      "sha256": "a69325ac29345b91c504ef6eb2c79bcda1a539a5a6854b28857eb96e478f84b5"
+    },
+    "saft": {
+      "slug": "saft",
+      "text": "Saft",
+      "file": "audio/de/p3/saft.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:00.367Z",
+      "sha256": "abf0099c95dd277c7b39a4c28df7e2af5c61e69b2d2075f307ae7cdae6ba55e4"
+    },
+    "limonade": {
+      "slug": "limonade",
+      "text": "Limonade",
+      "file": "audio/de/p3/limonade.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:00.488Z",
+      "sha256": "f37325bac611318f1a3f3d76102f480dfe1dc23912e1e860c4c2456b28c42002"
+    },
+    "tee": {
+      "slug": "tee",
+      "text": "Tee",
+      "file": "audio/de/p3/tee.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:01.333Z",
+      "sha256": "3db9567280991883ad69b9db3601db4795fe68ec73556a924527a81e8939c553"
+    },
+    "bus": {
+      "slug": "bus",
+      "text": "Bus",
+      "file": "audio/de/p3/bus.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:01.728Z",
+      "sha256": "403424b9757e5383516a31dd169437b47eeee879a3d053d177e932dd8429b275"
+    },
+    "auto": {
+      "slug": "auto",
+      "text": "Auto",
+      "file": "audio/de/p3/auto.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:01.839Z",
+      "sha256": "89004b5251d3eb1533f95787e419873f43423ffe8b2640a2ce47ae3e5251eacb"
+    },
+    "fahrrad": {
+      "slug": "fahrrad",
+      "text": "Fahrrad",
+      "file": "audio/de/p3/fahrrad.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:02.315Z",
+      "sha256": "4e47978fdd75d48839d095585f7f3838dd77055f30f282ec156d4ad31219fff0"
+    },
+    "berlin": {
+      "slug": "berlin",
+      "text": "Berlin",
+      "file": "audio/de/p3/berlin.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:02.675Z",
+      "sha256": "34b51a43348503612faca87995b23e4a004c9de15ba61b32a1ed063410891f42"
+    },
+    "traktor": {
+      "slug": "traktor",
+      "text": "Traktor",
+      "file": "audio/de/p3/traktor.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:02.771Z",
+      "sha256": "560a49affcdc199317d5b7028ae1881121509014eb00744b0bb73afc090f6cee"
+    },
+    "london": {
+      "slug": "london",
+      "text": "London",
+      "file": "audio/de/p3/london.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:03.262Z",
+      "sha256": "755d66459ed0606f94bdfa78e80e2241159d7e718986e9097e15c9f5fc4a6bcc"
+    },
+    "muenchen": {
+      "slug": "muenchen",
+      "text": "München",
+      "file": "audio/de/p3/muenchen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:03.634Z",
+      "sha256": "2e2ce94902e8189cb0ec4e138153c6cc092ab4d1bd940e5a9c6946adc0c56e20"
+    },
+    "paris": {
+      "slug": "paris",
+      "text": "Paris",
+      "file": "audio/de/p3/paris.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:03.954Z",
+      "sha256": "937b7743729500185d39a11e83aafc77df7183a2851fcb2049d024712955ad6b"
+    },
+    "giraffen-leben-in-afrika": {
+      "slug": "giraffen-leben-in-afrika",
+      "text": "Giraffen leben in Afrika.",
+      "file": "audio/de/p3/giraffen-leben-in-afrika.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:04.815Z",
+      "sha256": "42cae7e74b5ee8249ab27e95ad248244f876b17684c4d722e462f45335a5ec71"
+    },
+    "hilfst-du-mir-beim-abspuelen": {
+      "slug": "hilfst-du-mir-beim-abspuelen",
+      "text": "Hilfst du mir beim Abspülen?",
+      "file": "audio/de/p3/hilfst-du-mir-beim-abspuelen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:05.067Z",
+      "sha256": "338325078ccbbe339ffb30d12148819e04fde16365c95a24bf23f0b9e2dc02f9"
+    },
+    "raeum-endlich-dein-zimmer-auf": {
+      "slug": "raeum-endlich-dein-zimmer-auf",
+      "text": "Räum endlich dein Zimmer auf!",
+      "file": "audio/de/p3/raeum-endlich-dein-zimmer-auf.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:05.215Z",
+      "sha256": "f4adf155fcdd7d9886a29fd32a3c118559694e3eae8dd962ab877990022ac0f4"
+    },
+    "ich-esse-gerne-nudeln-mit-tomatensosse": {
+      "slug": "ich-esse-gerne-nudeln-mit-tomatensosse",
+      "text": "Ich esse gerne Nudeln mit Tomatensoße.",
+      "file": "audio/de/p3/ich-esse-gerne-nudeln-mit-tomatensosse.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:05.989Z",
+      "sha256": "fbf5b7327207390fe3e98bc7a652e3bed6e90264c2200245be0674b927622701"
+    },
+    "hoer-endlich-auf-damit": {
+      "slug": "hoer-endlich-auf-damit",
+      "text": "Hör endlich auf damit!",
+      "file": "audio/de/p3/hoer-endlich-auf-damit.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:06.289Z",
+      "sha256": "968acdbf5f2601b16ebce8439857909b546ac12351a256111f76a0e2abb956ba"
+    },
+    "lumpi-komm-her": {
+      "slug": "lumpi-komm-her",
+      "text": "Lumpi, komm her!",
+      "file": "audio/de/p3/lumpi-komm-her.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:06.425Z",
+      "sha256": "67f05fa0e442971057200894746006a6bf87ca62ea9c331bbf1275a4f803dc7a"
+    },
+    "wann-treffen-wir-uns": {
+      "slug": "wann-treffen-wir-uns",
+      "text": "Wann treffen wir uns?",
+      "file": "audio/de/p3/wann-treffen-wir-uns.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:07.185Z",
+      "sha256": "110928e79800fc2250f645729463a86346c1631810620d8a89ebd4b30538f510"
+    },
+    "liest-daniel-gerade-in-seinem-neuen-buch": {
+      "slug": "liest-daniel-gerade-in-seinem-neuen-buch",
+      "text": "Liest Daniel gerade in seinem neuen Buch?",
+      "file": "audio/de/p3/liest-daniel-gerade-in-seinem-neuen-buch.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:08.035Z",
+      "sha256": "d8cc2edc377900b71f066670c1b82d286aa63d62b543b46c72679f3e6549d072"
+    },
+    "kommst-du-morgen-mit": {
+      "slug": "kommst-du-morgen-mit",
+      "text": "Kommst du morgen mit?",
+      "file": "audio/de/p3/kommst-du-morgen-mit.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:08.845Z",
+      "sha256": "aae937e33fc0652e79f9e8f4280f38ccc16dbd3ccb7fed72e3048b7d988e74c0"
+    },
+    "die-kleine-hexe-verwandelt-ihren-raben-in-einen-regenschirm": {
+      "slug": "die-kleine-hexe-verwandelt-ihren-raben-in-einen-regenschirm",
+      "text": "Die kleine Hexe verwandelt ihren Raben in einen Regenschirm.",
+      "file": "audio/de/p3/die-kleine-hexe-verwandelt-ihren-raben-in-einen-regenschirm.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:09.013Z",
+      "sha256": "48fbfc6cc1eeae42f725d6c6d28c4c04781e78f300f4fe4797aca89c31ae6b62"
+    },
+    "ale-lernt-heute-deutsch": {
+      "slug": "ale-lernt-heute-deutsch",
+      "text": "Ale lernt heute Deutsch.",
+      "file": "audio/de/p3/ale-lernt-heute-deutsch.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:09.129Z",
+      "sha256": "443de152837681be8d9247a74424515d8cf26599288bf43cae793c6c062ac0f1"
+    },
+    "der-loewe-schlaeft-im-gras": {
+      "slug": "der-loewe-schlaeft-im-gras",
+      "text": "Der Löwe schläft im Gras.",
+      "file": "audio/de/p3/der-loewe-schlaeft-im-gras.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:09.247Z",
+      "sha256": "9f1039ef11ed5b2dadeb3176301895983d4ef3fd78827e264b2605b54916b2ff"
+    },
+    "wo-ist-mein-gruener-hut": {
+      "slug": "wo-ist-mein-gruener-hut",
+      "text": "Wo ist mein grüner Hut?",
+      "file": "audio/de/p3/wo-ist-mein-gruener-hut.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:09.937Z",
+      "sha256": "6f18ba6bb1b27535e926eacb61f5fb7b85b4a75e6f12ae61eccfb4f0c408cec7"
+    },
+    "mach-bitte-das-fenster-auf": {
+      "slug": "mach-bitte-das-fenster-auf",
+      "text": "Mach bitte das Fenster auf!",
+      "file": "audio/de/p3/mach-bitte-das-fenster-auf.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:10.866Z",
+      "sha256": "3fbfffa6f8a917ce72161a37329d1b30bab6468660510e4d58a64dd914a46de3"
+    },
+    "planet": {
+      "slug": "planet",
+      "text": "Planet",
+      "file": "audio/de/p3/planet.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:11.321Z",
+      "sha256": "bcf819b6c266a670151474dbd927311ff9215713f29deed7bedac011ee21952b"
+    },
+    "gib-mir-bitte-den-ball": {
+      "slug": "gib-mir-bitte-den-ball",
+      "text": "Gib mir bitte den Ball!",
+      "file": "audio/de/p3/gib-mir-bitte-den-ball.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:11.413Z",
+      "sha256": "005cec272302b0c47541581ff09748094350df1ad345f433cd544c209348a9f5"
+    },
+    "die-kanne": {
+      "slug": "die-kanne",
+      "text": "die Kanne",
+      "file": "audio/de/p3/die-kanne.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:11.543Z",
+      "sha256": "deabb4751f5542193acc6d1179114026f73635d99b7fe7eff79399fb981fedca"
+    },
+    "der-planet": {
+      "slug": "der-planet",
+      "text": "der Planet",
+      "file": "audio/de/p3/der-planet.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:11.641Z",
+      "sha256": "845886c096c0618248918baed909a594adb3a83cc3fdc2d05c1f4ca1c97119ab"
+    },
+    "kanne": {
+      "slug": "kanne",
+      "text": "Kanne",
+      "file": "audio/de/p3/kanne.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:12.060Z",
+      "sha256": "594d6818d40c743a59527d77982eb410d63f77ae08d8aac430df5ab29120f329"
+    },
+    "die-nudel": {
+      "slug": "die-nudel",
+      "text": "die Nudel",
+      "file": "audio/de/p3/die-nudel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:13.071Z",
+      "sha256": "a241b8acb77936f35f6c988d3d96719953081604a3d73ef87006964c4557fdbf"
+    },
+    "nudel": {
+      "slug": "nudel",
+      "text": "Nudel",
+      "file": "audio/de/p3/nudel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:13.451Z",
+      "sha256": "d8945f50028c11d684d59b90ca2d881f93a526525ad76cd466b0a5458e202c94"
+    },
+    "der-tee": {
+      "slug": "der-tee",
+      "text": "der Tee",
+      "file": "audio/de/p3/der-tee.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:13.702Z",
+      "sha256": "00f46c477200584cb2bade3f45a5abb2440d4afe3ce0558752d13e64fe27781a"
+    },
+    "butter": {
+      "slug": "butter",
+      "text": "Butter",
+      "file": "audio/de/p3/butter.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:13.785Z",
+      "sha256": "37bc84b02852d086a3e669c1b0cffa9c4fb9e3caab3eb4c5df231b1ee5c290ac"
+    },
+    "die-butter": {
+      "slug": "die-butter",
+      "text": "die Butter",
+      "file": "audio/de/p3/die-butter.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:13.889Z",
+      "sha256": "15dba24cdae7c5540f6484840527ca2e2f35dd38d54795f3ffae8433376a3e99"
+    },
+    "das-salz": {
+      "slug": "das-salz",
+      "text": "das Salz",
+      "file": "audio/de/p3/das-salz.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:14.352Z",
+      "sha256": "5175799bcc4dd65902ccf2e3750d71b7c5469fcac481ae3447b593c65d569317"
+    },
+    "salz": {
+      "slug": "salz",
+      "text": "Salz",
+      "file": "audio/de/p3/salz.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:15.264Z",
+      "sha256": "9e795bbcd05ebf776c20fc3cc3bb95972c8274af654343e0815f097aa34ec406"
+    },
+    "maerchen": {
+      "slug": "maerchen",
+      "text": "Märchen",
+      "file": "audio/de/p3/maerchen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:15.747Z",
+      "sha256": "7f224fe72bc72280630bd5ace17c5508178a9f1d76a9f5ace368859c8f961b90"
+    },
+    "das-maerchen": {
+      "slug": "das-maerchen",
+      "text": "das Märchen",
+      "file": "audio/de/p3/das-maerchen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:15.831Z",
+      "sha256": "2422b679591aa19603f4897da312d02afd439d5e9d787428c728b88db2e0967d"
+    },
+    "lupe": {
+      "slug": "lupe",
+      "text": "Lupe",
+      "file": "audio/de/p3/lupe.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:16.023Z",
+      "sha256": "287c47a3a603e0efdcf66934fcf526fda7024d7c6ba95af29a516e3b66213a99"
+    },
+    "die-lupe": {
+      "slug": "die-lupe",
+      "text": "die Lupe",
+      "file": "audio/de/p3/die-lupe.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:16.239Z",
+      "sha256": "6bce00f6a8e186bfbe20eb41c4ee5e5580c34c9a225c7b629f318421dab57c8b"
+    },
+    "die-pause": {
+      "slug": "die-pause",
+      "text": "die Pause",
+      "file": "audio/de/p3/die-pause.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:16.989Z",
+      "sha256": "a5bff7701f8014df85c233d19bd83bacf3707c61fc90daf4f9a9b9f390ac4cfa"
+    },
+    "pause": {
+      "slug": "pause",
+      "text": "Pause",
+      "file": "audio/de/p3/pause.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:17.620Z",
+      "sha256": "b2d80618790d65ae9c6bbeb78013931a68753e2d736f37e5c148704d049fb25a"
+    },
+    "wald": {
+      "slug": "wald",
+      "text": "Wald",
+      "file": "audio/de/p3/wald.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:17.849Z",
+      "sha256": "8412c3d17bbe9a34e116fa59800d880834eac4d9074b912b005e0ce86d0aff8d"
+    },
+    "der-wald": {
+      "slug": "der-wald",
+      "text": "der Wald",
+      "file": "audio/de/p3/der-wald.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:18.224Z",
+      "sha256": "5588d14277c48c2506d504211f953749ca74cd964219398703e0320999a36fa7"
+    },
+    "schiff": {
+      "slug": "schiff",
+      "text": "Schiff",
+      "file": "audio/de/p3/schiff.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:18.333Z",
+      "sha256": "0189a4452723078f437eba8627ce67f1bfa2fef8f761d4ef2b13b064683cc606"
+    },
+    "das-schiff": {
+      "slug": "das-schiff",
+      "text": "das Schiff",
+      "file": "audio/de/p3/das-schiff.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:18.517Z",
+      "sha256": "ffcdfdcc6545e861c5300327940472c07a7172c0e77db434be394f63c9cfb1cd"
+    },
+    "der-anker": {
+      "slug": "der-anker",
+      "text": "der Anker",
+      "file": "audio/de/p3/der-anker.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:19.295Z",
+      "sha256": "2130cefb54a277ed41aca6d254dbe04ed887f3a1c596a725d64e6ad1befc7429"
+    },
+    "anker": {
+      "slug": "anker",
+      "text": "Anker",
+      "file": "audio/de/p3/anker.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:19.645Z",
+      "sha256": "171768603f7056403ef1b6b7cfab735c885ea0bfa42725675801f7f839d54a9a"
+    },
+    "die-schule": {
+      "slug": "die-schule",
+      "text": "die Schule",
+      "file": "audio/de/p3/die-schule.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:20.036Z",
+      "sha256": "c7d70163f1c2ba6297d35ca7c90f0f24718465f897ca22bbd2e85ae569fb6c61"
+    },
+    "schule": {
+      "slug": "schule",
+      "text": "Schule",
+      "file": "audio/de/p3/schule.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:20.347Z",
+      "sha256": "2afde825e7f2db6bc4feff04e007a1ac2f8f6832b965e3b37d70974954154bbd"
+    },
+    "das-monster": {
+      "slug": "das-monster",
+      "text": "das Monster",
+      "file": "audio/de/p3/das-monster.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:20.502Z",
+      "sha256": "d455ba050e3b518cd5ba170fbe2491de7a1649b541dc40f144ca983875462605"
+    },
+    "monster": {
+      "slug": "monster",
+      "text": "Monster",
+      "file": "audio/de/p3/monster.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:20.604Z",
+      "sha256": "9699e7c1b4f872c2e6cca2eb9905713b51c05b367af3826352f0efb39dd5348c"
+    },
+    "der-hut": {
+      "slug": "der-hut",
+      "text": "der Hut",
+      "file": "audio/de/p3/der-hut.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:21.691Z",
+      "sha256": "8a3252aea911c8cdbbc90cd5e365e76d3b181e4533ad81c50169c30d4a98c15f"
+    },
+    "hut": {
+      "slug": "hut",
+      "text": "Hut",
+      "file": "audio/de/p3/hut.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:21.926Z",
+      "sha256": "e3882bdd86c236d98bb1bf957865ab3701af0386f25e8c78dc0a4f0bdaecb7ab"
+    },
+    "das-ohr": {
+      "slug": "das-ohr",
+      "text": "das Ohr",
+      "file": "audio/de/p3/das-ohr.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:22.244Z",
+      "sha256": "85f0f6880a876195987cb47eaf6b34b40605c7a54b15930037a0df05eee09706"
+    },
+    "ohr": {
+      "slug": "ohr",
+      "text": "Ohr",
+      "file": "audio/de/p3/ohr.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:22.503Z",
+      "sha256": "d3c1cb18e8ddaa7f70a62249a993d888ef2de0ae77ee171b58e954f5a419a6c0"
+    },
+    "rakete": {
+      "slug": "rakete",
+      "text": "Rakete",
+      "file": "audio/de/p3/rakete.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:22.825Z",
+      "sha256": "f5e208c3fbd5ff0ee46e135d98857d7eab867b6fca5a67fce6c3858a66f77e11"
+    },
+    "die-rakete": {
+      "slug": "die-rakete",
+      "text": "die Rakete",
+      "file": "audio/de/p3/die-rakete.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:23.009Z",
+      "sha256": "981d208fe1c7084b2f93e48282b50c7d76521f4a93e6801d652b687e46c1a291"
+    },
+    "die-katze": {
+      "slug": "die-katze",
+      "text": "die Katze",
+      "file": "audio/de/p3/die-katze.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:24.099Z",
+      "sha256": "57f21f8e37a40992dfb56285fcc8f9067b9a0788a9e926ae74118bd3d9824b61"
+    },
+    "eine-katze": {
+      "slug": "eine-katze",
+      "text": "eine Katze",
+      "file": "audio/de/p3/eine-katze.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:24.507Z",
+      "sha256": "c055b9111fb79e85529de949ab62758e6943fc0ace3544cc6ef90e7da99cf888"
+    },
+    "ein-hut": {
+      "slug": "ein-hut",
+      "text": "ein Hut",
+      "file": "audio/de/p3/ein-hut.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:24.607Z",
+      "sha256": "61fc6d62da71666534c709537d632077256349e60ef1d198687473baff1049b3"
+    },
+    "ein-ohr": {
+      "slug": "ein-ohr",
+      "text": "ein Ohr",
+      "file": "audio/de/p3/ein-ohr.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:24.904Z",
+      "sha256": "631468f3c2c427c4ce57b20cde3c1211c3a2af52e30941034416829ad8a013a2"
+    },
+    "eine-rakete": {
+      "slug": "eine-rakete",
+      "text": "eine Rakete",
+      "file": "audio/de/p3/eine-rakete.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:25.088Z",
+      "sha256": "31a69fd1e3d10ab75d71200846b147c55567af20b7a13fb4e7d3d01da523589a"
+    },
+    "das-kleine-gespenst-schwebt-ueber-eine-grosse-tanne": {
+      "slug": "das-kleine-gespenst-schwebt-ueber-eine-grosse-tanne",
+      "text": "Das kleine Gespenst schwebt über eine große Tanne.",
+      "file": "audio/de/p3/das-kleine-gespenst-schwebt-ueber-eine-grosse-tanne.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:26.588Z",
+      "sha256": "a29bf9e3465fff651083ced84309cd55050389727fe44a023d22a453f1458ae0"
+    },
+    "wild": {
+      "slug": "wild",
+      "text": "wild",
+      "file": "audio/de/p3/wild.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:26.911Z",
+      "sha256": "c669c24712d694fd84c011b55d5f8e9f11c79c52ae3ee886fc7c4f1f34005ada"
+    },
+    "witzig": {
+      "slug": "witzig",
+      "text": "witzig",
+      "file": "audio/de/p3/witzig.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:27.071Z",
+      "sha256": "5886026ca5460bc101dbb245fd3cc2768dee840150edb0affab3257752c48f4f"
+    },
+    "die-kleine-hexe-bereitete-sich-auf-eine-zauberpruefung-vor": {
+      "slug": "die-kleine-hexe-bereitete-sich-auf-eine-zauberpruefung-vor",
+      "text": "Die kleine Hexe bereitete sich auf eine Zauberprüfung vor.",
+      "file": "audio/de/p3/die-kleine-hexe-bereitete-sich-auf-eine-zauberpruefung-vor.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:27.309Z",
+      "sha256": "726576cb8172e7741d4640deb25dd20bcee14aa1fc30e9db392ae580e69c90d9"
+    },
+    "der-raeuber-hotzenplotz-wohnt-in-einem-versteck-im-wald": {
+      "slug": "der-raeuber-hotzenplotz-wohnt-in-einem-versteck-im-wald",
+      "text": "Der Räuber Hotzenplotz wohnt in einem Versteck im Wald.",
+      "file": "audio/de/p3/der-raeuber-hotzenplotz-wohnt-in-einem-versteck-im-wald.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:27.786Z",
+      "sha256": "2f4abc396072c6a5f351f5e5e1ebe00c187432d8cc03264b765d12d4e01dda5a"
+    },
+    "pippi-langstrumpf-hat-einen-kleinen-affen-und-ein-pferd": {
+      "slug": "pippi-langstrumpf-hat-einen-kleinen-affen-und-ein-pferd",
+      "text": "Pippi Langstrumpf hat einen kleinen Affen und ein Pferd.",
+      "file": "audio/de/p3/pippi-langstrumpf-hat-einen-kleinen-affen-und-ein-pferd.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:27.916Z",
+      "sha256": "c99745cdbfdc3c36b45eef48f6095cd757f65a146a24fd93bb1de823b65ab974"
+    },
+    "kalt": {
+      "slug": "kalt",
+      "text": "kalt",
+      "file": "audio/de/p3/kalt.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:28.540Z",
+      "sha256": "7f81d44bb262e3f9b232d4522ce04e19e903006fb050507b47e5b10b6a7f46d8"
+    },
+    "sauer": {
+      "slug": "sauer",
+      "text": "sauer",
+      "file": "audio/de/p3/sauer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:29.015Z",
+      "sha256": "7803b0540add76c07935c6a6c6625e8cf5e5dbd0a60a5ccb5fae37f04580e849"
+    },
+    "langsam": {
+      "slug": "langsam",
+      "text": "langsam",
+      "file": "audio/de/p3/langsam.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:29.120Z",
+      "sha256": "f1d4a73e5b149cdbb34637eaca4a6b7a0e6e15b619bf922c2543c581a9063398"
+    },
+    "schnell": {
+      "slug": "schnell",
+      "text": "schnell",
+      "file": "audio/de/p3/schnell.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:29.329Z",
+      "sha256": "d8489e085eec07f8dae311ec52e5d3c9310b7bb9829c57ebf0cf3ddfec4605b7"
+    },
+    "nass": {
+      "slug": "nass",
+      "text": "nass",
+      "file": "audio/de/p3/nass.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:29.905Z",
+      "sha256": "4a8446ee323ff6f78545982e08db91476bc7534273741900783fafb2a15cb7b2"
+    },
+    "reif": {
+      "slug": "reif",
+      "text": "reif",
+      "file": "audio/de/p3/reif.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:30.022Z",
+      "sha256": "893c05c0038cb33cc5c3dbc07abe584dae6cd874076de1264a1a2a641c2c6496"
+    },
+    "warm": {
+      "slug": "warm",
+      "text": "warm",
+      "file": "audio/de/p3/warm.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:30.570Z",
+      "sha256": "bf8df4f824065043a49399cbc19e4e1a5fd506dc1488b11c7f585571938ffcdf"
+    },
+    "rund": {
+      "slug": "rund",
+      "text": "rund",
+      "file": "audio/de/p3/rund.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:30.897Z",
+      "sha256": "136583c9298c51fb92f43d327d2222fdea0020b510bfd9ababdc51ca6252e8aa"
+    },
+    "froehlich": {
+      "slug": "froehlich",
+      "text": "fröhlich",
+      "file": "audio/de/p3/froehlich.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:30.984Z",
+      "sha256": "0e8e30e86fa9592ebce9693aae0562dfad8937ab0bb2a57562ddd176900c4f3f"
+    },
+    "bunt": {
+      "slug": "bunt",
+      "text": "bunt",
+      "file": "audio/de/p3/bunt.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:31.352Z",
+      "sha256": "7fe7f93102652cf69ac55dfcc3421b289863c9d7d96e36446c6f3a9cd3d257cb"
+    },
+    "die-froehlichen-kinder": {
+      "slug": "die-froehlichen-kinder",
+      "text": "die fröhlichen Kinder",
+      "file": "audio/de/p3/die-froehlichen-kinder.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:32.339Z",
+      "sha256": "55631e6d671f225ab90d8235cafca40337a44cb05234092faf2cb335ff217709"
+    },
+    "der-wilde-loewe": {
+      "slug": "der-wilde-loewe",
+      "text": "der wilde Löwe",
+      "file": "audio/de/p3/der-wilde-loewe.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:32.615Z",
+      "sha256": "3d459015d079f9ed3518280c18740f27ac6f3b416fe9c198cae5676ed7cc6cf7"
+    },
+    "die-bunte-rose": {
+      "slug": "die-bunte-rose",
+      "text": "die bunte Rose",
+      "file": "audio/de/p3/die-bunte-rose.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:33.089Z",
+      "sha256": "2d5236aa1cf9ebfe1d8cf4e9f1a5342414cd1479c8ac4668bab585b3d99b99cc"
+    },
+    "das-kalte-getraenk": {
+      "slug": "das-kalte-getraenk",
+      "text": "das kalte Getränk",
+      "file": "audio/de/p3/das-kalte-getraenk.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:33.189Z",
+      "sha256": "e5ec0a44e04e94e27f4c67750a3b3678516af27c53959d40879598fd7eda7de8"
+    },
+    "der-runde-mond": {
+      "slug": "der-runde-mond",
+      "text": "der runde Mond",
+      "file": "audio/de/p3/der-runde-mond.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:33.524Z",
+      "sha256": "e0f16e65db4a35bfbdedb026e833121a9e3729b74ecd4a677889724e65c61317"
+    },
+    "das-bunte-haus": {
+      "slug": "das-bunte-haus",
+      "text": "das bunte Haus",
+      "file": "audio/de/p3/das-bunte-haus.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:34.093Z",
+      "sha256": "562db7076dcca8254b08b785bf9e6def6147c1de59f4c98402332686fe7c8246"
+    },
+    "reich": {
+      "slug": "reich",
+      "text": "reich",
+      "file": "audio/de/p3/reich.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:34.504Z",
+      "sha256": "fb48adde70858d4d0a67cf132018041b582f244a535ba6a40d0459f454e7326a"
+    },
+    "arm": {
+      "slug": "arm",
+      "text": "arm",
+      "file": "audio/de/p3/arm.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:34.681Z",
+      "sha256": "a9641fd3dea33a4bc26f87cf26e04b0e5630a94c4eb1f14d857029230ec05d27"
+    },
+    "jung": {
+      "slug": "jung",
+      "text": "jung",
+      "file": "audio/de/p3/jung.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:35.071Z",
+      "sha256": "bf5b88876bc0b2c560f17cdda1e0588534579db2a9a7f51fb48709277cf507b5"
+    },
+    "alt": {
+      "slug": "alt",
+      "text": "alt",
+      "file": "audio/de/p3/alt.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:35.445Z",
+      "sha256": "f5e0a2f8520ff13d9b0c00287ccf837923f326591c54447d4e16a2756db6e6ac"
+    },
+    "schwer": {
+      "slug": "schwer",
+      "text": "schwer",
+      "file": "audio/de/p3/schwer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:35.804Z",
+      "sha256": "e22496d21d046982c7c0bbe0842bc473550f956edd808262b9b8b47101d6dc97"
+    },
+    "leicht": {
+      "slug": "leicht",
+      "text": "leicht",
+      "file": "audio/de/p3/leicht.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:36.112Z",
+      "sha256": "5376af72714657930bc997dd67b7675a7dbfe5095b7123aa23418e8b2fa4e5d4"
+    },
+    "leise": {
+      "slug": "leise",
+      "text": "leise",
+      "file": "audio/de/p3/leise.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:36.617Z",
+      "sha256": "0d8d01db716c401dbeda22e05e5501ad1beb9cd9e0f5b09919b480ba2269a71c"
+    },
+    "laut": {
+      "slug": "laut",
+      "text": "laut",
+      "file": "audio/de/p3/laut.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:36.854Z",
+      "sha256": "598425a944da062816b9db6f42064625348f35a46c92634d2e79ac03abe4102e"
+    },
+    "klein": {
+      "slug": "klein",
+      "text": "klein",
+      "file": "audio/de/p3/klein.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:37.236Z",
+      "sha256": "1dfb63d273c0b280178cb0117228190efda0b5020df7ffd19d0c29868542c00d"
+    },
+    "gross": {
+      "slug": "gross",
+      "text": "groß",
+      "file": "audio/de/p3/gross.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:37.431Z",
+      "sha256": "cf72e9b37beec6da5862969449f52b959cef366c8c51a7bad63ef7d369030737"
+    },
+    "dunkel": {
+      "slug": "dunkel",
+      "text": "dunkel",
+      "file": "audio/de/p3/dunkel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:37.923Z",
+      "sha256": "b044badf8d6081b47a0b3b6ce8683be800154d9470172b85a6ae3b14632d42cd"
+    },
+    "hell": {
+      "slug": "hell",
+      "text": "hell",
+      "file": "audio/de/p3/hell.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:38.260Z",
+      "sha256": "67e09655ed19722fb824657ea980c78b91c2cd9177364288d4cd9746c8f85ed1"
+    },
+    "dreckig": {
+      "slug": "dreckig",
+      "text": "dreckig",
+      "file": "audio/de/p3/dreckig.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:38.935Z",
+      "sha256": "6d270171f9179d71ed3eaa41fb849310670d647f4189390f9fad86089c980e71"
+    },
+    "sauber": {
+      "slug": "sauber",
+      "text": "sauber",
+      "file": "audio/de/p3/sauber.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:39.023Z",
+      "sha256": "1d55062c226c9ddc29973d03df9676098e9d306bf7dfe5037e9ad071bf05ec62"
+    },
+    "hoch": {
+      "slug": "hoch",
+      "text": "hoch",
+      "file": "audio/de/p3/hoch.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:39.177Z",
+      "sha256": "09d26554c7db1dd484c148ec6965892c841eba21c9a08217ad64598b9c2bf0fa"
+    },
+    "tief": {
+      "slug": "tief",
+      "text": "tief",
+      "file": "audio/de/p3/tief.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:39.574Z",
+      "sha256": "21b0ca72bff2d9421b70f2d41cb438fe5afc98db09250d4cb58a9363c7be270e"
+    },
+    "spinne": {
+      "slug": "spinne",
+      "text": "Spinne",
+      "file": "audio/de/p3/spinne.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:40.184Z",
+      "sha256": "f3628f995f43bdc1b19d461d45315411d3f52195dd175a6e78d63fdc95b52169"
+    },
+    "pantoffeln": {
+      "slug": "pantoffeln",
+      "text": "Pantoffeln",
+      "file": "audio/de/p3/pantoffeln.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:40.391Z",
+      "sha256": "5291b00e76dc8485f18d1b69e93a6b32192a8d5164e1a7f5847d5b9e44f3ee79"
+    },
+    "gespenst": {
+      "slug": "gespenst",
+      "text": "Gespenst",
+      "file": "audio/de/p3/gespenst.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:40.965Z",
+      "sha256": "8d21daf96b52b779c9f1d747e392e6c615bee767ae62dc524cc42887a5d6f3c4"
+    },
+    "storch": {
+      "slug": "storch",
+      "text": "Storch",
+      "file": "audio/de/p3/storch.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:41.080Z",
+      "sha256": "17282ad79de9b685d547e9c992d5bb8ba15c89a9160b5550f84f86e376bf9405"
+    },
+    "bleistift": {
+      "slug": "bleistift",
+      "text": "Bleistift",
+      "file": "audio/de/p3/bleistift.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:41.244Z",
+      "sha256": "ef9da87b42c4d8d63e0f2eec7619b9be9ef4d00fe10303c9003b709f8bd2da25"
+    },
+    "spitzer": {
+      "slug": "spitzer",
+      "text": "Spitzer",
+      "file": "audio/de/p3/spitzer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:41.708Z",
+      "sha256": "dafc92b459484078ac732fdf83895f8b71d2bc0a2d4f200c462b3070dc8cda4f"
+    },
+    "spritze": {
+      "slug": "spritze",
+      "text": "Spritze",
+      "file": "audio/de/p3/spritze.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:42.309Z",
+      "sha256": "99ae5a40606bab1b97f75a42ce89db58a7742d727b70412810581c1739f5a7fd"
+    },
+    "stern": {
+      "slug": "stern",
+      "text": "Stern",
+      "file": "audio/de/p3/stern.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:42.468Z",
+      "sha256": "05792e6dee0d80798178103f77a6e62673cc90cee99347cb765621830d545e16"
+    },
+    "spaten": {
+      "slug": "spaten",
+      "text": "Spaten",
+      "file": "audio/de/p3/spaten.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:42.892Z",
+      "sha256": "61895dfe002b385e65f516e4101dbebd339d0846e27715a2d72bead3808f5d2a"
+    },
+    "specht": {
+      "slug": "specht",
+      "text": "Specht",
+      "file": "audio/de/p3/specht.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:43.278Z",
+      "sha256": "aed1d5b71307878a164d2b8d633942bf0df8a8a81875af518625a7527a836d4a"
+    },
+    "spiegel": {
+      "slug": "spiegel",
+      "text": "Spiegel",
+      "file": "audio/de/p3/spiegel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:43.507Z",
+      "sha256": "0766daaf64bbeeae11baf6d659b3af0f8dc1a45c2c47dec51d84fce113347dc2"
+    },
+    "stuhl": {
+      "slug": "stuhl",
+      "text": "Stuhl",
+      "file": "audio/de/p3/stuhl.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:43.772Z",
+      "sha256": "9e85d68cd229f081e102920e5ebb490ea9d41444c222bce41fc742a1f99b0101"
+    },
+    "ziege": {
+      "slug": "ziege",
+      "text": "Ziege",
+      "file": "audio/de/p3/ziege.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:44.377Z",
+      "sha256": "5b6111cce04538f0b47b83dff569cd4f7d3bb7004014832a94b3ba2dfb19fe1b"
+    },
+    "sieb": {
+      "slug": "sieb",
+      "text": "Sieb",
+      "file": "audio/de/p3/sieb.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:44.550Z",
+      "sha256": "c033f464fc413bf228bd7c6c39654f08224d6c3e62bfc8b6ea6a2f03866ef82c"
+    },
+    "knie": {
+      "slug": "knie",
+      "text": "Knie",
+      "file": "audio/de/p3/knie.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:44.647Z",
+      "sha256": "4f4e6c0bfc2644dbf54008a12c307f53e33ae5834db6a4ba371969313b304cbe"
+    },
+    "brief": {
+      "slug": "brief",
+      "text": "Brief",
+      "file": "audio/de/p3/brief.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:45.577Z",
+      "sha256": "dec7f0cf05aa8554eb5531230df0d06e47f933ca456bcbe5615db628a1dd5220"
+    },
+    "sieben": {
+      "slug": "sieben",
+      "text": "sieben",
+      "file": "audio/de/p3/sieben.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:45.685Z",
+      "sha256": "f4a9654a12632ce2e211c4315f03c0ff747b5934e41224ae8b4bb6bbcaa7b9af"
+    },
+    "stiefel": {
+      "slug": "stiefel",
+      "text": "Stiefel",
+      "file": "audio/de/p3/stiefel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:46.026Z",
+      "sha256": "79e085cf5406f92cb26afe0ae7a1ce382754463462f68bd664a04cd7fe18ef66"
+    },
+    "fliege": {
+      "slug": "fliege",
+      "text": "Fliege",
+      "file": "audio/de/p3/fliege.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:46.413Z",
+      "sha256": "a92fe59e5ff8b85df49e1416c81ba117e7a4a4f86658af219a0ac37771d7ac63"
+    },
+    "biene": {
+      "slug": "biene",
+      "text": "Biene",
+      "file": "audio/de/p3/biene.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:46.530Z",
+      "sha256": "54d0323e0194dfe60ba59360a47b414302a88fdacb3cbde72cebf9c500cc790d"
+    },
+    "ampel": {
+      "slug": "ampel",
+      "text": "Ampel",
+      "file": "audio/de/p3/ampel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:46.668Z",
+      "sha256": "e84e08215373002d4d1588cb8137a18bf1486bb1af4deb2e066ca3fae2bcadcf"
+    },
+    "kaefer": {
+      "slug": "kaefer",
+      "text": "Käfer",
+      "file": "audio/de/p3/kaefer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:47.495Z",
+      "sha256": "2c79f780493db5d684156830a0636fbe544a07de156a5099e09cb2ae53bd73a7"
+    },
+    "laufen": {
+      "slug": "laufen",
+      "text": "laufen",
+      "file": "audio/de/p3/laufen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:47.873Z",
+      "sha256": "6f56902054c47145507aee543923462f8b15f97548265c9230ae7172db7ae96e"
+    },
+    "gabel": {
+      "slug": "gabel",
+      "text": "Gabel",
+      "file": "audio/de/p3/gabel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:48.255Z",
+      "sha256": "cf85a919e69001179d5b8daab236dd26f0219109e6808cb5bfd376121009eaf1"
+    },
+    "malen": {
+      "slug": "malen",
+      "text": "malen",
+      "file": "audio/de/p3/malen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:48.772Z",
+      "sha256": "d81f701bab10ec14fbfe1b6b6111a724e2133411f532e6f8a05767dbe0eb0096"
+    },
+    "apfel": {
+      "slug": "apfel",
+      "text": "Apfel",
+      "file": "audio/de/p3/apfel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:48.882Z",
+      "sha256": "b7d9674b8cab074862c54d497b95a747159f96f00f9e32e706a483cb27615591"
+    },
+    "fenster": {
+      "slug": "fenster",
+      "text": "Fenster",
+      "file": "audio/de/p3/fenster.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:48.980Z",
+      "sha256": "f934f11d50d527e1f50a45f269abda00fbe1edf7b7a16da88064b9d6a676ed14"
+    },
+    "lehrer": {
+      "slug": "lehrer",
+      "text": "Lehrer",
+      "file": "audio/de/p3/lehrer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:49.760Z",
+      "sha256": "fae52578707c34cd63ec8c855ae1007491506736902567e027aba986d1b484ee"
+    },
+    "singen": {
+      "slug": "singen",
+      "text": "singen",
+      "file": "audio/de/p3/singen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:50.205Z",
+      "sha256": "c01426b6fa2ee6203ca70ef39450b0f81e215b7a86b538ce9d23646684fc055a"
+    },
+    "mantel": {
+      "slug": "mantel",
+      "text": "Mantel",
+      "file": "audio/de/p3/mantel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:50.538Z",
+      "sha256": "e52b847547074d690503bb87e92cd9197920343fa1792d27096190a7a41181d7"
+    },
+    "teller": {
+      "slug": "teller",
+      "text": "Teller",
+      "file": "audio/de/p3/teller.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:51.136Z",
+      "sha256": "ac589a5ee6dfe00ae0a2b1dfa671d468240cfb0876f639ec966b247658cd138d"
+    },
+    "spielen": {
+      "slug": "spielen",
+      "text": "spielen",
+      "file": "audio/de/p3/spielen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:51.229Z",
+      "sha256": "f26c58243303c8566f7e3dcbc2eb685ac807b14cac859ddcaddd8434aa526630"
+    },
+    "schnabeltier": {
+      "slug": "schnabeltier",
+      "text": "Schnabeltier",
+      "file": "audio/de/p3/schnabeltier.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:51.459Z",
+      "sha256": "2c847f1ccef54bcd9e655c05c3d8223b86d6cac887686f0af1902e1433c8d987"
+    },
+    "die-schule-beginnt-am-fruehen-abend": {
+      "slug": "die-schule-beginnt-am-fruehen-abend",
+      "text": "Die Schule beginnt am frühen Abend.",
+      "file": "audio/de/p3/die-schule-beginnt-am-fruehen-abend.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:53.385Z",
+      "sha256": "b9d9892e35c1f5125dd8126078d203ebef81b6f783bb105b3deff2a2ffcff8fd"
+    },
+    "hunde-katzen-und-maeuse-sind-keine-voegel": {
+      "slug": "hunde-katzen-und-maeuse-sind-keine-voegel",
+      "text": "Hunde, Katzen und Mäuse sind keine Vögel.",
+      "file": "audio/de/p3/hunde-katzen-und-maeuse-sind-keine-voegel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:53.510Z",
+      "sha256": "e14302bb355e565684510f9e78940cc408997804f3b8bff4e5bd98ad2c307a8a"
+    },
+    "alle-kinder-an-unserer-schule-haben-braune-haare": {
+      "slug": "alle-kinder-an-unserer-schule-haben-braune-haare",
+      "text": "Alle Kinder an unserer Schule haben braune Haare.",
+      "file": "audio/de/p3/alle-kinder-an-unserer-schule-haben-braune-haare.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:53.906Z",
+      "sha256": "ffdc3f029dd2808a4082dc4b56cf4750f9d19b36b6d49b8fd19be418350f69d9"
+    },
+    "berlin-ist-eine-stadt-in-deutschland": {
+      "slug": "berlin-ist-eine-stadt-in-deutschland",
+      "text": "Berlin ist eine Stadt in Deutschland.",
+      "file": "audio/de/p3/berlin-ist-eine-stadt-in-deutschland.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:54.033Z",
+      "sha256": "03b19dd4c6b8753d66bcf2f2b206af71b0640eca78af03483af5cf35a9ad286a"
+    },
+    "ich-gehe-seit-einem-monat-in-den-kindergarten": {
+      "slug": "ich-gehe-seit-einem-monat-in-den-kindergarten",
+      "text": "Ich gehe seit einem Monat in den Kindergarten.",
+      "file": "audio/de/p3/ich-gehe-seit-einem-monat-in-den-kindergarten.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:54.204Z",
+      "sha256": "5bda5e89b8f5907ca6dd09c069ba542930e174f0cd083cdf5110118c2aa0e33c"
+    },
+    "weihnachten-wird-im-winter-gefeiert": {
+      "slug": "weihnachten-wird-im-winter-gefeiert",
+      "text": "Weihnachten wird im Winter gefeiert.",
+      "file": "audio/de/p3/weihnachten-wird-im-winter-gefeiert.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:54.517Z",
+      "sha256": "a523f3ba825e37970d2b73e30fbf3fe801d252e72b8c633fc08763f7b3150da4"
+    },
+    "die-tanne-ist-ein-nadelbaum": {
+      "slug": "die-tanne-ist-ein-nadelbaum",
+      "text": "Die Tanne ist ein Nadelbaum.",
+      "file": "audio/de/p3/die-tanne-ist-ein-nadelbaum.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:56.113Z",
+      "sha256": "241756f83922d9d9b258bcf627de2c44ff9d9c762aa45b4b629f983a53966e44"
+    },
+    "mit-dem-computer-kann-man-texte-schreiben": {
+      "slug": "mit-dem-computer-kann-man-texte-schreiben",
+      "text": "Mit dem Computer kann man Texte schreiben.",
+      "file": "audio/de/p3/mit-dem-computer-kann-man-texte-schreiben.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:56.582Z",
+      "sha256": "511d743ef6a0655e2851f471e33796eca17117346bb84781c85d1368aa8e46ad"
+    },
+    "gaensebluemchen-sind-pflanzen": {
+      "slug": "gaensebluemchen-sind-pflanzen",
+      "text": "Gänseblümchen sind Pflanzen.",
+      "file": "audio/de/p3/gaensebluemchen-sind-pflanzen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:56.720Z",
+      "sha256": "f8409606cef1f4daf738b93e5f192ffe54feeb77681115fa95a110d4959434e5"
+    },
+    "klavier-gitarre-und-blockfloete-zaehlen-zu-den-werkzeugen": {
+      "slug": "klavier-gitarre-und-blockfloete-zaehlen-zu-den-werkzeugen",
+      "text": "Klavier, Gitarre und Blockflöte zählen zu den Werkzeugen.",
+      "file": "audio/de/p3/klavier-gitarre-und-blockfloete-zaehlen-zu-den-werkzeugen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:57.116Z",
+      "sha256": "21cb324c1ad45ab60e051b4d131795d37dc397719c4bfa7bfb9efd0ef96cc9fd"
+    },
+    "die-dinosaurier-sind-schon-lange-ausgestorben": {
+      "slug": "die-dinosaurier-sind-schon-lange-ausgestorben",
+      "text": "Die Dinosaurier sind schon lange ausgestorben.",
+      "file": "audio/de/p3/die-dinosaurier-sind-schon-lange-ausgestorben.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:57.748Z",
+      "sha256": "e919d0bd03c7bbe31f4109b7bed23a161a0e045227065f45ec0b07381929fc39"
+    },
+    "alle-erwachsenen-essen-morgens-kartoffeln-und-spinat": {
+      "slug": "alle-erwachsenen-essen-morgens-kartoffeln-und-spinat",
+      "text": "Alle Erwachsenen essen morgens Kartoffeln und Spinat.",
+      "file": "audio/de/p3/alle-erwachsenen-essen-morgens-kartoffeln-und-spinat.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:57.925Z",
+      "sha256": "83488ff770fe883ca624a752eeaeb036d039874e4c2901072e098d28fbdb3b97"
+    },
+    "der-junge-lacht": {
+      "slug": "der-junge-lacht",
+      "text": "Der Junge lacht.",
+      "file": "audio/de/p3/der-junge-lacht.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:58.391Z",
+      "sha256": "afd312334e66375df609f068e00a736735cf9f77934f65640e4a462164905975"
+    },
+    "eine-eichel-liegt-am-boden": {
+      "slug": "eine-eichel-liegt-am-boden",
+      "text": "Eine Eichel liegt am Boden.",
+      "file": "audio/de/p3/eine-eichel-liegt-am-boden.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:59.258Z",
+      "sha256": "866c1e77da7955f68a21795035bfc9a4adc9e99b6b59755d0e8c035754baf040"
+    },
+    "hinter-der-sonnenblume-steht-ein-maedchen": {
+      "slug": "hinter-der-sonnenblume-steht-ein-maedchen",
+      "text": "Hinter der Sonnenblume steht ein Mädchen.",
+      "file": "audio/de/p3/hinter-der-sonnenblume-steht-ein-maedchen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:59.453Z",
+      "sha256": "154eb24f469cfcd103747b5fb23da7bbda6a2415f850958edabe37236c8b6eae"
+    },
+    "neben-dem-kuerbis-befindet-sich-ein-hund": {
+      "slug": "neben-dem-kuerbis-befindet-sich-ein-hund",
+      "text": "Neben dem Kürbis befindet sich ein Hund.",
+      "file": "audio/de/p3/neben-dem-kuerbis-befindet-sich-ein-hund.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:59.626Z",
+      "sha256": "657bb861a2e1eade49ca90688e92802567c741b7b8278686bd70c06b80b9e018"
+    },
+    "es-ist-nicht-winter": {
+      "slug": "es-ist-nicht-winter",
+      "text": "Es ist nicht Winter.",
+      "file": "audio/de/p3/es-ist-nicht-winter.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:29:59.992Z",
+      "sha256": "f17baf936e888d8f24a2fa4aa338b9feceb48015fdd52f3231c15a80113a2e05"
+    },
+    "der-vogel-steht-auf-einem-kuchen": {
+      "slug": "der-vogel-steht-auf-einem-kuchen",
+      "text": "Der Vogel steht auf einem Kuchen.",
+      "file": "audio/de/p3/der-vogel-steht-auf-einem-kuchen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:30:00.647Z",
+      "sha256": "8c2865c58bc8f0b5632467cde5ee053a94f6cc2a821bb2320a9725a62dcd0c17"
+    },
+    "die-sonnenblume-ist-nicht-klein": {
+      "slug": "die-sonnenblume-ist-nicht-klein",
+      "text": "Die Sonnenblume ist nicht klein.",
+      "file": "audio/de/p3/die-sonnenblume-ist-nicht-klein.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-02T20:30:01.385Z",
+      "sha256": "6eb84dfad5f585637fd4fe3db0d260fc4a836dac6f542ba5ff1ba157d5e4a532"
+    }
+  },
+  "updatedAt": "2026-12-02T20:30:14.007Z"
+}

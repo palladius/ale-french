@@ -12,7 +12,8 @@
     categories: '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
     plurals: '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="11" r="3.5"/><path d="M3 21a6 6 0 0 1 12 0"/><circle cx="16.5" cy="6.5" r="3"/><path d="M16.5 11.5a5 5 0 0 1 5 5"/></svg>',
     sounds: '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
-    keyboard: '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M6 9h.01"/><path d="M10 9h.01"/><path d="M14 9h.01"/><path d="M18 9h.01"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M7 16h10"/></svg>'
+    keyboard: '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M6 9h.01"/><path d="M10 9h.01"/><path d="M14 9h.01"/><path d="M18 9h.01"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M7 16h10"/></svg>',
+    quest: '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>'
   };
 
   function detectLangFromLocation(pathname, search, explicitLang) {
@@ -26,7 +27,7 @@
       if (qLang === 'it') return 'it';
       return 'fr';
     }
-    if (p.endsWith('german.html') || p.includes('/german/') || p.includes('/l/de') || p.includes('/lang/de')) return 'de';
+    if (p.endsWith('german.html') || p.endsWith('german-p3.html') || p.includes('/german/') || p.includes('/l/de') || p.includes('/lang/de')) return 'de';
     if (p.endsWith('italian.html') || p.includes('/italian/') || p.includes('/l/it') || p.includes('/lang/it')) return 'it';
     return 'fr';
   }
@@ -59,6 +60,7 @@
           { href: 'seby.html', label: 'Spazio Seby', icon: ICONS.seby }
         ],
         de: [
+          { href: 'german-p3.html', label: 'Quest P3', icon: ICONS.quest },
           { href: 'german.html?level=0', label: 'Esplora', icon: ICONS.explore },
           { href: 'german.html?level=1', label: 'der/die/das', icon: ICONS.articles },
           { href: 'german.html?level=2', label: 'Categorie', icon: ICONS.categories },
@@ -76,9 +78,24 @@
     }
 
     if (lang === 'de') {
+      if (activePage === 'german-p3.html') {
+        return `
+          <div class="nav-tabs" id="germanNavTabs">
+            <a href="index.html?lang=de" class="nav-tab nav-tab-home" aria-label="Home" title="Home">${ICONS.home}<span class="home-label">Home</span></a>
+            <a href="german-p3.html" class="nav-tab active">${ICONS.quest}<span>Quest P3</span></a>
+            <a href="german.html?level=0" class="nav-tab">${ICONS.explore}<span>Esplora</span></a>
+            <a href="german.html?level=1" class="nav-tab">${ICONS.articles}<span>der/die/das</span></a>
+            <a href="german.html?level=2" class="nav-tab">${ICONS.categories}<span>Categorie</span></a>
+            <a href="german.html?level=3" class="nav-tab">${ICONS.plurals}<span>Plurali</span></a>
+            <a href="german.html?level=4" class="nav-tab">${ICONS.sounds}<span>Laute</span></a>
+            <a href="german.html?level=5" class="nav-tab">${ICONS.keyboard}<span>Tastiera</span></a>
+          </div>
+        `;
+      }
       return `
         <div class="nav-tabs" id="germanNavTabs">
           <a href="index.html?lang=de" class="nav-tab nav-tab-home" aria-label="Home" title="Home">${ICONS.home}<span class="home-label">Home</span></a>
+          <a href="german-p3.html" class="nav-tab">${ICONS.quest}<span>Quest P3</span></a>
           <button type="button" class="nav-tab active" data-nav-level="0">${ICONS.explore}<span>Esplora</span></button>
           <button type="button" class="nav-tab" data-nav-level="1">${ICONS.articles}<span>der/die/das</span></button>
           <button type="button" class="nav-tab" data-nav-level="2">${ICONS.categories}<span>Categorie</span></button>
@@ -173,6 +190,29 @@
         crumbs.push({ label: lvNames[lv], href: null });
       } else {
         crumbs.push({ label: 'Nomen & Artikel', href: null });
+      }
+      return crumbs;
+    }
+    if (p === 'german-p3.html') {
+      const tab = qs.get('tab');
+      const tabNames = {
+        silben: '1. Silben',
+        abc: '2. Das ABC',
+        satzarten: '3. Satzarten',
+        'artikel-cases': '4. Artikel & Fälle',
+        adjektive: '5. Adjektive',
+        rechtschreiben: '6. Rechtschreiben',
+        lesetraining: '7. Lesetraining'
+      };
+      const crumbs = [
+        { label: 'Slinguazzo', href: 'index.html?lang=de' },
+        { label: 'Deutsch', href: 'index.html?lang=de' }
+      ];
+      if (tab && tabNames[tab]) {
+        crumbs.push({ label: 'Quest P3', href: 'german-p3.html' });
+        crumbs.push({ label: tabNames[tab], href: null });
+      } else {
+        crumbs.push({ label: 'Deutschprofi Quest P3', href: null });
       }
       return crumbs;
     }
