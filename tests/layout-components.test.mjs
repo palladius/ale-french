@@ -50,14 +50,14 @@ test('3. puffin-header.js renders FR|DE|IT slider, PuffinLingua branding, monoch
 
   const heroHtml = buildHeaderHTML({ mode: 'hero', lang: 'fr', page: 'index.html' });
   assert.ok(heroHtml.includes('id="heroBanner"'), 'Hero header must include id="heroBanner"');
-  assert.ok(heroHtml.includes('PuffinLingua'), 'Hero header must use PuffinLingua branding');
+  assert.ok(heroHtml.includes('Slinguazzo'), 'Hero header must use Slinguazzo branding');
   assert.ok(heroHtml.includes('lang-slider'), 'Hero header must include FR|DE|IT slider');
   assert.ok(heroHtml.includes('data-lang="it"'), 'Slider must include IT option');
   assert.ok(heroHtml.includes('require-login="false"'), 'puffin-login must have require-login="false" so it never blocks clicks');
   assert.ok(heroHtml.includes('class="nav-tabs"'), 'Hero header must include contextual nav-tabs');
 
   const gridHtml = buildHeaderHTML({ mode: 'subpage', lang: 'fr', page: 'grid.html' });
-  assert.ok(gridHtml.includes('PuffinLingua'), 'Subpage header must use PuffinLingua branding');
+  assert.ok(gridHtml.includes('Slinguazzo'), 'Subpage header must use Slinguazzo branding');
   assert.ok(gridHtml.includes('href="index.html?lang=fr"'), 'FR subpage must link Home to index.html?lang=fr');
   assert.ok(gridHtml.includes('href="verbes.html"'), 'FR subpage must link verbes.html');
   assert.ok(gridHtml.includes('nav-svg-icon'), 'Subpage header must include monochrome SVG icons');
@@ -116,7 +116,7 @@ test('6. critic-it regressions: IT hub CTA, IT Feeling Lucky, /l/italian/ route,
   const italianHtml = fs.readFileSync(path.join(ROOT_DIR, 'italian.html'), 'utf8');
   assert.match(italianHtml, /speakItalian\s*\(/, 'italian.html must provide Italian audio pronunciation');
   assert.match(italianHtml, /answered\s*=\s*true|disabled\s*=\s*true/, 'italian.html articles quiz must disable buttons after answering');
-  assert.match(italianHtml, /qIdx\s*>=\s*IT_ARTICLES\.length/, 'italian.html articles quiz must end cleanly after all 10 questions');
+  assert.match(italianHtml, /qIdx\s*>=\s*(?:IT_ARTICLES|articleDeck)\.length/, 'italian.html articles quiz must end cleanly after all 10 questions');
   assert.match(italianHtml, /replaceState/, 'italian.html tab switch must sync ?tab= in URL');
 });
 

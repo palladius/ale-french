@@ -1862,6 +1862,10 @@ const COMPONENT_CSS = `
   flex-shrink: 0;
 }
 
+:host([hide-utility-pill="true"]) .puffin-quick-group {
+  display: none !important;
+}
+
 .puffin-quick-btn {
   display: inline-flex;
   align-items: center;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PuffinLingua — Scuola Gioco Multilingua (FR · DE · IT)</title>
+  <title>Slinguazzo — Scuola Gioco Multilingua (FR · DE · IT)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -11,6 +11,7 @@
   <script type="module" src="./src/puffin-login.js"></script>
   <script src="src/puffin-header.js?v=3"></script>
   <script src="src/puffin-footer.js?v=1"></script>
+  <script src="src/device-mode.js?v=1"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -318,6 +319,79 @@
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
     }
 
+    .hub-card-kbd-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .ipad-toggle-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.16s;
+    }
+    .ipad-toggle-btn.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #60a5fa;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.18);
+    }
+
+    /* Adorable Slinguazzo Mimic Treasure Chest hover/tap widget */
+    .slinguazzo-mimic {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2.5px solid #fcd34d;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+      cursor: pointer;
+      flex-shrink: 0;
+      background: #fffbeb;
+      transition: transform 0.18s ease;
+    }
+    .slinguazzo-mimic:hover,
+    .slinguazzo-mimic.is-open {
+      transform: scale(1.08) rotate(-2deg);
+    }
+    .slinguazzo-mimic img,
+    .slinguazzo-mimic video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.18s ease;
+    }
+    .slinguazzo-mimic img.mimic-tongue,
+    .slinguazzo-mimic video.mimic-video { opacity: 0; }
+    .slinguazzo-mimic:hover img.mimic-tongue,
+    .slinguazzo-mimic.is-open img.mimic-tongue { opacity: 1; }
+    .slinguazzo-mimic.is-playing video.mimic-video { opacity: 1; z-index: 2; }
+
     .hub-card-body {
       padding: 14px 16px 16px;
       display: flex;
@@ -401,6 +475,11 @@
         </button>
       </div>
       <div class="mode-strip-info" id="modeStrip"></div>
+      <div class="slinguazzo-mimic" id="slinguazzoMimic" role="button" tabindex="0" title="Slinguazzo! Passa sopra o tocca il forziere 👅" aria-label="Slinguazzo Mimic">
+        <img class="mimic-closed" src="images/hub/slinguazzo-chest-closed.jpg" alt="Forziere Slinguazzo chiuso" onerror="this.parentElement.style.display='none'">
+        <img class="mimic-tongue" src="images/hub/slinguazzo-chest-tongue.jpg" alt="Slinguazzo fa la linguaccia!" onerror="this.style.display='none'">
+        <video class="mimic-video" src="images/hub/slinguazzo-chest-loop.mp4" muted loop playsinline preload="metadata"></video>
+      </div>
     </section>
 
     <!-- Uniform 4:3 NanoBanana Cartoon Cards -->
@@ -526,6 +605,7 @@
               title: 'Tastiera PC (Scrivi!)',
               tag: 'Livello Pro',
               accent: '#d97706',
+              requiresKeyboard: true,
               image: 'images/hub/de-keyboard.jpg',
               desc: 'Scrivi le parole con la tastiera del computer, maiuscole e tasti rapidi ä ö ü ß!',
               playUrl: 'german.html?level=0&filter=1',
@@ -568,9 +648,42 @@
       const qLang = params.get('lang');
       let activeLang = qLang === 'de' ? 'de' : (qLang === 'it' ? 'it' : 'fr');
       let activeMode = 'play'; // 'play' (No Login / No Firestore) | 'exam' (Login + Firestore + Medals)
+      const UI_STRINGS = {
+        it: {
+          lucky: '🎲 Mi sento fortunato!',
+          playTab: 'Scopri & Gioca',
+          examTab: 'Esame Medaglia',
+          playDesc: 'Gioco libero senza login e senza salvare punteggi — perfetto per esplorare e divertirsi!',
+          examDesc: (u) => `10 domande in modalità Studio TV per <b>${u}</b> · salva su Firestore e assegna Medaglie 🥉🥈🥇!`,
+          playBtn: 'Scopri',
+          examBtn: 'Esame',
+          kbdBadge: '⌨️ Tastiera',
+          heroTitle: { fr: 'Bienvenue ! Hai scelto il Francese 🇫🇷', de: 'Willkommen! Hai scelto il Tedesco 🇩🇪', it: "Ciao! Hai scelto l'Italiano 🇮🇹" },
+          switchLabel: { fr: 'Passa al Tedesco 🇩🇪 →', de: "Passa all'Italiano 🇮🇹 →", it: 'Passa al Francese 🇫🇷 →' }
+        },
+        en: {
+          lucky: "🎲 I'm Feeling Lucky!",
+          playTab: 'Explore & Play',
+          examTab: 'Medal Exam',
+          playDesc: 'Free play without login or saving scores — great for exploring and having fun!',
+          examDesc: (u) => `10 questions in TV Studio mode for <b>${u}</b> · saves to Firestore and awards Medals 🥉🥈🥇!`,
+          playBtn: 'Explore',
+          examBtn: 'Exam',
+          kbdBadge: '⌨️ Keyboard',
+          heroTitle: { fr: 'Bienvenue! You chose French 🇫🇷', de: 'Willkommen! You chose German 🇩🇪', it: 'Ciao! You chose Italian 🇮🇹' },
+          switchLabel: { fr: 'Switch to German 🇩🇪 →', de: 'Switch to Italian 🇮🇹 →', it: 'Switch to French 🇫🇷 →' }
+        }
+      };
+
+      function getCurrentSettings() {
+        return typeof window.getPuffinSettings === 'function'
+          ? window.getPuffinSettings()
+          : { keyboard: true, uiLang: 'it', level: 'intermedio' };
+      }
 
       const PLAY_ICON = '<svg class="svg-i" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
       const MEDAL_ICON = '<svg class="svg-i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>';
+      const KBD_ICON = '<svg class="svg-i" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M6 9h.01"/><path d="M10 9h.01"/><path d="M14 9h.01"/><path d="M18 9h.01"/><path d="M7 15h10"/></svg>';
 
       const CONTEXTUAL_NAV = {
         fr: [
@@ -596,13 +709,18 @@
 
       function render() {
         const cfg = HUB_DATA[activeLang];
+        const settings = getCurrentSettings();
+        const t = UI_STRINGS[settings.uiLang === 'en' ? 'en' : 'it'];
+        const ipadHideKeyboard = !settings.keyboard;
+
         const banner = document.getElementById('heroBanner');
         banner.className = `hero-banner lang-${activeLang}`;
-        document.getElementById('headerTitle').textContent = 'PuffinLingua';
+        document.getElementById('headerTitle').textContent = 'Slinguazzo';
         document.getElementById('heroFlag').textContent = cfg.flag;
-        document.getElementById('heroTitle').textContent = cfg.heroTitle;
+        document.getElementById('heroTitle').textContent = t.heroTitle[activeLang] || cfg.heroTitle;
         document.getElementById('heroSub').textContent = cfg.heroSub;
-        document.getElementById('heroSwitchBtn').textContent = cfg.switchLabel;
+        document.getElementById('heroSwitchBtn').textContent = t.switchLabel[activeLang] || cfg.switchLabel;
+        document.getElementById('btnFeelingLucky').textContent = t.lucky;
 
         // Render contextual monochrome SVG nav-tabs in header
         const navBox = document.getElementById('homeNavTabs');
@@ -629,32 +747,37 @@
         const strip = document.getElementById('modeStrip');
         if (activeMode === 'play') {
           strip.innerHTML = `
-            <span class="mode-badge play">🎮 Scopri &amp; Gioca</span>
-            <span>Gioco libero senza login e senza salvare punteggi — perfetto per esplorare e divertirsi!</span>
+            <span class="mode-badge play">🎮 ${t.playTab}</span>
+            <span>${t.playDesc}</span>
           `;
         } else {
           const user = (typeof window.getFrenchProfileDefaults === 'function' && window.getFrenchProfileDefaults()?.name) || 'Alessandro';
           strip.innerHTML = `
-            <span class="mode-badge exam">🏅 Esame Medaglia</span>
-            <span>10 domande in modalità Studio TV per <b>${user}</b> · salva su Firestore e assegna Medaglie 🥉🥈🥇!</span>
+            <span class="mode-badge exam">🏅 ${t.examTab}</span>
+            <span>${t.examDesc(user)}</span>
           `;
         }
 
+        const visibleCards = cfg.cards.filter((c) => !(ipadHideKeyboard && c.requiresKeyboard));
         const grid = document.getElementById('cardsGrid');
-        grid.innerHTML = cfg.cards.map((c) => {
+        grid.innerHTML = visibleCards.map((c) => {
           const primaryUrl = activeMode === 'exam' ? c.examUrl : c.playUrl;
+          const kbdBadge = c.requiresKeyboard
+            ? `<span class="hub-card-kbd-badge" title="Richiede tastiera fisica">${KBD_ICON} ${t.kbdBadge}</span>`
+            : '';
           return `
-            <article class="hub-card" style="--card-accent:${c.accent};">
+            <article class="hub-card" data-card-id="${c.id}" style="--card-accent:${c.accent};">
               <div class="hub-card-media" onclick="window.location.href='${primaryUrl}'">
                 <img src="${c.image}" alt="${c.title}" loading="lazy">
                 <span class="hub-card-tag">${c.tag}</span>
+                ${kbdBadge}
               </div>
               <div class="hub-card-body">
                 <div class="hub-card-title">${c.title}</div>
                 <div class="hub-card-desc">${c.desc}</div>
                 <div class="hub-card-actions">
-                  <a class="card-btn play" href="${c.playUrl}">${PLAY_ICON} Scopri</a>
-                  <a class="card-btn exam" href="${c.examUrl}">${MEDAL_ICON} Esame</a>
+                  <a class="card-btn play" href="${c.playUrl}">${PLAY_ICON} ${t.playBtn}</a>
+                  <a class="card-btn exam" href="${c.examUrl}">${MEDAL_ICON} ${t.examBtn}</a>
                 </div>
               </div>
             </article>
@@ -682,6 +805,35 @@
       });
       document.getElementById('btnGlobalPlay').addEventListener('click', () => { activeMode = 'play'; render(); });
       document.getElementById('btnGlobalExam').addEventListener('click', () => { activeMode = 'exam'; render(); });
+      window.addEventListener('puffin-settings-changed', render);
+
+      // Slinguazzo Mimic Veo 3.1 hover/tap video controller (graceful fallback to tongue JPG)
+      (function wireSlinguazzoMimic() {
+        const box = document.getElementById('slinguazzoMimic');
+        if (!box) return;
+        const vid = box.querySelector('video.mimic-video');
+        function startMimic() {
+          box.classList.add('is-open');
+          if (!vid) return;
+          const p = vid.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => box.classList.add('is-playing')).catch(() => box.classList.remove('is-playing'));
+          } else {
+            box.classList.add('is-playing');
+          }
+        }
+        function stopMimic() {
+          box.classList.remove('is-open', 'is-playing');
+          if (!vid) return;
+          try { vid.pause(); vid.currentTime = 0; } catch {}
+        }
+        box.addEventListener('mouseenter', startMimic);
+        box.addEventListener('mouseleave', stopMimic);
+        box.addEventListener('click', () => {
+          if (box.classList.contains('is-open')) stopMimic();
+          else startMimic();
+        });
+      })();
 
       // I'm Feeling Lucky scoped to activeLang and tailored to Seby vs Ale!
       const LUCKY_POOLS = {
@@ -702,7 +854,10 @@
         e.stopPropagation();
         const uid = (typeof window.getActiveFrenchUser === 'function' && window.getActiveFrenchUser()) === 'seby' ? 'seby' : 'ale';
         const langPools = LUCKY_POOLS[activeLang] || LUCKY_POOLS.fr;
-        const pool = langPools[uid] || langPools.ale;
+        let pool = langPools[uid] || langPools.ale;
+        if (!getCurrentSettings().keyboard) {
+          pool = pool.filter((u) => !u.includes('level=5'));
+        }
         const pick = pool[Math.floor(Math.random() * pool.length)];
         window.location.href = pick;
       });

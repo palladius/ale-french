@@ -11,6 +11,7 @@
   <script type="module" src="./src/puffin-login.js"></script>
   <script src="src/puffin-header.js?v=3"></script>
   <script src="src/puffin-footer.js?v=1"></script>
+  <script src="src/device-mode.js?v=1"></script>
   <style>
     :root {
       --bg-main: #f1f5f9;
@@ -1725,6 +1726,14 @@
       document.querySelectorAll('#germanNavTabs [data-nav-level]').forEach((tab) => {
         tab.addEventListener('click', () => selectLevel(tab.dataset.navLevel));
       });
+      function syncGermanKeyboardTab() {
+        const kbdTab = document.querySelector('#germanNavTabs [data-nav-level="5"]');
+        if (!kbdTab) return;
+        const hideKbd = typeof window.shouldHideKeyboardExercises === 'function' && window.shouldHideKeyboardExercises();
+        kbdTab.style.display = hideKbd ? 'none' : '';
+      }
+      syncGermanKeyboardTab();
+      window.addEventListener('puffin-settings-changed', syncGermanKeyboardTab);
 
       document.querySelectorAll('#worksheetFilters .rail-chip').forEach((chip) => {
         chip.addEventListener('click', () => {

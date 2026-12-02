@@ -113,9 +113,18 @@ test('5. TDD: seby.html only submits PuffinLogin score at round completion (neve
   );
 });
 
-test('6. TDD: index.html uses PuffinLingua branding and preserves monochrome SVG contextual nav-tabs in header', () => {
+test('6. TDD: index.html uses Slinguazzo branding and preserves monochrome SVG contextual nav-tabs in header', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
   const { buildHeaderHTML } = require('../src/puffin-header.js');
-  assert.ok(html.includes('PuffinLingua'), 'index.html must use inclusive PuffinLingua branding');
+  assert.ok(html.includes('Slinguazzo'), 'index.html must use inclusive Slinguazzo branding');
   assert.ok(buildHeaderHTML({ mode: 'hero', lang: 'fr', page: 'index.html' }).includes('class="nav-tabs"'), 'index.html hero header must keep the contextual monochrome SVG nav-tabs');
+});
+
+test('7. TDD: Slinguazzo Mimic Veo 3.1 hover video exists (>10KB) and is mounted inside .slinguazzo-mimic on index.html', () => {
+  const videoPath = path.join(ROOT_DIR, 'images', 'hub', 'slinguazzo-chest-loop.mp4');
+  assert.ok(fs.existsSync(videoPath), 'Missing Veo 3.1 loop video: images/hub/slinguazzo-chest-loop.mp4');
+  assert.ok(fs.statSync(videoPath).size > 10000, 'slinguazzo-chest-loop.mp4 must be > 10KB');
+
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  assert.match(html, /class="slinguazzo-mimic"[\s\S]*?<video[^>]*src="images\/hub\/slinguazzo-chest-loop\.mp4"/, 'index.html must mount <video src="images/hub/slinguazzo-chest-loop.mp4"> inside .slinguazzo-mimic');
 });

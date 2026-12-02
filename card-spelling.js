@@ -121,6 +121,80 @@
     };
   }
 
+  function generateSpellingChoices(fullWord) {
+    const raw = String(fullWord || '').trim();
+    if (!raw) return ['', '', '', ''];
+
+    const prefixMatch = raw.match(/^((?:une|un|des|les|le|la|se)\s+|(?:l'|s'))/i);
+    const prefix = prefixMatch ? prefixMatch[1] : '';
+    const stem = raw.slice(prefix.length);
+
+    const candidates = new Set();
+    const add = (mutatedStem) => {
+      const m = String(mutatedStem || '').trim();
+      if (m && m !== stem) candidates.add(prefix + m);
+    };
+
+    // Realistic French phonetic & orthographic distractors
+    const rules = [
+      [/eur\b/i, 'er'],
+      [/eur\b/i, 'ur'],
+      [/eur\b/i, 'eure'],
+      [/eau/i, 'o'],
+      [/eau/i, 'au'],
+      [/th/i, 't'],
+      [/qu/i, 'k'],
+      [/qu/i, 'c'],
+      [/ph/i, 'f'],
+      [/ou/i, 'u'],
+      [/ai/i, 'é'],
+      [/è/, 'é'],
+      [/é/, 'è'],
+      [/ê/, 'e'],
+      [/ç/, 's'],
+      [/([bcdfglmnprst])\1/i, '$1'],
+      [/i/i, 'y'],
+      [/an/i, 'en'],
+      [/en/i, 'an'],
+      [/er\b/i, 'é'],
+      [/ir\b/i, 'ire'],
+      [/e\b/i, 'es']
+    ];
+
+    for (const [re, rep] of rules) {
+      if (re.test(stem)) {
+        add(stem.replace(re, rep));
+      }
+      if (candidates.size >= 6) break;
+    }
+
+    // Fallback vowel/consonant swaps if short word produced <3 distractors
+    const fallbacks = [
+      stem.replace(/[aeiuyoéèê]/i, (m) => (m === 'a' ? 'e' : 'a')),
+      stem + (stem.endsWith('e') ? 's' : 'e'),
+      stem.length > 3 ? stem.slice(0, -1) : stem + 'r',
+      stem.replace(/o/i, 'u'),
+      stem.replace(/e/i, 'i'),
+      stem + 't'
+    ];
+    for (const fb of fallbacks) {
+      if (candidates.size >= 3) break;
+      add(fb);
+    }
+
+    const distractors = Array.from(candidates).slice(0, 3);
+    while (distractors.length < 3) {
+      distractors.push(prefix + stem + String(distractors.length + 1));
+    }
+
+    const all = [raw, ...distractors];
+    for (let i = all.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [all[i], all[j]] = [all[j], all[i]];
+    }
+    return all;
+  }
+
   const api = {
     stripAccent,
     isBaseVowel,
@@ -128,7 +202,8 @@
     applyGoogleAccent,
     getGoogleAccentOptions,
     evaluateLetterFacile,
-    evaluateWord
+    evaluateWord,
+    generateSpellingChoices
   };
 
   if (typeof module === 'object' && module.exports) {
@@ -139,6 +214,7 @@
     exports.getGoogleAccentOptions = getGoogleAccentOptions;
     exports.evaluateLetterFacile = evaluateLetterFacile;
     exports.evaluateWord = evaluateWord;
+    exports.generateSpellingChoices = generateSpellingChoices;
   }
   if (root) {
     Object.assign(root, api);

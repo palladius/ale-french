@@ -11,6 +11,7 @@
   <script type="module" src="./src/puffin-login.js"></script>
   <script src="src/puffin-header.js?v=3"></script>
   <script src="src/puffin-footer.js?v=1"></script>
+  <script src="src/device-mode.js?v=1"></script>
   <style>
     :root {
       --bg-main: #f1f5f9;
@@ -531,6 +532,49 @@
       background: #e2e8f0;
     }
 
+    .spelling-diff-btn.active[data-diff="choice4"] {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #60a5fa;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+    }
+
+    .choice4-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin: 8px 0;
+    }
+
+    .choice4-btn {
+      padding: 11px 10px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.14s, border-color 0.14s;
+    }
+    .choice4-btn:hover:not(:disabled) {
+      border-color: #3b82f6;
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+    .choice4-btn.ok {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+    .choice4-btn.err {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+
     .spelling-diff-btn.active[data-diff="facile"] {
       background: #d1fae5;
       border-color: #10b981;
@@ -957,6 +1001,7 @@
       <!-- 3-LEVEL KEYBOARD SPELLING DIFFICULTY SELECTOR -->
       <div class="spelling-diff-bar">
         <span class="spelling-diff-label">⌨️ Modalità:</span>
+        <button class="spelling-diff-btn" data-diff="choice4" onclick="setSpellingDifficulty('choice4', this)" title="iPad: scegli 1 di 4 parole senza tastiera">🎯 Scelta 4 (iPad)</button>
         <button class="spelling-diff-btn" data-diff="facile" onclick="setSpellingDifficulty('facile', this)" title="Seby: tocca le tessere, accenti automatici">🟢 Facile (Seby 🎈 • Tessere)</button>
         <button class="spelling-diff-btn active" data-diff="moyen" onclick="setSpellingDifficulty('moyen', this)" title="Ale: digita a mente, accenti automatici">🟡 Medio (Ale 🦁 • Tastiera)</button>
         <button class="spelling-diff-btn" data-diff="difficile" onclick="setSpellingDifficulty('difficile', this)" title="Ale Esperto: pulsantiera accenti 4 colori Google">🔴 Difficile (+ Accenti Google)</button>
@@ -1001,6 +1046,9 @@
             </div>
 
             <div class="spelling-status-msg" id="spelling-status-el"></div>
+
+            <!-- 4-CHOICE IPAD MODE (NO TYPING!) -->
+            <div id="card-choice4-el" class="choice4-grid" style="display: none;" onclick="event.stopPropagation()"></div>
 
             <!-- ON-SCREEN LETTER BUBBLES (FACILE / SEBY MODE) -->
             <div id="card-letter-bubbles-el" class="letter-bubbles" style="display: none; margin: 12px 0 6px 0; gap: 8px; justify-content: center; flex-wrap: wrap;" onclick="event.stopPropagation()">
@@ -1640,6 +1688,54 @@
       refreshSpellingTilesUI();
       updateGoogleAccentPad();
       updateLetterBubbles(verb);
+      updateChoice4UI(verb);
+    }
+
+    function updateChoice4UI(verb) {
+      const box = document.getElementById('card-choice4-el');
+      const riddleEl = document.getElementById('card-riddle-el');
+      const hintEl = document.getElementById('card-tap-hint-el');
+      if (!box) return;
+
+      if (spellingDifficulty !== 'choice4') {
+        box.style.display = 'none';
+        if (riddleEl) riddleEl.style.display = '';
+        return;
+      }
+
+      if (riddleEl) riddleEl.style.display = 'none';
+      box.style.display = 'grid';
+      if (hintEl) {
+        hintEl.innerHTML = `<button type="button" class="card-front-audio" onclick="event.stopPropagation(); playCurrentAudio()" title="Ascolta suggerimento audio" style="border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:4px 12px;font-family:inherit;font-size:0.84rem;font-weight:700;cursor:pointer;margin-right:8px;">🔊 Ascolta</button><span>🎯 Tocca la parola scritta giusta!</span>`;
+      }
+
+      const choices = typeof generateSpellingChoices === 'function'
+        ? generateSpellingChoices(verb.infinitive)
+        : [verb.infinitive];
+      box.innerHTML = choices.map((opt, idx) =>
+        `<button type="button" class="choice4-btn" data-idx="${idx}">${opt}</button>`
+      ).join('');
+
+      box.querySelectorAll('.choice4-btn').forEach((btn, idx) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (wordCompleted) return;
+          const chosen = choices[idx];
+          const statusEl = document.getElementById('spelling-status-el');
+          if (chosen === verb.infinitive) {
+            wordCompleted = true;
+            btn.classList.add('ok');
+            box.querySelectorAll('.choice4-btn').forEach((b) => { b.disabled = true; });
+            if (statusEl) statusEl.innerHTML = '<span style="color:#16a34a;">✅ Bravo! Perfetto!</span>';
+            playCurrentAudio();
+            setTimeout(() => { if (!isFlipped) flipCurrentCard(); }, 650);
+          } else {
+            btn.classList.add('err');
+            btn.disabled = true;
+            if (statusEl) statusEl.innerHTML = '<span style="color:#dc2626;">❌ Quasi! Riprova!</span>';
+          }
+        });
+      });
     }
 
     function updateLetterBubbles(verb) {
@@ -2000,9 +2096,13 @@
       }
     });
 
-    // Smart Profile Defaults (Seby = facile + Solo Colori & Oggetti • Ale = moyen)
+    // Smart Profile Defaults (iPad/Touch or keyboard=false -> facile bubbles • Seby = facile • Ale desktop = moyen)
     function applyCardProfileDefaults() {
-      if (typeof getFrenchProfileDefaults === 'function') {
+      const noKbd = (typeof window.shouldHideKeyboardExercises === 'function' && window.shouldHideKeyboardExercises())
+        || (typeof window.isIpadOrTouchDevice === 'function' && window.isIpadOrTouchDevice());
+      if (noKbd) {
+        setSpellingDifficulty('choice4');
+      } else if (typeof getFrenchProfileDefaults === 'function') {
         const conf = getFrenchProfileDefaults();
         if (conf.user === 'seby') {
           setSpellingDifficulty('facile');
@@ -2014,6 +2114,7 @@
         rebuildCardsForProfile();
       }
     }
+    window.addEventListener('puffin-settings-changed', applyCardProfileDefaults);
     window.addEventListener('french-profile-updated', applyCardProfileDefaults);
     document.addEventListener('DOMContentLoaded', applyCardProfileDefaults);
   </script>

@@ -128,35 +128,35 @@
 
     if (p === 'verbes.html') {
       return [
-        { label: 'PuffinLingua', href: 'index.html?lang=fr' },
+        { label: 'Slinguazzo', href: 'index.html?lang=fr' },
         { label: 'Français', href: 'index.html?lang=fr' },
         { label: 'Verbes (Présent)', href: null }
       ];
     }
     if (p === 'cards.html') {
       return [
-        { label: 'PuffinLingua', href: 'index.html?lang=fr' },
+        { label: 'Slinguazzo', href: 'index.html?lang=fr' },
         { label: 'Français', href: 'index.html?lang=fr' },
         { label: 'Flashcards 3D', href: null }
       ];
     }
     if (p === 'grid.html') {
       return [
-        { label: 'PuffinLingua', href: 'index.html?lang=fr' },
+        { label: 'Slinguazzo', href: 'index.html?lang=fr' },
         { label: 'Français', href: 'index.html?lang=fr' },
         { label: 'Griglia 4x4', href: null }
       ];
     }
     if (p === 'quiz.html') {
       return [
-        { label: 'PuffinLingua', href: 'index.html?lang=fr' },
+        { label: 'Slinguazzo', href: 'index.html?lang=fr' },
         { label: 'Français', href: 'index.html?lang=fr' },
         { label: 'Quiz Finale', href: null }
       ];
     }
     if (p === 'seby.html') {
       return [
-        { label: 'PuffinLingua', href: 'index.html?lang=fr' },
+        { label: 'Slinguazzo', href: 'index.html?lang=fr' },
         { label: 'Français', href: 'index.html?lang=fr' },
         { label: 'Spazio Seby (A1)', href: null }
       ];
@@ -165,7 +165,7 @@
       const lv = qs.get('level');
       const lvNames = { '0': 'Esplora', '1': 'der / die / das', '2': 'Categorie', '3': 'Plurali', '4': 'Laute', '5': 'Tastiera' };
       const crumbs = [
-        { label: 'PuffinLingua', href: 'index.html?lang=de' },
+        { label: 'Slinguazzo', href: 'index.html?lang=de' },
         { label: 'Deutsch', href: 'index.html?lang=de' }
       ];
       if (lv && lvNames[lv]) {
@@ -178,9 +178,15 @@
     }
     if (p === 'italian.html') {
       return [
-        { label: 'PuffinLingua', href: 'index.html?lang=it' },
+        { label: 'Slinguazzo', href: 'index.html?lang=it' },
         { label: 'Italiano', href: 'index.html?lang=it' },
         { label: 'Verbi & Articoli', href: null }
+      ];
+    }
+    if (p === 'parents.html') {
+      return [
+        { label: 'Slinguazzo', href: 'index.html?lang=it' },
+        { label: 'Dashboard Genitori', href: null }
       ];
     }
     return [];
@@ -202,17 +208,18 @@
   function buildHeaderHTML({ mode = 'subpage', lang = 'fr', page = '', search = '' } = {}) {
     const sliderHtml = buildSliderHTML(lang);
     const navHtml = buildNavTabsHTML(lang, page, mode);
-    const loginHtml = '<puffin-login id="puffin-widget" app-id="ale-french" require-login="false"></puffin-login>';
+    const gearSvg = '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+    const loginHtml = `<puffin-login id="puffin-widget" app-id="ale-french" require-login="false" hide-utility-pill="true"></puffin-login><button type="button" id="puffin-settings-btn" class="puffin-gear-btn" title="Impostazioni / Settings" aria-label="Impostazioni">${gearSvg}</button>`;
 
     if (mode === 'hero') {
       return `
-        <header class="hero-banner lang-${lang}" id="heroBanner" aria-label="PuffinLingua Header e Selezione Lingua">
-          <img class="hero-banner-bg" src="images/hub/puffin-lingua-wide-banner.jpg" alt="PuffinLingua con Alessandro, Sebastian e le bandiere" onerror="this.src='images/hub/puffin-lingua-banner.jpg'">
+        <header class="hero-banner lang-${lang}" id="heroBanner" aria-label="Slinguazzo Header e Selezione Lingua">
+          <img class="hero-banner-bg" src="images/hub/puffin-lingua-wide-banner.jpg" alt="Slinguazzo con Alessandro, Sebastian e le bandiere" onerror="this.src='images/hub/puffin-lingua-banner.jpg'">
           <div class="hero-banner-overlay">
             <div class="hero-top-bar">
               <div class="brand">
                 ${sliderHtml}
-                <h1 id="headerTitle">PuffinLingua</h1>
+                <h1 id="headerTitle">Slinguazzo</h1>
               </div>
               ${navHtml}
               <div class="nav-actions">
@@ -245,8 +252,8 @@
         <div class="sub-header-row">
           <div class="brand">
             ${sliderHtml}
-            <a class="puffin-brand-link" href="index.html?lang=${lang}" title="Torna alla Home PuffinLingua">
-              <h1 id="headerTitle">PuffinLingua</h1>
+            <a class="puffin-brand-link" href="index.html?lang=${lang}" title="Torna alla Home Slinguazzo">
+              <h1 id="headerTitle">Slinguazzo</h1>
             </a>
           </div>
           ${navHtml}
@@ -389,6 +396,102 @@
         flex-wrap: wrap !important;
         flex-shrink: 0;
       }
+
+      .puffin-gear-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        border: 1.5px solid rgba(255, 255, 255, 0.72);
+        background: rgba(255, 255, 255, 0.92);
+        color: #1e293b;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+        transition: transform 0.16s ease, background 0.16s ease;
+        flex-shrink: 0;
+      }
+      .puffin-gear-btn:hover { background: #ffffff; transform: rotate(24deg) scale(1.05); }
+      .puffin-gear-btn .nav-svg-icon { width: 17px; height: 17px; opacity: 0.92; }
+
+      .puffin-settings-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.62);
+        backdrop-filter: blur(6px);
+        z-index: 10050;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .puffin-settings-backdrop.open { display: flex; }
+      .puffin-settings-card {
+        background: #ffffff;
+        color: #0f172a;
+        border-radius: 22px;
+        border: 2px solid #e2e8f0;
+        max-width: 440px;
+        width: 100%;
+        padding: 20px 22px;
+        box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+        font-family: 'Fredoka', 'Lexend', system-ui, sans-serif;
+      }
+      .puffin-settings-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .puffin-settings-head h2 { font-size: 1.2rem; font-weight: 700; margin: 0; }
+      .puffin-settings-close {
+        border: none;
+        background: #f1f5f9;
+        color: #475569;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .puffin-settings-row { margin-bottom: 14px; }
+      .puffin-settings-label { font-size: 0.86rem; font-weight: 700; color: #334155; margin-bottom: 6px; display: block; }
+      .puffin-settings-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+      .puffin-set-pill {
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #334155;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 0.84rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .puffin-set-pill.active {
+        background: #2563eb;
+        color: #ffffff;
+        border-color: #2563eb;
+      }
+      .puffin-parents-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        margin-top: 6px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1.5px solid #6ee7b7;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-decoration: none;
+      }
+      .puffin-parents-link:hover { background: #d1fae5; }
 
       /* Compact Home label on <= 1240px so Home tab is crisp icon-only */
       @media (max-width: 1240px) {
@@ -625,6 +728,128 @@
     });
   }
 
+  function readHeaderSettings() {
+    if (typeof window !== 'undefined' && typeof window.getPuffinSettings === 'function') {
+      return window.getPuffinSettings();
+    }
+    const qs = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+    const ipadUrl = qs.get('ipad') === '1' || qs.get('ipad') === 'true';
+    const desktopUrl = qs.get('desktop') === '1' || qs.get('ipad') === '0';
+    let stored = null;
+    try {
+      const raw = localStorage.getItem('puffin_settings_v1');
+      if (raw) stored = JSON.parse(raw);
+    } catch {}
+    const isTouch = typeof navigator !== 'undefined' && ((navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || /iPad|iPhone|Android/i.test(navigator.userAgent || ''));
+    let keyboard = typeof stored?.keyboard === 'boolean' ? stored.keyboard : !isTouch;
+    if (ipadUrl) keyboard = false;
+    if (desktopUrl) keyboard = true;
+    return {
+      keyboard,
+      uiLang: stored?.uiLang === 'en' ? 'en' : 'it',
+      level: ['principiante', 'intermedio', 'pro'].includes(stored?.level) ? stored.level : 'intermedio'
+    };
+  }
+
+  function writeHeaderSettings(patch) {
+    if (typeof window !== 'undefined' && typeof window.savePuffinSettings === 'function') {
+      return window.savePuffinSettings(patch);
+    }
+    const cur = readHeaderSettings();
+    const next = {
+      keyboard: typeof patch?.keyboard === 'boolean' ? patch.keyboard : cur.keyboard,
+      uiLang: patch?.uiLang === 'en' ? 'en' : (patch?.uiLang === 'it' ? 'it' : cur.uiLang),
+      level: ['principiante', 'intermedio', 'pro'].includes(patch?.level) ? patch.level : cur.level
+    };
+    try { localStorage.setItem('puffin_settings_v1', JSON.stringify(next)); } catch {}
+    window.dispatchEvent(new CustomEvent('puffin-settings-changed', { detail: next }));
+    return next;
+  }
+
+  function ensureSettingsModal() {
+    if (typeof document === 'undefined') return null;
+    let modal = document.getElementById('puffin-settings-modal');
+    if (modal) return modal;
+    modal = document.createElement('div');
+    modal.id = 'puffin-settings-modal';
+    modal.className = 'puffin-settings-backdrop';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Impostazioni PuffinLingua');
+    document.body.appendChild(modal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+    return modal;
+  }
+
+  function renderSettingsModal(modal) {
+    const s = readHeaderSettings();
+    const en = s.uiLang === 'en';
+    modal.innerHTML = `
+      <div class="puffin-settings-card">
+        <div class="puffin-settings-head">
+          <h2>⚙️ ${en ? 'Settings' : 'Impostazioni'}</h2>
+          <button type="button" class="puffin-settings-close" id="puffin-settings-close" aria-label="Chiudi">✕</button>
+        </div>
+        <div class="puffin-settings-row">
+          <span class="puffin-settings-label">⌨️ ${en ? 'Physical Keyboard' : 'Tastiera fisica'}</span>
+          <div class="puffin-settings-pills">
+            <button type="button" class="puffin-set-pill ${s.keyboard ? 'active' : ''}" data-set-kbd="1">${en ? 'Yes (Desktop)' : 'Sì (PC)'}</button>
+            <button type="button" class="puffin-set-pill ${!s.keyboard ? 'active' : ''}" data-set-kbd="0">${en ? 'No (iPad / Touch)' : 'No (iPad / Touch)'}</button>
+          </div>
+        </div>
+        <div class="puffin-settings-row">
+          <span class="puffin-settings-label">🌐 ${en ? 'Reading Language' : 'Lingua di lettura'}</span>
+          <div class="puffin-settings-pills">
+            <button type="button" class="puffin-set-pill ${s.uiLang === 'it' ? 'active' : ''}" data-set-lang="it">🇮🇹 Italiano</button>
+            <button type="button" class="puffin-set-pill ${s.uiLang === 'en' ? 'active' : ''}" data-set-lang="en">🇬🇧 English</button>
+          </div>
+        </div>
+        <div class="puffin-settings-row">
+          <span class="puffin-settings-label">🎯 ${en ? 'Difficulty Level' : 'Livello'}</span>
+          <div class="puffin-settings-pills">
+            <button type="button" class="puffin-set-pill ${s.level === 'principiante' ? 'active' : ''}" data-set-level="principiante">${en ? 'Beginner (Seby)' : 'Principiante (Seby)'}</button>
+            <button type="button" class="puffin-set-pill ${s.level === 'intermedio' ? 'active' : ''}" data-set-level="intermedio">${en ? 'Intermediate (Ale P3)' : 'Intermedio (Ale P3)'}</button>
+            <button type="button" class="puffin-set-pill ${s.level === 'pro' ? 'active' : ''}" data-set-level="pro">${en ? 'Pro Challenge' : 'Sfida Pro'}</button>
+          </div>
+        </div>
+        <a class="puffin-parents-link" href="parents.html">📊 ${en ? 'Parents Dashboard (Riccardo & Kate)' : 'Dashboard Genitori (Riccardo & Kate)'}</a>
+      </div>
+    `;
+    modal.querySelector('#puffin-settings-close').addEventListener('click', () => modal.classList.remove('open'));
+    modal.querySelectorAll('[data-set-kbd]').forEach((b) => {
+      b.addEventListener('click', () => {
+        writeHeaderSettings({ keyboard: b.dataset.setKbd === '1' });
+        renderSettingsModal(modal);
+      });
+    });
+    modal.querySelectorAll('[data-set-lang]').forEach((b) => {
+      b.addEventListener('click', () => {
+        writeHeaderSettings({ uiLang: b.dataset.setLang });
+        renderSettingsModal(modal);
+      });
+    });
+    modal.querySelectorAll('[data-set-level]').forEach((b) => {
+      b.addEventListener('click', () => {
+        writeHeaderSettings({ level: b.dataset.setLevel });
+        renderSettingsModal(modal);
+      });
+    });
+  }
+
+  function wireSettingsButton(root) {
+    const btn = root.querySelector('#puffin-settings-btn');
+    if (!btn) return;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const modal = ensureSettingsModal();
+      if (!modal) return;
+      renderSettingsModal(modal);
+      modal.classList.add('open');
+    });
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { buildHeaderHTML, buildNavTabsHTML, buildBreadcrumbsForPage, detectLangFromLocation };
   }
@@ -656,6 +881,7 @@
         }
 
         wireSlider(this);
+        wireSettingsButton(this);
       }
     }
     customElements.define('puffin-header', PuffinHeaderElement);

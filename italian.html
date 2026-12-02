@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PuffinLingua — Italiano (Verbi &amp; Articoli)</title>
+  <title>Slinguazzo — Italiano (Verbi &amp; Articoli)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,37 +18,43 @@
 
     main { max-width: 1120px; width: 100%; margin: 0 auto; padding: 14px 16px 36px; flex: 1; }
     .sub-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; background: white; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 10px 14px; }
-    .sub-toolbar-title { font-size: 1rem; font-weight: 700; color: #065f46; }
-    .mode-switch { display: inline-flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 999px; border: 1px solid #cbd5e1; }
-    .mode-btn { border: none; background: transparent; padding: 6px 13px; border-radius: 999px; font-family: inherit; font-size: 0.84rem; font-weight: 700; color: #475569; cursor: pointer; }
+    .sub-toolbar-title { font-size: 0.98rem; font-weight: 700; color: #065f46; }
+    .toolbar-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .mode-switch { display: inline-flex; flex-wrap: wrap; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 999px; border: 1px solid #cbd5e1; }
+    .mode-btn { border: none; background: transparent; padding: 6px 12px; border-radius: 999px; font-family: inherit; font-size: 0.82rem; font-weight: 700; color: #475569; cursor: pointer; white-space: nowrap; }
     .mode-btn.active { background: #059669; color: white; box-shadow: 0 2px 6px rgba(5,150,105,0.28); }
+    .mode-btn.tense-btn.active { background: #7c3aed; color: white; box-shadow: 0 2px 6px rgba(124,58,237,0.28); }
 
-    .verbs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .verbs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
     .verb-card { background: white; border-radius: 20px; border: 2px solid #e2e8f0; padding: 14px; box-shadow: 0 8px 20px -6px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 8px; }
     .verb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .verb-head-left { display: flex; align-items: center; gap: 12px; }
     .verb-head img { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; border: 1px solid #e2e8f0; }
-    .verb-name { font-size: 1.25rem; font-weight: 700; color: #065f46; }
-    .verb-sub { font-size: 0.8rem; color: #64748b; }
+    .verb-name { font-size: 1.22rem; font-weight: 700; color: #065f46; }
+    .verb-sub { font-size: 0.78rem; color: #64748b; }
     .audio-chip { border: 1.5px solid #a7f3d0; background: #ecfdf5; color: #047857; border-radius: 999px; padding: 5px 10px; font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
     .audio-chip:hover { background: #d1fae5; transform: scale(1.03); }
 
-    .conj-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-size: 0.88rem; }
-    .conj-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 5px 8px; cursor: pointer; text-align: left; font-family: inherit; font-size: 0.88rem; transition: border-color 0.14s, background 0.14s; }
+    .conj-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-size: 0.86rem; }
+    .conj-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 5px 8px; cursor: pointer; text-align: left; font-family: inherit; font-size: 0.86rem; transition: border-color 0.14s, background 0.14s; }
     .conj-item:hover { border-color: #10b981; background: #ecfdf5; }
     .conj-item b { color: #2563eb; }
     .conj-item span { color: #0f172a; font-weight: 600; }
 
-    .exam-box { max-width: 580px; margin: 0 auto; background: white; border-radius: 22px; border: 2px solid #e2e8f0; padding: 20px; text-align: center; box-shadow: 0 10px 24px rgba(15,23,42,0.08); }
+    .exam-box { max-width: 620px; margin: 0 auto; background: white; border-radius: 22px; border: 2px solid #e2e8f0; padding: 20px; text-align: center; box-shadow: 0 10px 24px rgba(15,23,42,0.08); }
     .exam-progress { font-size: 0.9rem; font-weight: 700; color: #64748b; }
-    .exam-prompt { font-size: 1.65rem; font-weight: 700; margin: 12px 0 8px; color: #0f172a; }
+    .tense-pill { display: inline-block; margin-top: 6px; padding: 3px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; }
+    .exam-prompt { font-size: 1.65rem; font-weight: 700; margin: 10px 0 8px; color: #0f172a; }
     .exam-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    .exam-opts.cols-3 { grid-template-columns: repeat(3, 1fr); }
     .opt-btn { padding: 14px; border-radius: 14px; border: 2px solid #cbd5e1; background: #f8fafc; font-family: inherit; font-size: 1.15rem; font-weight: 700; cursor: pointer; transition: transform 0.12s, background 0.14s; }
     .opt-btn:hover:not(:disabled) { border-color: #059669; background: #ecfdf5; }
     .opt-btn:disabled { cursor: default; opacity: 0.82; }
     .opt-btn.ok { background: #dcfce7; border-color: #16a34a; color: #166534; opacity: 1; }
     .opt-btn.err { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
     .fb { margin-top: 12px; font-weight: 700; min-height: 28px; }
+    .rule-badge { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; font-size: 0.86rem; font-weight: 600; display: none; }
+    .rule-badge.visible { display: block; }
     .replay-btn { margin-top: 14px; padding: 11px 22px; border-radius: 999px; border: none; background: #059669; color: white; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(5,150,105,0.28); }
     .replay-btn:hover { background: #047857; }
     .medal-big { font-size: 3.4rem; margin: 8px 0; }
@@ -61,38 +67,19 @@
 
   <puffin-footer lang="it"></puffin-footer>
 
+  <script src="italian-data.js?v=1"></script>
   <script src="audio-player.js"></script>
   <script src="telemetry.js"></script>
   <script src="profile-switcher.js"></script>
   <script>
     (function () {
-      const IT_VERBS = [
-        { inf: 'guardare', group: '1ª (-are)', img: 'images/regarder.jpg', forms: ['io guardo', 'tu guardi', 'lui/lei guarda', 'noi guardiamo', 'voi guardate', 'loro guardano'] },
-        { inf: 'ascoltare', group: '1ª (-are)', img: 'images/ecouter.jpg', forms: ['io ascolto', 'tu ascolti', 'lui/lei ascolta', 'noi ascoltiamo', 'voi ascoltate', 'loro ascoltano'] },
-        { inf: 'cantare', group: '1ª (-are)', img: 'images/chanter.jpg', forms: ['io canto', 'tu canti', 'lui/lei canta', 'noi cantiamo', 'voi cantate', 'loro cantano'] },
-        { inf: 'mangiare', group: '1ª (-are)', img: 'images/manger.jpg', forms: ['io mangio', 'tu mangi', 'lui/lei mangia', 'noi mangiamo', 'voi mangiate', 'loro mangiano'] },
-        { inf: 'camminare', group: '1ª (-are)', img: 'images/marcher.jpg', forms: ['io cammino', 'tu cammini', 'lui/lei cammina', 'noi camminiamo', 'voi camminate', 'loro camminano'] },
-        { inf: 'leggere', group: '2ª (-ere)', img: 'images/lire.jpg', forms: ['io leggo', 'tu leggi', 'lui/lei legge', 'noi leggiamo', 'voi leggete', 'loro leggono'] },
-        { inf: 'scrivere', group: '2ª (-ere)', img: 'images/ecrire.jpg', forms: ['io scrivo', 'tu scrivi', 'lui/lei scrive', 'noi scriviamo', 'voi scrivete', 'loro scrivono'] },
-        { inf: 'bere', group: '2ª (-ere)', img: 'images/boire.jpg', forms: ['io bevo', 'tu bevi', 'lui/lei beve', 'noi beviamo', 'voi bevete', 'loro bevono'] },
-        { inf: 'dormire', group: '3ª (-ire)', img: 'images/dormir.jpg', forms: ['io dormo', 'tu dormi', 'lui/lei dorme', 'noi dormiamo', 'voi dormite', 'loro dormono'] },
-        { inf: 'essere', group: 'Irregolare', img: 'images/etre.jpg', forms: ['io sono', 'tu sei', 'lui/lei è', 'noi siamo', 'voi siete', 'loro sono'] },
-        { inf: 'avere', group: 'Irregolare', img: 'images/avoir.jpg', forms: ['io ho', 'tu hai', 'lui/lei ha', 'noi abbiamo', 'voi avete', 'loro hanno'] },
-        { inf: 'andare', group: 'Irregolare', img: 'images/aller.jpg', forms: ['io vado', 'tu vai', 'lui/lei va', 'noi andiamo', 'voi andate', 'loro vanno'] }
-      ];
+      const { IT_VERBS, IT_ARTICLES, buildArticleQuizDeck, buildVerbQuizQuestions } = window.ITALIAN_DATA;
 
-      const IT_ARTICLES = [
-        { word: 'zaino', art: 'lo', plural: 'gli zaini', img: 'images/un-cartable.jpg' },
-        { word: 'squalo', art: 'lo', plural: 'gli squali', img: 'images/de/der-hai.jpg' },
-        { word: 'armadio', art: "l'", plural: 'gli armadi', img: 'images/une-armoire.jpg' },
-        { word: 'albero', art: "l'", plural: 'gli alberi', img: 'images/de/der-baum.jpg' },
-        { word: 'orso', art: "l'", plural: 'gli orsi', img: 'images/de/der-baer.jpg' },
-        { word: 'drago', art: 'il', plural: 'i draghi', img: 'images/de/der-drache.jpg' },
-        { word: 'gufo', art: 'il', plural: 'i gufi', img: 'images/de/der-uhu.jpg' },
-        { word: 'cavallo', art: 'il', plural: 'i cavalli', img: 'images/de/das-pferd.jpg' },
-        { word: 'matita', art: 'la', plural: 'le matite', img: 'images/un-crayon.jpg' },
-        { word: 'tartaruga', art: 'la', plural: 'le tartarughe', img: 'images/de/die-schildkroete.jpg' }
-      ];
+      const ARTICLE_MODES = {
+        def: { label: "🎯 Determinativi (il · lo · la · l')", opts: ['il', 'lo', 'la', "l'"], field: 'defArt', prompt: (it) => `___ ${it.word}`, speakPhrase: (it) => (it.defArt === "l'" ? `l'${it.word}` : `${it.defArt} ${it.word}`) },
+        indef: { label: "✨ Indeterminativi (un · uno · una · un')", opts: ['un', 'uno', 'una', "un'"], field: 'indefArt', prompt: (it) => `___ ${it.word}`, speakPhrase: (it) => (it.indefArt === "un'" ? `un'${it.word}` : `${it.indefArt} ${it.word}`) },
+        plural: { label: '👥 Plurali (i · gli · le)', opts: ['i', 'gli', 'le'], field: 'pluralArt', prompt: (it) => `___ ${it.plural}`, speakPhrase: (it) => `${it.pluralArt} ${it.plural}` }
+      };
 
       function speakItalian(text) {
         try {
@@ -115,14 +102,25 @@
       const qs = new URLSearchParams(window.location.search);
       let tab = qs.get('tab') === 'articles' ? 'articles' : 'verbs';
       let verbMode = qs.get('mode') === 'exam' ? 'exam' : 'play';
+      let verbTense = ['presente', 'passatoRemoto', 'mix'].includes(qs.get('tense')) ? qs.get('tense') : 'presente';
+      let articleMode = ['def', 'indef', 'plural'].includes(qs.get('amode')) ? qs.get('amode') : 'def';
+
+      let articleDeck = buildArticleQuizDeck(10);
       let qIdx = 0;
       let score = 0;
       let correctFirstTry = 0;
       let hadMistakeOnQ = false;
+      let articleRightAnswers = [];
+      let articleWrongAnswers = [];
+      let articleStartTime = Date.now();
       let pendingTimer = null;
 
       let vqIdx = 0;
       let vScore = 0;
+      let vCorrectFirstTry = 0;
+      let verbRightAnswers = [];
+      let verbWrongAnswers = [];
+      let verbStartTime = Date.now();
       let verbQuestions = [];
 
       function clearPendingTimer() {
@@ -136,100 +134,154 @@
         const url = new URL(window.location.href);
         url.searchParams.set('tab', tab);
         url.searchParams.set('mode', verbMode);
+        url.searchParams.set('tense', verbTense);
+        url.searchParams.set('amode', articleMode);
         window.history.replaceState({}, '', url);
       }
 
-      function submitItalianScore(modeLabel, pts, total) {
+      function submitItalianScore(modeLabel, pts, correct, total, rightAnswers, wrongAnswers, startedAtMs) {
+        const durationSec = Math.max(1, Math.round((Date.now() - (startedAtMs || Date.now())) / 1000));
         if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
           try {
             window.PuffinLogin.submitScore({
               appId: 'ale-french',
               score: pts,
               level: modeLabel,
-              details: { language: 'it', total_questions: total }
+              durationSec,
+              extra: {
+                language: 'it',
+                mode: modeLabel,
+                difficulty: modeLabel,
+                correct,
+                total,
+                moves: total,
+                right_answers: rightAnswers || [],
+                wrong_answers: wrongAnswers || [],
+                app_version: window.ALE_FRENCH_VERSION || '2.0.7'
+              }
             });
           } catch {}
         }
       }
 
-      function buildVerbQuestions() {
-        const pool = [];
-        for (const v of IT_VERBS) {
-          const idx = Math.floor(Math.random() * v.forms.length);
-          const form = v.forms[idx];
-          const [pronoun, ...rest] = form.split(' ');
-          const correct = rest.join(' ');
-          const distractors = v.forms
-            .map((f) => f.split(' ').slice(1).join(' '))
-            .filter((x) => x !== correct);
-          const opts = [correct, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5);
-          pool.push({ inf: v.inf, img: v.img, pronoun, correct, full: form, opts });
+      function renderVerbsToolbar() {
+        const studyTense = verbTense === 'passatoRemoto' ? 'Passato Remoto' : (verbTense === 'mix' ? 'Presente & Passato Remoto' : 'Presente');
+        return `
+          <div class="sub-toolbar">
+            <div class="sub-toolbar-title">🇮🇹 Verbi Italiani — ${studyTense}</div>
+            <div class="toolbar-controls">
+              <div class="mode-switch" role="group" aria-label="Tempo verbale">
+                <button type="button" class="mode-btn tense-btn ${verbTense === 'presente' ? 'active' : ''}" data-tense="presente">Presente</button>
+                <button type="button" class="mode-btn tense-btn ${verbTense === 'passatoRemoto' ? 'active' : ''}" data-tense="passatoRemoto">Passato Remoto</button>
+                <button type="button" class="mode-btn tense-btn ${verbTense === 'mix' ? 'active' : ''}" data-tense="mix">⚡ Mix Sfida</button>
+              </div>
+              <div class="mode-switch" role="group" aria-label="Modalità Verbi">
+                <button type="button" class="mode-btn ${verbMode === 'play' ? 'active' : ''}" id="btnVerbPlay">📖 Esplora</button>
+                <button type="button" class="mode-btn ${verbMode === 'exam' ? 'active' : ''}" id="btnVerbExam">🏅 Sfida Verbi</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function wireVerbsToolbar() {
+        document.querySelectorAll('[data-tense]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            clearPendingTimer();
+            verbTense = btn.dataset.tense;
+            if (verbTense === 'mix') verbMode = 'exam';
+            vqIdx = 0;
+            vScore = 0;
+            vCorrectFirstTry = 0;
+            verbQuestions = buildVerbQuizQuestions(10, verbTense);
+            syncUrl();
+            render();
+          });
+        });
+        const btnPlay = document.getElementById('btnVerbPlay');
+        if (btnPlay) {
+          btnPlay.addEventListener('click', () => {
+            clearPendingTimer();
+            verbMode = 'play';
+            if (verbTense === 'mix') verbTense = 'presente';
+            syncUrl();
+            render();
+          });
         }
-        return pool.slice(0, 10);
+        const btnExam = document.getElementById('btnVerbExam');
+        if (btnExam) {
+          btnExam.addEventListener('click', () => {
+            clearPendingTimer();
+            verbMode = 'exam';
+            vqIdx = 0;
+            vScore = 0;
+            vCorrectFirstTry = 0;
+            verbQuestions = buildVerbQuizQuestions(10, verbTense);
+            syncUrl();
+            render();
+          });
+        }
       }
 
       function renderVerbsStudy() {
+        const usePR = verbTense === 'passatoRemoto';
         document.getElementById('stage').innerHTML = `
-          <div class="sub-toolbar">
-            <div class="sub-toolbar-title">🇮🇹 Verbi Italiani al Presente (tocca 🔊 per ascoltare!)</div>
-            <div class="mode-switch">
-              <button type="button" class="mode-btn active" id="btnVerbPlay">📖 Esplora</button>
-              <button type="button" class="mode-btn" id="btnVerbExam">🏅 Sfida Verbi</button>
-            </div>
-          </div>
+          ${renderVerbsToolbar()}
           <div class="verbs-grid">
-            ${IT_VERBS.map((v) => `
-              <article class="verb-card">
-                <div class="verb-head">
-                  <div class="verb-head-left">
-                    <img src="${v.img}" alt="${v.inf}" loading="lazy">
-                    <div>
-                      <div class="verb-name">${v.inf}</div>
-                      <div class="verb-sub">${v.group}</div>
+            ${IT_VERBS.map((v) => {
+              const forms = usePR ? v.passatoRemoto : v.forms;
+              return `
+                <article class="verb-card">
+                  <div class="verb-head">
+                    <div class="verb-head-left">
+                      <img src="${v.img}" alt="${v.inf}" loading="lazy">
+                      <div>
+                        <div class="verb-name">${v.inf}</div>
+                        <div class="verb-sub">${v.group} · ${usePR ? 'Passato Remoto' : 'Presente'}</div>
+                      </div>
                     </div>
+                    <button type="button" class="audio-chip" data-speak="${v.inf}" title="Ascolta ${v.inf}">🔊</button>
                   </div>
-                  <button type="button" class="audio-chip" data-speak="${v.inf}" title="Ascolta ${v.inf}">🔊</button>
-                </div>
-                <div class="conj-list">
-                  ${v.forms.map((f) => {
-                    const [p, ...rest] = f.split(' ');
-                    return `<button type="button" class="conj-item" data-speak="${f}"><b>${p}</b> <span>${rest.join(' ')}</span></button>`;
-                  }).join('')}
-                </div>
-              </article>
-            `).join('')}
+                  <div class="conj-list">
+                    ${forms.map((f) => {
+                      const [p, ...rest] = f.split(' ');
+                      return `<button type="button" class="conj-item" data-speak="${f}"><b>${p}</b> <span>${rest.join(' ')}</span></button>`;
+                    }).join('')}
+                  </div>
+                </article>
+              `;
+            }).join('')}
           </div>
         `;
+        wireVerbsToolbar();
         document.querySelectorAll('[data-speak]').forEach((btn) => {
           btn.addEventListener('click', () => speakItalian(btn.dataset.speak));
-        });
-        document.getElementById('btnVerbExam').addEventListener('click', () => {
-          verbMode = 'exam';
-          vqIdx = 0;
-          vScore = 0;
-          verbQuestions = buildVerbQuestions();
-          syncUrl();
-          render();
         });
       }
 
       function renderVerbsExam() {
-        if (!verbQuestions.length) verbQuestions = buildVerbQuestions();
+        if (!verbQuestions.length) verbQuestions = buildVerbQuizQuestions(10, verbTense);
         if (vqIdx >= verbQuestions.length) {
           const medal = vScore >= 900 ? '🥇' : vScore >= 700 ? '🥈' : '🥉';
-          submitItalianScore('it-verbs', vScore, verbQuestions.length);
+          submitItalianScore(`it-verbs-${verbTense}`, vScore, vCorrectFirstTry, verbQuestions.length, verbRightAnswers, verbWrongAnswers, verbStartTime);
           document.getElementById('stage').innerHTML = `
+            ${renderVerbsToolbar()}
             <div class="exam-box">
               <div class="medal-big">${medal}</div>
               <h2>Sfida Verbi Completata!</h2>
-              <p style="margin-top:8px;color:#475569;">Punteggio finale: <b>${vScore} / ${verbQuestions.length * 100}</b></p>
+              <p style="margin-top:8px;color:#475569;">Punteggio finale: <b>${vScore} / ${verbQuestions.length * 100}</b> · Al primo colpo: ${vCorrectFirstTry}/${verbQuestions.length}</p>
               <button type="button" class="replay-btn" id="btnReplayVerbs">🔄 Gioca ancora</button>
             </div>
           `;
+          wireVerbsToolbar();
           document.getElementById('btnReplayVerbs').addEventListener('click', () => {
             vqIdx = 0;
             vScore = 0;
-            verbQuestions = buildVerbQuestions();
+            vCorrectFirstTry = 0;
+            verbRightAnswers = [];
+            verbWrongAnswers = [];
+            verbStartTime = Date.now();
+            verbQuestions = buildVerbQuizQuestions(10, verbTense);
             renderVerbsExam();
           });
           return;
@@ -237,31 +289,22 @@
 
         const q = verbQuestions[vqIdx];
         let answered = false;
+        let hadVerbMistake = false;
         document.getElementById('stage').innerHTML = `
-          <div class="sub-toolbar">
-            <div class="sub-toolbar-title">🏅 Sfida Verbi Italiani</div>
-            <div class="mode-switch">
-              <button type="button" class="mode-btn" id="btnVerbPlay">📖 Esplora</button>
-              <button type="button" class="mode-btn active" id="btnVerbExam">🏅 Sfida Verbi</button>
-            </div>
-          </div>
+          ${renderVerbsToolbar()}
           <div class="exam-box">
             <div class="exam-progress">Domanda ${vqIdx + 1} / ${verbQuestions.length} · Punti: ${vScore}</div>
-            <img src="${q.img}" alt="${q.inf}" style="width:140px;height:140px;border-radius:18px;object-fit:cover;margin-top:12px;">
+            <span class="tense-pill">${q.tenseLabel} · ${q.group}</span><br>
+            <img src="${q.img}" alt="${q.inf}" style="width:140px;height:140px;border-radius:18px;object-fit:cover;margin-top:10px;">
             <div class="exam-prompt">${q.pronoun} ___ <span style="color:#059669;">(${q.inf})</span></div>
             <button type="button" class="audio-chip" id="btnHearVerb">🔊 Ascolta "${q.inf}"</button>
             <div class="exam-opts">
               ${q.opts.map((opt) => `<button type="button" class="opt-btn" data-opt="${opt}">${opt}</button>`).join('')}
             </div>
-            <div class="fb" id="itVerbFb">Scegli la coniugazione giusta!</div>
+            <div class="fb" id="itVerbFb">Attenzione alle trappole! Scegli la forma giusta.</div>
           </div>
         `;
-        document.getElementById('btnVerbPlay').addEventListener('click', () => {
-          clearPendingTimer();
-          verbMode = 'play';
-          syncUrl();
-          render();
-        });
+        wireVerbsToolbar();
         document.getElementById('btnHearVerb').addEventListener('click', () => speakItalian(q.inf));
         document.querySelectorAll('.opt-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -272,81 +315,135 @@
               document.querySelectorAll('.opt-btn').forEach((b) => { b.disabled = true; });
               btn.classList.add('ok');
               vScore += 100;
+              if (!hadVerbMistake) {
+                vCorrectFirstTry += 1;
+                verbRightAnswers.push({ expected: q.full, chosen: `${q.pronoun} ${btn.dataset.opt}` });
+              }
               fb.style.color = '#166534';
-              fb.textContent = `✅ Bravo! ${q.full}`;
+              fb.textContent = `✅ Bravo! ${q.full} (${q.tenseLabel})`;
               speakItalian(q.full);
               clearPendingTimer();
-              pendingTimer = setTimeout(() => { vqIdx += 1; renderVerbsExam(); }, 1050);
+              pendingTimer = setTimeout(() => { vqIdx += 1; renderVerbsExam(); }, 1100);
             } else {
+              hadVerbMistake = true;
+              verbWrongAnswers.push({ expected: q.full, chosen: `${q.pronoun} ${btn.dataset.opt}` });
               btn.classList.add('err');
               btn.disabled = true;
               fb.style.color = '#991b1b';
-              fb.textContent = `❌ Non è "${btn.dataset.opt}" — riprova!`;
+              fb.textContent = `❌ "${q.pronoun} ${btn.dataset.opt}" è una trappola! Riprova!`;
             }
           });
         });
       }
 
-      function renderArticles() {
-        if (qIdx >= IT_ARTICLES.length) {
-          const medal = score >= 900 ? '🥇' : score >= 700 ? '🥈' : '🥉';
-          submitItalianScore('it-articles', score, IT_ARTICLES.length);
-          document.getElementById('stage').innerHTML = `
-            <div class="exam-box" id="itArticlesComplete">
-              <div class="medal-big">${medal}</div>
-              <h2>Esame Articoli Completato!</h2>
-              <p style="margin-top:8px;color:#475569;">Hai completato tutte le ${IT_ARTICLES.length} domande!</p>
-              <p style="margin-top:6px;font-size:1.2rem;font-weight:700;color:#065f46;">Punti: ${score} / ${IT_ARTICLES.length * 100} · Al primo colpo: ${correctFirstTry}/${IT_ARTICLES.length}</p>
-              <button type="button" class="replay-btn" id="btnReplayArticles">🔄 Gioca ancora</button>
+      function renderArticlesToolbar() {
+        return `
+          <div class="sub-toolbar">
+            <div class="sub-toolbar-title">🇮🇹 Sfida Articoli P3 (S impura, S pura, un vs un', plurali)</div>
+            <div class="mode-switch" role="group" aria-label="Modalità Articoli">
+              <button type="button" class="mode-btn ${articleMode === 'def' ? 'active' : ''}" data-amode="def">🎯 Determinativi (il·lo·la·l')</button>
+              <button type="button" class="mode-btn ${articleMode === 'indef' ? 'active' : ''}" data-amode="indef">✨ Indeterminativi (un·uno·una·un')</button>
+              <button type="button" class="mode-btn ${articleMode === 'plural' ? 'active' : ''}" data-amode="plural">👥 Plurali (i·gli·le)</button>
             </div>
-          `;
-          document.getElementById('btnReplayArticles').addEventListener('click', () => {
+          </div>
+        `;
+      }
+
+      function wireArticlesToolbar() {
+        document.querySelectorAll('[data-amode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            clearPendingTimer();
+            articleMode = btn.dataset.amode;
+            articleDeck = buildArticleQuizDeck(10);
             qIdx = 0;
             score = 0;
             correctFirstTry = 0;
+            syncUrl();
+            renderArticles();
+          });
+        });
+      }
+
+      function renderArticles() {
+        const cfg = ARTICLE_MODES[articleMode] || ARTICLE_MODES.def;
+        if (qIdx >= articleDeck.length) {
+          const medal = score >= 900 ? '🥇' : score >= 700 ? '🥈' : '🥉';
+          submitItalianScore(`it-articles-${articleMode}`, score, correctFirstTry, articleDeck.length, articleRightAnswers, articleWrongAnswers, articleStartTime);
+          document.getElementById('stage').innerHTML = `
+            ${renderArticlesToolbar()}
+            <div class="exam-box" id="itArticlesComplete">
+              <div class="medal-big">${medal}</div>
+              <h2>Esame Articoli Completato!</h2>
+              <p style="margin-top:8px;color:#475569;">Modalità: <b>${cfg.label}</b> · ${articleDeck.length} domande!</p>
+              <p style="margin-top:6px;font-size:1.2rem;font-weight:700;color:#065f46;">Punti: ${score} / ${articleDeck.length * 100} · Al primo colpo: ${correctFirstTry}/${articleDeck.length}</p>
+              <button type="button" class="replay-btn" id="btnReplayArticles">🔄 Nuova sfida (10 parole)</button>
+            </div>
+          `;
+          wireArticlesToolbar();
+          document.getElementById('btnReplayArticles').addEventListener('click', () => {
+            articleDeck = buildArticleQuizDeck(10);
+            qIdx = 0;
+            score = 0;
+            correctFirstTry = 0;
+            articleRightAnswers = [];
+            articleWrongAnswers = [];
+            articleStartTime = Date.now();
             renderArticles();
           });
           return;
         }
 
-        const item = IT_ARTICLES[qIdx];
+        const item = articleDeck[qIdx];
+        const expectedArt = item[cfg.field];
         let answered = false;
         hadMistakeOnQ = false;
+        const promptWord = articleMode === 'plural' ? item.plural : item.word;
+
         document.getElementById('stage').innerHTML = `
+          ${renderArticlesToolbar()}
           <div class="exam-box">
-            <div class="exam-progress">Domanda ${qIdx + 1} / ${IT_ARTICLES.length} · Punti: ${score}</div>
-            <img src="${item.img}" alt="${item.word}" style="width:150px;height:150px;border-radius:18px;object-fit:cover;margin-top:12px;">
-            <div class="exam-prompt">___ ${item.word}</div>
-            <button type="button" class="audio-chip" id="btnHearArticle">🔊 Ascolta "${item.word}"</button>
-            <div class="exam-opts">
-              ${['il', 'lo', 'la', "l'"].map((opt) => `<button type="button" class="opt-btn" data-opt="${opt}">${opt}</button>`).join('')}
+            <div class="exam-progress">Domanda ${qIdx + 1} / ${articleDeck.length} · Punti: ${score}</div>
+            <img src="${item.img}" alt="${promptWord}" style="width:150px;height:150px;border-radius:18px;object-fit:cover;margin-top:12px;">
+            <div class="exam-prompt">${cfg.prompt(item)}</div>
+            <button type="button" class="audio-chip" id="btnHearArticle">🔊 Ascolta "${promptWord}"</button>
+            <div class="exam-opts ${cfg.opts.length === 3 ? 'cols-3' : ''}">
+              ${cfg.opts.map((opt) => `<button type="button" class="opt-btn" data-opt="${opt}">${opt}</button>`).join('')}
             </div>
             <div class="fb" id="itFb">Scegli l'articolo giusto!</div>
+            <div class="rule-badge" id="itRuleHint">${item.ruleHint}</div>
           </div>
         `;
-        document.getElementById('btnHearArticle').addEventListener('click', () => speakItalian(item.word));
+        wireArticlesToolbar();
+        document.getElementById('btnHearArticle').addEventListener('click', () => speakItalian(promptWord));
         document.querySelectorAll('.opt-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             if (answered) return;
             const fb = document.getElementById('itFb');
-            if (btn.dataset.opt === item.art) {
+            const hintEl = document.getElementById('itRuleHint');
+            if (btn.dataset.opt === expectedArt) {
               answered = true;
               document.querySelectorAll('.opt-btn').forEach((b) => { b.disabled = true; });
               btn.classList.add('ok');
               score += 100;
-              if (!hadMistakeOnQ) correctFirstTry += 1;
-              const fullPhrase = item.art === "l'" ? "l'" + item.word : item.art + ' ' + item.word;
+              const fullPhrase = cfg.speakPhrase(item);
+              if (!hadMistakeOnQ) {
+                correctFirstTry += 1;
+                articleRightAnswers.push({ expected: fullPhrase, chosen: btn.dataset.opt });
+              }
               fb.style.color = '#166534';
-              fb.textContent = `✅ Bravo! ${fullPhrase} → plurale: ${item.plural}`;
-              speakItalian(`${fullPhrase}, ${item.plural}`);
+              fb.textContent = `✅ Bravo! ${fullPhrase}`;
+              if (hintEl) hintEl.classList.add('visible');
+              speakItalian(fullPhrase);
               clearPendingTimer();
-              pendingTimer = setTimeout(() => { qIdx += 1; renderArticles(); }, 1050);
+              pendingTimer = setTimeout(() => { qIdx += 1; renderArticles(); }, 1350);
             } else {
               hadMistakeOnQ = true;
+              articleWrongAnswers.push({ expected: cfg.speakPhrase(item), chosen: btn.dataset.opt });
               btn.classList.add('err');
               btn.disabled = true;
               fb.style.color = '#991b1b';
               fb.textContent = `❌ Non è "${btn.dataset.opt}" — riprova!`;
+              if (hintEl) hintEl.classList.add('visible');
             }
           });
         });

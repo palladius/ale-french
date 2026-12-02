@@ -126,3 +126,25 @@ test('5. cards.html loads card-spelling.js, renders 3 difficulty modes, and incl
   assert.match(cardsHtml, /#FBBC05/i);
   assert.match(cardsHtml, /#34A853/i);
 });
+
+test('6. generateSpellingChoices generates 4 unique French choices preserving article prefix, and cards.html wires choice4 (Scelta 4) mode', async () => {
+  const { generateSpellingChoices } = await import(path.join(ROOT_DIR, 'card-spelling.js'));
+  assert.equal(typeof generateSpellingChoices, 'function', 'card-spelling.js must export generateSpellingChoices');
+
+  const ordChoices = generateSpellingChoices('un ordinateur');
+  assert.equal(ordChoices.length, 4, 'Must return 4 choices');
+  assert.equal(new Set(ordChoices).size, 4, 'All 4 choices must be unique');
+  assert.ok(ordChoices.includes('un ordinateur'), 'Must include exact correct word "un ordinateur"');
+  assert.ok(ordChoices.every((c) => c.startsWith('un ')), 'All choices for "un ordinateur" must preserve "un " prefix');
+
+  const bibChoices = generateSpellingChoices('une bibliothèque');
+  assert.equal(bibChoices.length, 4);
+  assert.equal(new Set(bibChoices).size, 4);
+  assert.ok(bibChoices.includes('une bibliothèque'));
+  assert.ok(bibChoices.every((c) => c.startsWith('une ')));
+
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'cards.html'), 'utf8');
+  assert.match(html, /data-diff="choice4"/, 'cards.html must include Scelta 4 (choice4) difficulty button');
+  assert.match(html, /generateSpellingChoices\s*\(/, 'cards.html must call generateSpellingChoices');
+  assert.match(html, /setSpellingDifficulty\('choice4'\)/, 'cards.html must auto-default to choice4 on iPad/no-keyboard');
+});
