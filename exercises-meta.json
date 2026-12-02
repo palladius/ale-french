@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "exams": {
+    "deutsch-l1": {
+      "language": "de",
+      "title": "Articoli (der / die / das)",
+      "exam_version": "2.1.0",
+      "difficulty": 3,
+      "changelog": [
+        { "version": "2.1.0", "date": "2026-12-02", "difficulty": 3, "note": "Anti-cheat: audio pre-risposta pronuncia solo il sostantivo senza der/die/das" },
+        { "version": "2.0.7", "date": "2026-11-29", "difficulty": 2, "note": "Prima versione con telemetria parola-per-parola" }
+      ]
+    },
+    "deutsch-l2": {
+      "language": "de",
+      "title": "Categorie Nomen (Menschen, Tiere, Pflanzen, Dinge)",
+      "exam_version": "2.1.0",
+      "difficulty": 3,
+      "changelog": [
+        { "version": "2.1.0", "date": "2026-12-02", "difficulty": 3, "note": "Rimosse le immagini dall'esame categorie: ora serve capire davvero la parola tedesca" },
+        { "version": "2.0.7", "date": "2026-11-29", "difficulty": 1, "note": "Versione iniziale con immagini visibili (troppo facile)" }
+      ]
+    },
+    "deutsch-l3": {
+      "language": "de",
+      "title": "Plurali (Einzahl & Mehrzahl)",
+      "exam_version": "2.0.7",
+      "difficulty": 4,
+      "changelog": [
+        { "version": "2.0.7", "date": "2026-11-29", "difficulty": 4, "note": "Plurali A2 con Umlaut e 5 desinenze" }
+      ]
+    },
+    "deutsch-l4": {
+      "language": "de",
+      "title": "Suoni (Laute)",
+      "exam_version": "2.0.7",
+      "difficulty": 1,
+      "changelog": [
+        { "version": "2.0.7", "date": "2026-11-29", "difficulty": 1, "note": "Riconoscimento suoni base" }
+      ]
+    },
+    "deutsch-l5": {
+      "language": "de",
+      "title": "Scrittura Tedesco",
+      "exam_version": "2.0.7",
+      "difficulty": 5,
+      "changelog": [
+        { "version": "2.0.7", "date": "2026-11-29", "difficulty": 5, "note": "Scrittura completa con Großschreibung e Umlaut" }
+      ]
+    },
+    "it-articles": {
+      "language": "it",
+      "title": "Articoli Italiano",
+      "exam_version": "2.0.7",
+      "difficulty": 2,
+      "changelog": [
+        { "version": "2.0.7", "date": "2026-12-01", "difficulty": 2, "note": "Trappole P3 (s impura, gn, ps, z, apostrofo)" }
+      ]
+    },
+    "it-verbs": {
+      "language": "it",
+      "title": "Verbi Italiano",
+      "exam_version": "2.0.7",
+      "difficulty": 3,
+      "changelog": []
+    },
+    "it-passato-remoto": {
+      "language": "it",
+      "title": "Passato Remoto",
+      "exam_version": "2.0.7",
+      "difficulty": 4,
+      "changelog": []
+    }
+  }
+}

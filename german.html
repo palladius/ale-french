@@ -973,6 +973,8 @@
                 language: 'de',
                 level: levelNum,
                 app_version: window.ALE_FRENCH_VERSION || '2.1.0',
+                exam_version: (EXAM_META[state.level] && EXAM_META[state.level].exam_version) || '2.0.7',
+                exam_difficulty: (EXAM_META[state.level] && EXAM_META[state.level].difficulty) || 2,
                 worksheet_filter: FILTER_LABELS[state.filter] || state.filter,
                 correct: exam.firstTryCorrect,
                 total: exam.total,
@@ -1114,13 +1116,25 @@
         return Math.round((state.exam.answered / state.exam.total) * 100);
       }
 
+      const EXAM_META = {
+        1: { exam_version: '2.1.0', difficulty: 3 },
+        2: { exam_version: '2.1.0', difficulty: 3 },
+        3: { exam_version: '2.0.7', difficulty: 4 },
+        4: { exam_version: '2.0.7', difficulty: 1 },
+        5: { exam_version: '2.0.7', difficulty: 5 }
+      };
+
       function renderExamLaunchGate(stage) {
         const player = getCurrentPlayerInfo();
         const poolCount = getFilteredNouns().length;
+        const meta = EXAM_META[state.level] || { exam_version: '2.0.7', difficulty: 2 };
         stage.innerHTML = `
           <div class="stage-panel">
             <div class="exam-gate">
-              <div style="font-size:1.3rem;font-weight:700;color:#1e3a8a;">${LEVEL_LABELS[state.level]}</div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:1.3rem;font-weight:700;color:#1e3a8a;">${LEVEL_LABELS[state.level]}</span>
+                <span class="exam-ver-tag" title="Versione esame e coefficiente difficoltà" style="font-size:0.74rem;font-weight:700;background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe;padding:2px 8px;border-radius:999px;font-variant-numeric:tabular-nums;">v${meta.exam_version} · Diff ${meta.difficulty}/5</span>
+              </div>
               <div class="gate-player-card">
                 <img class="gate-avatar" src="${player.avatar}" alt="${player.name}" onerror="this.style.display='none'">
                 <div style="text-align:left;">
@@ -1329,13 +1343,12 @@
             <div class="progress-track"><div class="progress-fill" style="width:${examProgressPct()}%"></div></div>
 
             <div class="prompt-card" id="dragCardL2" draggable="true">
-              ${renderVisualHtml(n)}
-              <div class="mystery-word">
+              <!-- Anti-cheat (v2.1.0): NO image on Categories exam so the kid must read/understand the German noun -->
+              <div class="mystery-word" style="margin-top:8px;">
                 <span class="article-pill ${n.article}">${n.article}</span>
                 <span>${n.singular}</span>
               </div>
-              <button class="btn-audio" id="btnHearL2" type="button" style="margin-top:6px;">🔊 Ascolta</button>
-              ${state.showIt ? `<div class="noun-it" style="margin-top:3px;">(${n.it})</div>` : ''}
+              <button class="btn-audio" id="btnHearL2" type="button" style="margin-top:8px;">🔊 Ascolta</button>
             </div>
 
             <div class="drop-zones-4">

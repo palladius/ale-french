@@ -443,7 +443,7 @@ function renderHistory(scores) {
     const pctVal = ratio !== null ? Math.round(ratio * 100) : null;
     const chipClass = ratio === null ? 'num-chip--muted' : (ratio >= 0.85 ? 'num-chip--warn' : (ratio >= 0.60 ? 'num-chip--ok' : 'num-chip--bad'));
     const statusText = ratio === null ? 'N/D' : (ratio >= 0.85 ? 'Troppo banale' : (ratio >= 0.60 ? 'Calibrato' : 'Da richiedere'));
-    const verLabel = ex.app_version ? `v${ex.app_version}` : 'v1';
+    const verLabel = (ex.exam_version || ex.app_version) ? `v${ex.exam_version || ex.app_version}` : 'v1';
     const modeLabel = ex.mode || ex.difficulty || (Number(s.score) === 1000 ? 'it-articles-legacy' : 'esame');
     const dp = formatZurichParts(s.ended_at || s.started_at || s.created_at);
     const rowId = s.id || `row_${idx}`;
