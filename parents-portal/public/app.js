@@ -47,6 +47,27 @@ const I18N = {
   }
 };
 
+const EXAM_TITLES = {
+  'deutsch-l1': { lang: 'de', title: 'Articoli (der / die / das)' },
+  'deutsch-l2': { lang: 'de', title: 'Categorie Nomen' },
+  'deutsch-l3': { lang: 'de', title: 'Plurali (Einzahl & Mehrzahl)' },
+  'deutsch-l4': { lang: 'de', title: 'Suoni (Laute)' },
+  'deutsch-l5': { lang: 'de', title: 'Scrittura Tedesco' },
+  'it-articles': { lang: 'it', title: 'Articoli Italiano' },
+  'it-articles-legacy': { lang: 'it', title: 'Italiano (Esame classico)' },
+  'it-verbs': { lang: 'it', title: 'Verbi Italiano' },
+  'it-passato-remoto': { lang: 'it', title: 'Passato Remoto' },
+  'verbs_typing': { lang: 'fr', title: 'Verbi (Scrittura)' },
+  'verbs_choice': { lang: 'fr', title: 'Verbi (Scelta multipla)' },
+  'cards_facile': { lang: 'fr', title: 'Flashcards (Facile)' },
+  'cards_moyen': { lang: 'fr', title: 'Flashcards (Medio)' },
+  'cards_difficile': { lang: 'fr', title: 'Flashcards (Difficile)' },
+  'numbers': { lang: 'fr', title: 'Numeri 0–12 (Seby)' },
+  'colors': { lang: 'fr', title: 'Colori & Forme (Seby)' },
+  'objets': { lang: 'fr', title: 'Oggetti Scuola (Seby)' },
+  'salutations': { lang: 'fr', title: 'Saluti (Seby)' }
+};
+
 function flagSvg(code, cls = 'flag-sq') {
   if (code === 'fr') {
     return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#fff"/><rect width="8" height="24" rx="2" fill="#0055A4"/><rect x="16" width="8" height="24" rx="2" fill="#EF4135"/></svg>`;
@@ -444,7 +465,9 @@ function renderHistory(scores) {
     const chipClass = ratio === null ? 'num-chip--muted' : (ratio >= 0.85 ? 'num-chip--warn' : (ratio >= 0.60 ? 'num-chip--ok' : 'num-chip--bad'));
     const statusText = ratio === null ? 'N/D' : (ratio >= 0.85 ? 'Troppo banale' : (ratio >= 0.60 ? 'Calibrato' : 'Da richiedere'));
     const verLabel = (ex.exam_version || ex.app_version) ? `v${ex.exam_version || ex.app_version}` : 'v1';
-    const modeLabel = ex.mode || ex.difficulty || (Number(s.score) === 1000 ? 'it-articles-legacy' : 'esame');
+    const modeSlug = ex.mode || ex.difficulty || (Number(s.score) === 1000 ? 'it-articles-legacy' : 'esame');
+    const meta = EXAM_TITLES[modeSlug] || { lang: ex.language || '', title: modeSlug };
+    const rowFlag = flagSvg(meta.lang || ex.language || '');
     const dp = formatZurichParts(s.ended_at || s.started_at || s.created_at);
     const rowId = s.id || `row_${idx}`;
     const isOpen = expandedExamIds.has(rowId);
@@ -467,7 +490,13 @@ function renderHistory(scores) {
         <td title="${s.displayName || cid}">
           ${av ? `<img class="mini-avatar ${cid}" src="${av}" alt="${cid}">` : cid}
         </td>
-        <td><strong>${modeLabel}</strong> <span class="ver-pill">${verLabel}</span></td>
+        <td title="${escapeAttr(modeSlug)}">
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            ${rowFlag}
+            <strong>${escapeAttr(meta.title)}</strong>
+            <span class="ver-pill">${verLabel}</span>
+          </span>
+        </td>
         <td title="${s.device || 'Desktop'}">${deviceSvg(s.device)}</td>
         <td><span class="num-chip ${chipClass}">${pctVal !== null ? pctVal + '%' : '—'}</span></td>
         <td class="tabular">${fmtMinutes(s.duration_sec || 0)}</td>
