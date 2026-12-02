@@ -12,12 +12,12 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 const GERMAN_DATA = require('../german-data.js');
 
-test('1. index.html is the Cartoon Kids Hub with Hero Language Banner, 4:3 NanoBanana cards, and Scopri vs Esame split', () => {
+test('1. index.html is the Cartoon Kids Hub with Hero Language Banner, 4:3 NanoBanana cards, and Scopri vs Esame per-card split (no bulky mode-strip)', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
   const headerJs = fs.readFileSync(path.join(ROOT_DIR, 'src', 'puffin-header.js'), 'utf8');
   assert.ok(html.includes('<puffin-header mode="hero">') && headerJs.includes('id="heroBanner"'), 'index.html must include clickable Hero Banner via puffin-header');
-  assert.ok(html.includes('Scopri &amp; Gioca'), 'index.html must include Scopri & Gioca mode');
-  assert.ok(html.includes('Esame Medaglia'), 'index.html must include Esame Medaglia mode');
+  assert.doesNotMatch(html, /<section\s+class="mode-strip"/, 'index.html must NOT render the redundant bulky .mode-strip sub-header');
+  assert.ok(html.includes('card-btn play') && html.includes('card-btn exam'), 'Each Hub card must keep its own Scopri & Esame buttons');
   assert.ok(html.includes('aspect-ratio: 4 / 3'), 'Hub cards must use uniform 4:3 aspect ratio');
   assert.ok(html.includes('verbes.html'), 'French Verbs card must link to verbes.html');
   assert.ok(html.includes('german.html?level=1'), 'German Articles card must link to german.html?level=1');
@@ -120,11 +120,20 @@ test('6. TDD: index.html uses Slinguazzo branding and preserves monochrome SVG c
   assert.ok(buildHeaderHTML({ mode: 'hero', lang: 'fr', page: 'index.html' }).includes('class="nav-tabs"'), 'index.html hero header must keep the contextual monochrome SVG nav-tabs');
 });
 
-test('7. TDD: Slinguazzo Mimic Veo 3.1 hover video exists (>10KB) and is mounted inside .slinguazzo-mimic on index.html', () => {
+test('7. TDD: Slinguazzo Mimic Veo 3.1 hover/click mascot exists (>10KB) and is mounted in puffin-header.js between FR|DE|IT slider and Slinguazzo title', () => {
   const videoPath = path.join(ROOT_DIR, 'images', 'hub', 'slinguazzo-chest-loop.mp4');
   assert.ok(fs.existsSync(videoPath), 'Missing Veo 3.1 loop video: images/hub/slinguazzo-chest-loop.mp4');
   assert.ok(fs.statSync(videoPath).size > 10000, 'slinguazzo-chest-loop.mp4 must be > 10KB');
 
-  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
-  assert.match(html, /class="slinguazzo-mimic"[\s\S]*?<video[^>]*src="images\/hub\/slinguazzo-chest-loop\.mp4"/, 'index.html must mount <video src="images/hub/slinguazzo-chest-loop.mp4"> inside .slinguazzo-mimic');
+  const { buildHeaderHTML } = require('../src/puffin-header.js');
+  for (const cfg of [{ mode: 'hero', lang: 'de', page: 'index.html' }, { mode: 'subpage', lang: 'fr', page: 'cards.html' }]) {
+    const hdr = buildHeaderHTML(cfg);
+    const sliderIdx = hdr.indexOf('id="lang-slider-control"');
+    const mimicIdx = hdr.indexOf('class="slinguazzo-header-mimic"');
+    const titleIdx = hdr.indexOf('id="headerTitle"');
+    assert.ok(sliderIdx > 0 && mimicIdx > sliderIdx && titleIdx > mimicIdx, `${cfg.page} must place .slinguazzo-header-mimic directly between #lang-slider-control and #headerTitle`);
+    assert.ok(hdr.includes('images/hub/slinguazzo-chest-closed.jpg'), 'Header mimic must include closed chest image');
+    assert.ok(hdr.includes('images/hub/slinguazzo-chest-tongue.jpg'), 'Header mimic must include tongue chest image');
+    assert.ok(hdr.includes('images/hub/slinguazzo-chest-loop.mp4'), 'Header mimic must include Veo 3.1 loop video');
+  }
 });

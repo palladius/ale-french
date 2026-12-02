@@ -205,8 +205,19 @@
     `;
   }
 
+  function buildHeaderMimicHTML() {
+    return `
+      <div class="slinguazzo-header-mimic" id="slinguazzoHeaderMimic" role="button" tabindex="0" title="Slinguazzo! Passa sopra o tocca il forziere 👅" aria-label="Slinguazzo Mimic">
+        <img class="mimic-closed" src="images/hub/slinguazzo-chest-closed.jpg" alt="Slinguazzo" onerror="this.parentElement.style.display='none'">
+        <img class="mimic-tongue" src="images/hub/slinguazzo-chest-tongue.jpg" alt="Slinguazzo!" onerror="this.style.display='none'">
+        <video class="mimic-video" src="images/hub/slinguazzo-chest-loop.mp4" muted loop playsinline preload="metadata"></video>
+      </div>
+    `;
+  }
+
   function buildHeaderHTML({ mode = 'subpage', lang = 'fr', page = '', search = '' } = {}) {
     const sliderHtml = buildSliderHTML(lang);
+    const mimicHtml = buildHeaderMimicHTML();
     const navHtml = buildNavTabsHTML(lang, page, mode);
     const gearSvg = '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
     const loginHtml = `<puffin-login id="puffin-widget" app-id="ale-french" require-login="false" hide-utility-pill="true"></puffin-login><button type="button" id="puffin-settings-btn" class="puffin-gear-btn" title="Impostazioni / Settings" aria-label="Impostazioni">${gearSvg}</button>`;
@@ -219,6 +230,7 @@
             <div class="hero-top-bar">
               <div class="brand">
                 ${sliderHtml}
+                ${mimicHtml}
                 <h1 id="headerTitle">Slinguazzo</h1>
               </div>
               ${navHtml}
@@ -252,6 +264,7 @@
         <div class="sub-header-row">
           <div class="brand">
             ${sliderHtml}
+            ${mimicHtml}
             <a class="puffin-brand-link" href="index.html?lang=${lang}" title="Torna alla Home Slinguazzo">
               <h1 id="headerTitle">Slinguazzo</h1>
             </a>
@@ -396,6 +409,42 @@
         flex-wrap: wrap !important;
         flex-shrink: 0;
       }
+
+      .slinguazzo-header-mimic {
+        position: relative;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 2px solid #fbbf24;
+        box-shadow: 0 3px 10px rgba(245, 158, 11, 0.42);
+        cursor: pointer;
+        flex-shrink: 0;
+        background: #fffbeb;
+        transform-origin: center top;
+        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        z-index: 2;
+      }
+      .slinguazzo-header-mimic:hover,
+      .slinguazzo-header-mimic.is-open {
+        transform: scale(1.55);
+        z-index: 60;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.45), 0 0 0 2px #fde047;
+      }
+      .slinguazzo-header-mimic img,
+      .slinguazzo-header-mimic video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: opacity 0.16s ease;
+      }
+      .slinguazzo-header-mimic img.mimic-tongue,
+      .slinguazzo-header-mimic video.mimic-video { opacity: 0; }
+      .slinguazzo-header-mimic:hover img.mimic-tongue,
+      .slinguazzo-header-mimic.is-open img.mimic-tongue { opacity: 1; }
+      .slinguazzo-header-mimic.is-playing video.mimic-video { opacity: 1; z-index: 2; }
 
       .puffin-gear-btn {
         display: inline-flex;
@@ -838,6 +887,39 @@
     });
   }
 
+  function wireHeaderMimic(root) {
+    const box = root.querySelector('.slinguazzo-header-mimic');
+    if (!box) return;
+    const vid = box.querySelector('video.mimic-video');
+    let pinnedOpen = false;
+    function startMimic(resetTime) {
+      box.classList.add('is-open');
+      if (!vid) return;
+      if (resetTime) {
+        try { vid.currentTime = 0; } catch {}
+      }
+      const p = vid.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => box.classList.add('is-playing')).catch(() => box.classList.remove('is-playing'));
+      } else {
+        box.classList.add('is-playing');
+      }
+    }
+    function stopMimic() {
+      box.classList.remove('is-open', 'is-playing');
+      if (!vid) return;
+      try { vid.pause(); vid.currentTime = 0; } catch {}
+    }
+    box.addEventListener('mouseenter', () => { if (!pinnedOpen) startMimic(false); });
+    box.addEventListener('mouseleave', () => { if (!pinnedOpen) stopMimic(); });
+    box.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pinnedOpen = !pinnedOpen;
+      if (pinnedOpen) startMimic(true);
+      else stopMimic();
+    });
+  }
+
   function wireSettingsButton(root) {
     const btn = root.querySelector('#puffin-settings-btn');
     if (!btn) return;
@@ -881,6 +963,7 @@
         }
 
         wireSlider(this);
+        wireHeaderMimic(this);
         wireSettingsButton(this);
       }
     }

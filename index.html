@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="profile-switcher.css?v=4">
   <script type="module" src="./src/puffin-login.js"></script>
-  <script src="src/puffin-header.js?v=3"></script>
+  <script src="src/puffin-header.js?v=4"></script>
   <script src="src/puffin-footer.js?v=1"></script>
   <script src="src/device-mode.js?v=1"></script>
   <style>
@@ -359,23 +359,43 @@
       box-shadow: 0 2px 6px rgba(37, 99, 235, 0.18);
     }
 
-    /* Adorable Slinguazzo Mimic Treasure Chest hover/tap widget */
+    /* Prominent Slinguazzo Mimic Treasure Chest hover/tap showcase */
+    .slinguazzo-mimic-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
     .slinguazzo-mimic {
       position: relative;
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
+      width: 88px;
+      height: 88px;
+      border-radius: 20px;
       overflow: hidden;
-      border: 2.5px solid #fcd34d;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+      border: 3px solid #f59e0b;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.38), 0 0 0 3px rgba(254, 240, 138, 0.55);
       cursor: pointer;
       flex-shrink: 0;
       background: #fffbeb;
-      transition: transform 0.18s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
     .slinguazzo-mimic:hover,
     .slinguazzo-mimic.is-open {
-      transform: scale(1.08) rotate(-2deg);
+      transform: scale(1.09) rotate(-2deg);
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.52), 0 0 0 4px rgba(253, 224, 71, 0.75);
+    }
+    .slinguazzo-mimic-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1.5px solid #fcd34d;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
     }
     .slinguazzo-mimic img,
     .slinguazzo-mimic video {
@@ -457,31 +477,10 @@
   </style>
 </head>
 <body>
-  <!-- Single Source of Truth Unified Full-Bleed PuffinLingua Header Banner -->
+  <!-- Single Source of Truth Unified Full-Bleed Slinguazzo Header Banner -->
   <puffin-header mode="hero"></puffin-header>
 
   <main>
-
-    <!-- Clear Mode Strip (Scopri & Gioca vs Esame Medaglia) -->
-    <section class="mode-strip">
-      <div class="mode-pill-switch" role="group" aria-label="Modalità">
-        <button type="button" class="mode-pill-btn active-play" id="btnGlobalPlay">
-          <svg class="svg-i" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-          Scopri &amp; Gioca
-        </button>
-        <button type="button" class="mode-pill-btn" id="btnGlobalExam">
-          <svg class="svg-i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-          Esame Medaglia
-        </button>
-      </div>
-      <div class="mode-strip-info" id="modeStrip"></div>
-      <div class="slinguazzo-mimic" id="slinguazzoMimic" role="button" tabindex="0" title="Slinguazzo! Passa sopra o tocca il forziere 👅" aria-label="Slinguazzo Mimic">
-        <img class="mimic-closed" src="images/hub/slinguazzo-chest-closed.jpg" alt="Forziere Slinguazzo chiuso" onerror="this.parentElement.style.display='none'">
-        <img class="mimic-tongue" src="images/hub/slinguazzo-chest-tongue.jpg" alt="Slinguazzo fa la linguaccia!" onerror="this.style.display='none'">
-        <video class="mimic-video" src="images/hub/slinguazzo-chest-loop.mp4" muted loop playsinline preload="metadata"></video>
-      </div>
-    </section>
-
     <!-- Uniform 4:3 NanoBanana Cartoon Cards -->
     <section class="cards-grid" id="cardsGrid"></section>
   </main>
@@ -739,29 +738,10 @@
           });
         }
 
-        const btnPlay = document.getElementById('btnGlobalPlay');
-        const btnExam = document.getElementById('btnGlobalExam');
-        btnPlay.className = `mode-pill-btn ${activeMode === 'play' ? 'active-play' : ''}`;
-        btnExam.className = `mode-pill-btn ${activeMode === 'exam' ? 'active-exam' : ''}`;
-
-        const strip = document.getElementById('modeStrip');
-        if (activeMode === 'play') {
-          strip.innerHTML = `
-            <span class="mode-badge play">🎮 ${t.playTab}</span>
-            <span>${t.playDesc}</span>
-          `;
-        } else {
-          const user = (typeof window.getFrenchProfileDefaults === 'function' && window.getFrenchProfileDefaults()?.name) || 'Alessandro';
-          strip.innerHTML = `
-            <span class="mode-badge exam">🏅 ${t.examTab}</span>
-            <span>${t.examDesc(user)}</span>
-          `;
-        }
-
         const visibleCards = cfg.cards.filter((c) => !(ipadHideKeyboard && c.requiresKeyboard));
         const grid = document.getElementById('cardsGrid');
         grid.innerHTML = visibleCards.map((c) => {
-          const primaryUrl = activeMode === 'exam' ? c.examUrl : c.playUrl;
+          const primaryUrl = c.playUrl;
           const kbdBadge = c.requiresKeyboard
             ? `<span class="hub-card-kbd-badge" title="Richiede tastiera fisica">${KBD_ICON} ${t.kbdBadge}</span>`
             : '';
@@ -803,37 +783,7 @@
         e.stopPropagation();
         toggleLang();
       });
-      document.getElementById('btnGlobalPlay').addEventListener('click', () => { activeMode = 'play'; render(); });
-      document.getElementById('btnGlobalExam').addEventListener('click', () => { activeMode = 'exam'; render(); });
       window.addEventListener('puffin-settings-changed', render);
-
-      // Slinguazzo Mimic Veo 3.1 hover/tap video controller (graceful fallback to tongue JPG)
-      (function wireSlinguazzoMimic() {
-        const box = document.getElementById('slinguazzoMimic');
-        if (!box) return;
-        const vid = box.querySelector('video.mimic-video');
-        function startMimic() {
-          box.classList.add('is-open');
-          if (!vid) return;
-          const p = vid.play();
-          if (p && typeof p.then === 'function') {
-            p.then(() => box.classList.add('is-playing')).catch(() => box.classList.remove('is-playing'));
-          } else {
-            box.classList.add('is-playing');
-          }
-        }
-        function stopMimic() {
-          box.classList.remove('is-open', 'is-playing');
-          if (!vid) return;
-          try { vid.pause(); vid.currentTime = 0; } catch {}
-        }
-        box.addEventListener('mouseenter', startMimic);
-        box.addEventListener('mouseleave', stopMimic);
-        box.addEventListener('click', () => {
-          if (box.classList.contains('is-open')) stopMimic();
-          else startMimic();
-        });
-      })();
 
       // I'm Feeling Lucky scoped to activeLang and tailored to Seby vs Ale!
       const LUCKY_POOLS = {
