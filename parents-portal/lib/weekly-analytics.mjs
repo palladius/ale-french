@@ -136,13 +136,14 @@ export function getWeekBounds(now = new Date(), weekOffset = 0) {
 
 export function filterWeeklyScores(
   scores,
-  { range = 'this-week', child = 'all', lang = 'all', includeNonKids = false, now = new Date() } = {}
+  { range = '7d', child = 'all', lang = 'all', includeNonKids = false, now = new Date() } = {}
 ) {
   const list = Array.isArray(scores) ? scores : [];
   const { mondayKey, sundayKey, todayKey } = getWeekBounds(now, 0);
   const lastWeek = getWeekBounds(now, -1);
   const yesterdayKey = addDaysToDayKey(todayKey, -1);
   const sevenDaysStartKey = addDaysToDayKey(todayKey, -6);
+  const thirtyDaysStartKey = addDaysToDayKey(todayKey, -29);
 
   return list.filter((s) => {
     const cid = normalizeChildId(s);
@@ -161,6 +162,7 @@ export function filterWeeklyScores(
     if (range === 'today') return dayKey === todayKey;
     if (range === 'yesterday') return dayKey === yesterdayKey;
     if (range === '7d') return dayKey >= sevenDaysStartKey && dayKey <= todayKey;
+    if (range === '30d') return dayKey >= thirtyDaysStartKey && dayKey <= todayKey;
     if (range === 'this-week') return dayKey >= mondayKey && dayKey <= sundayKey;
     if (range === 'last-week') return dayKey >= lastWeek.mondayKey && dayKey <= lastWeek.sundayKey;
     return true;
@@ -335,10 +337,10 @@ export function computeWeeklyReport(scores, { now = new Date() } = {}) {
     }))
     .sort((a, b) => (a.avgAccuracy ?? 1) - (b.avgAccuracy ?? 1));
 
-  const mistakes = Array.from(itemMap.values())
-    .filter((i) => i.wrongCount > 0)
+  const allWords = Array.from(itemMap.values())
     .map((i) => {
       const total = i.rightCount + i.wrongCount;
+      const status = i.wrongCount === 0 ? 'always-right' : (i.rightCount === 0 ? 'always-wrong' : 'mixed');
       return {
         childId: i.childId,
         lang: i.lang,
@@ -346,21 +348,33 @@ export function computeWeeklyReport(scores, { now = new Date() } = {}) {
         expected: i.expected,
         wrongCount: i.wrongCount,
         rightCount: i.rightCount,
+        total,
+        status,
         masteryPct: total ? Math.round((i.rightCount / total) * 100) : 0,
         topChosen: Array.from(i.chosenMap.entries())
           .sort((a, b) => b[1] - a[1])
           .slice(0, 3)
           .map(([val, c]) => `${val} (${c}×)`)
       };
-    })
+    });
+
+  const mistakes = allWords
+    .filter((i) => i.wrongCount > 0)
     .sort((a, b) => b.wrongCount - a.wrongCount || a.masteryPct - b.masteryPct);
+
+  const wordMastery = {
+    alwaysWrong: allWords.filter((w) => w.status === 'always-wrong').sort((a, b) => b.wrongCount - a.wrongCount || a.expected.localeCompare(b.expected)),
+    mixed: allWords.filter((w) => w.status === 'mixed').sort((a, b) => a.masteryPct - b.masteryPct || a.expected.localeCompare(b.expected)),
+    alwaysRight: allWords.filter((w) => w.status === 'always-right').sort((a, b) => b.rightCount - a.rightCount || a.expected.localeCompare(b.expected))
+  };
 
   return {
     totalExams: list.length,
     weekBounds,
     byChild,
     topics,
-    mistakes
+    mistakes,
+    wordMastery
   };
 }
 

@@ -17,6 +17,9 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const VERSION_PATH = path.resolve(__dirname, '..', 'VERSION');
+const APP_VERSION = fs.existsSync(VERSION_PATH) ? fs.readFileSync(VERSION_PATH, 'utf8').trim() : '2.0.7';
+const RUNTIME_ENV = process.env.NODE_ENV || 'development';
 
 const DEFAULT_SCORES_URL =
   process.env.PUFFIN_SCORES_URL ||
@@ -80,6 +83,8 @@ export function createPortalServer({ scoresFetcher = fetchLiveScores } = {}) {
         return sendJson(res, 200, {
           ok: true,
           service: 'slinguazzo-parents-portal',
+          version: APP_VERSION,
+          env: RUNTIME_ENV,
           auth,
           upstream: DEFAULT_SCORES_URL
         });
@@ -93,7 +98,7 @@ export function createPortalServer({ scoresFetcher = fetchLiveScores } = {}) {
 
       if (pathname === '/api/weekly-report') {
         const forceRefresh = url.searchParams.get('refresh') === '1';
-        const range = url.searchParams.get('range') || 'this-week';
+        const range = url.searchParams.get('range') || '7d';
         const child = url.searchParams.get('child') || 'all';
         const lang = url.searchParams.get('lang') || 'all';
         const includeNonKids = url.searchParams.get('includeNonKids') === '1';
@@ -104,14 +109,30 @@ export function createPortalServer({ scoresFetcher = fetchLiveScores } = {}) {
         const plan = generateRemediationPlan(report, { baseUrl: APP_BASE_URL });
         const markdown = formatPlanMarkdown(report, plan, { periodLabel: range });
 
+        // Compact summary for other family members (Riccardo, Kate, Nonna Lucilla, Guest) in the selected period
+        const allInPeriod = filterWeeklyScores(scores, { range, child: 'all', lang, includeNonKids: true });
+        const otherDefs = [
+          { id: 'riccardo', name: 'Papà Riccardo', ring: '#facc15', avatar: '/avatars/riccardo.png' },
+          { id: 'kate', name: 'Mamma Kate', ring: '#a855f7', avatar: '/avatars/kate.png' },
+          { id: 'lucilla', name: 'Nonna Lucilla', ring: '#ec4899', avatar: '/avatars/lucilla.png' },
+          { id: 'guest', name: 'Guest / Test', ring: '#94a3b8', avatar: '/avatars/guest.png' }
+        ];
+        const otherPlayers = otherDefs.map((o) => {
+          const rows = allInPeriod.filter((s) => String(s.player_id || '').toLowerCase() === o.id);
+          return { ...o, exams: rows.length };
+        });
+
         return sendJson(res, 200, {
           ok: true,
+          version: APP_VERSION,
+          env: RUNTIME_ENV,
           auth,
           cached,
           fetchedAt,
           filters: { range, child, lang, includeNonKids },
           totalRawScores: scores.length,
           filteredScores: filtered,
+          otherPlayers,
           report,
           plan,
           markdown
