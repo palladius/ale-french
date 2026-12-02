@@ -42,9 +42,10 @@
     "deutsch-l5": {
       "language": "de",
       "title": "Scrittura Tedesco",
-      "exam_version": "2.0.7",
+      "exam_version": "2.1.0",
       "difficulty": 5,
       "changelog": [
+        { "version": "2.1.0", "date": "2026-12-02", "difficulty": 5, "note": "Schweizer Hochdeutsch (de-CH): accetta ss come equivalente a ß (Grossmutter, Grossvater, Fuss, Füsse)" },
         { "version": "2.0.7", "date": "2026-11-29", "difficulty": 5, "note": "Scrittura completa con Großschreibung e Umlaut" }
       ]
     },

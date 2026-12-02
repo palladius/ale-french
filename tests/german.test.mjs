@@ -154,4 +154,21 @@ test('8. Anti-cheat & Versioning (v2.1.0): Level 2 Categories hides image/IT hin
   assert.equal(meta.exams['deutsch-l1'].exam_version, '2.1.0');
   assert.equal(meta.exams['deutsch-l2'].exam_version, '2.1.0');
   assert.equal(meta.exams['deutsch-l2'].difficulty, 3);
+  assert.equal(meta.exams['deutsch-l5'].exam_version, '2.1.0');
+});
+
+test('9. Swiss German (de-CH, v2.1.0): evaluateGermanTyping accepts ss equivalent to ß (Grossmutter, Füsse) while still enforcing capitalization and Umlauts', () => {
+  const { GERMAN_NOUNS, evaluateGermanTyping } = require(path.join(ROOT_DIR, 'german-data.js'));
+  const oma = GERMAN_NOUNS.find((n) => n.singular === 'Großmutter');
+  assert.ok(oma, 'Großmutter must exist in GERMAN_NOUNS');
+  assert.equal(evaluateGermanTyping('Grossmutter', oma, 'singular').ok, true, 'Swiss Grossmutter must be accepted');
+  assert.equal(evaluateGermanTyping('die Grossmutter', oma, 'singular').ok, true, 'Swiss die Grossmutter must be accepted');
+  assert.equal(evaluateGermanTyping('Großmutter', oma, 'singular').ok, true, 'Standard Großmutter must still be accepted');
+  assert.equal(evaluateGermanTyping('grossmutter', oma, 'singular').reason, 'capitalization', 'Lowercase grossmutter must still fail capitalization');
+
+  const fuss = GERMAN_NOUNS.find((n) => n.plural === 'Füße');
+  if (fuss) {
+    assert.equal(evaluateGermanTyping('Füsse', fuss, 'plural').ok, true, 'Swiss Füsse must be accepted');
+    assert.equal(evaluateGermanTyping('Fusse', fuss, 'plural').ok, false, 'Missing Umlaut Fusse must still fail');
+  }
 });

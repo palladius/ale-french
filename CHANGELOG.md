@@ -6,6 +6,7 @@ All notable changes to **Slinguazzo** (`ale-french` / FR · DE · IT) are docume
 ### Fixed
 - **🇩🇪 Deutsch Level 1 (`der / die / das`, `v2.1.0`, Diff 3/5) Anti-Cheat Audio Fix:** Rimossa la possibilità di barare ascoltando l'audio prima di rispondere — il pulsante `🔊 Ascolta parola` ora pronuncia **solo il sostantivo** (es. *"Luchs"*) senza rivelare l'articolo (`der` / `die` / `das`). L'articolo completo viene pronunciato solo **dopo** la risposta corretta.
 - **🇩🇪 Deutsch Level 2 (`Categorie Nomen`, `v2.1.0`, Diff 3/5) Anti-Cheat No-Image Fix:** Rimosse le immagini (e la traduzione italiana) dalla carta dell'esame categorie — prima bastava guardare la figura di un animale per cliccare *Tiere* senza conoscere il tedesco!
+- **🇨🇭 Deutsch Level 5 (`Scrittura Tedesco`, `v2.1.0`) Schweizer Hochdeutsch (`ss` ≡ `ß`):** Accettato `ss` al posto di `ß` (es. `Grossmutter`, `Grossvater`, `Fuss`, `Füsse`) come richiesto nelle scuole di Zurigo (Tandem IMS), mantenendo severi gli Umlaut (`ä, ö, ü`) e la maiuscola iniziale.
 
 ### Added
 - **🏷️ Per-Exam Semantic Versioning & Difficulty Metadata ([exercises-meta.json](exercises-meta.json)):** Ogni esame ha ora il proprio tag di versione (`exam_version`) e coefficiente di difficoltà (`difficulty` 1–5) visibile nel launch gate (`v2.1.0 · Diff 3/5`) e salvato su Firestore in `extra`.
