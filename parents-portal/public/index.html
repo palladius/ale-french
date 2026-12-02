@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>👨‍👩‍👦 Slinguazzo Parents Portal — Piano Settimanale Ale &amp; Seby</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="portal-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <span class="brand-icon">👨‍👩‍👦</span>
+        <div>
+          <h1>Slinguazzo Parents Portal</h1>
+          <div class="brand-sub" id="statusLine">Connessione ai punteggi live su Firestore…</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="auth-pill" id="authPill">🔒 IAP / Local</span>
+        <button type="button" class="btn-secondary" id="btnCopyPlan">📋 Copia Piano</button>
+        <button type="button" class="btn-primary" id="btnRefresh">🔄 Aggiorna</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- FILTERS BAR -->
+    <section class="filters-bar">
+      <div class="pill-group" id="rangeGroup" role="group" aria-label="Periodo">
+        <button type="button" class="pill active" data-range="this-week">📅 Questa Settimana</button>
+        <button type="button" class="pill" data-range="7d">7 giorni</button>
+        <button type="button" class="pill" data-range="today">Oggi</button>
+        <button type="button" class="pill" data-range="yesterday">Ieri</button>
+        <button type="button" class="pill" data-range="all">Tutto</button>
+      </div>
+
+      <div class="pill-group" id="childGroup" role="group" aria-label="Bambino">
+        <button type="button" class="pill active" data-child="all">Entrambi</button>
+        <button type="button" class="pill" data-child="ale">🦁 Ale</button>
+        <button type="button" class="pill" data-child="seby">🐻 Seby</button>
+      </div>
+
+      <div class="pill-group" id="langGroup" role="group" aria-label="Lingua">
+        <button type="button" class="pill active" data-lang="all">Tutte</button>
+        <button type="button" class="pill" data-lang="fr">🇫🇷 FR</button>
+        <button type="button" class="pill" data-lang="de">🇩🇪 DE</button>
+        <button type="button" class="pill" data-lang="it">🇮🇹 IT</button>
+      </div>
+
+      <label class="toggle-chip">
+        <input type="checkbox" id="chkIncludeNonKids">
+        <span>Includi test/guest</span>
+      </label>
+    </section>
+
+    <!-- 1. CHILD x LANGUAGE MATRIX -->
+    <section class="children-grid" id="childrenGrid"></section>
+
+    <!-- 2. REMEDIATION PLAN: NOOP vs WATCH vs RETRY -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>🎯 Piano d'Azione — NOOP vs Rifacciamolo!</h2>
+        <span class="panel-hint" id="planSummaryHint"></span>
+      </div>
+      <div class="plan-grid" id="planGrid"></div>
+    </section>
+
+    <!-- 3. RECURRING MISTAKES -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>🍽️ Errori Ricorrenti ("Da ripassare a cena")</h2>
+        <span class="panel-hint">Ordinati per frequenza · mostra cosa hanno scelto al posto giusto</span>
+      </div>
+      <div class="mistakes-grid" id="mistakesGrid"></div>
+    </section>
+
+    <!-- 4. EXAM HISTORY -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>📜 Cronologia Esami (ora di Zurigo)</h2>
+        <span class="panel-hint" id="historyCountHint"></span>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toastEl" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
