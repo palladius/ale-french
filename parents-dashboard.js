@@ -1,5 +1,28 @@
-// parents-dashboard.js — Pure testable calibration & aggregation module for PuffinLingua Parents Dashboard
+// parents-dashboard.js — Pure testable calibration, lock gate, achievements & aggregation module for Slinguazzo Parents Dashboard
 (function () {
+  const AUTHORIZED_PARENTS = new Set(['riccardo', 'kate']);
+  const VALID_PASSPHRASES = new Set(['papino', 'kate', 't27', 'slinguazzo']);
+
+  function isAuthorizedParentUser(userId) {
+    const clean = String(userId || '').trim().toLowerCase();
+    return AUTHORIZED_PARENTS.has(clean);
+  }
+
+  function validateParentPassphrase(input) {
+    const clean = String(input || '').trim().toLowerCase();
+    return VALID_PASSPHRASES.has(clean);
+  }
+
+  function isParentDashboardUnlocked({ activeUser = null, sessionUnlocked = null, search = '' } = {}) {
+    if (isAuthorizedParentUser(activeUser)) return true;
+    if (sessionUnlocked === '1' || sessionUnlocked === true) return true;
+    try {
+      const qs = new URLSearchParams(String(search || ''));
+      if (qs.get('unlock') === '1') return true;
+    } catch {}
+    return false;
+  }
+
   function classifyExamDifficulty(accuracyRatio) {
     const acc = Number(accuracyRatio);
     if (!Number.isFinite(acc)) {
@@ -15,7 +38,7 @@
   }
 
   function normalizeChildId(scoreObj) {
-    const raw = String(scoreObj?.player_id || scoreObj?.user_id || scoreObj?.player_name || '').toLowerCase();
+    const raw = String(scoreObj?.player_id || scoreObj?.user_id || scoreObj?.userId || scoreObj?.player_name || '').toLowerCase();
     if (raw.includes('ale') || raw.includes('alessandro')) return 'ale';
     if (raw.includes('seby') || raw.includes('sebastian')) return 'seby';
     return raw || 'other';
@@ -24,6 +47,16 @@
   function resolveModeKey(scoreObj) {
     const ex = scoreObj?.extra || {};
     return String(ex.mode || scoreObj?.level || ex.difficulty || 'generale').trim();
+  }
+
+  function resolveLanguageKey(scoreObj) {
+    const ex = scoreObj?.extra || {};
+    const explicit = String(ex.language || scoreObj?.language || '').trim().toLowerCase();
+    if (explicit) return explicit;
+    const mode = resolveModeKey(scoreObj).toLowerCase();
+    if (mode.includes('deutsch') || mode.startsWith('de-') || mode === 'de') return 'de';
+    if (mode.includes('ital') || mode.startsWith('it-') || mode === 'it') return 'it';
+    return 'fr';
   }
 
   function resolveAccuracy(scoreObj) {
@@ -79,9 +112,18 @@
     }
   }
 
+  function getZurichYesterdayKey(now = new Date()) {
+    const todayKey = getZurichDayKey(now);
+    if (!todayKey || !/^\d{4}-\d{2}-\d{2}$/.test(todayKey)) return '';
+    const [y, m, d] = todayKey.split('-').map(Number);
+    const prevUtc = new Date(Date.UTC(y, m - 1, d - 1));
+    return prevUtc.toISOString().slice(0, 10);
+  }
+
   function filterScoresByDateAndChild(scores, { dateRange = 'today', child = 'all', now = new Date() } = {}) {
     const list = Array.isArray(scores) ? scores : [];
     const todayKey = getZurichDayKey(now);
+    const yesterdayKey = getZurichYesterdayKey(now);
     const sevenDaysAgoMs = now.getTime() - 7 * 24 * 60 * 60 * 1000;
 
     return list.filter((s) => {
@@ -96,11 +138,196 @@
       if (dateRange === 'today') {
         return getZurichDayKey(dt) === todayKey;
       }
+      if (dateRange === 'yesterday') {
+        return getZurichDayKey(dt) === yesterdayKey;
+      }
       if (dateRange === '7d') {
         return dt.getTime() >= sevenDaysAgoMs;
       }
       return true;
     });
+  }
+
+  function resolveInitialDateRange(scores, { child = 'all', now = new Date() } = {}) {
+    const list = Array.isArray(scores) ? scores : [];
+    const todayItems = filterScoresByDateAndChild(list, { dateRange: 'today', child, now });
+    if (todayItems.length > 0) {
+      return { dateRange: 'today', autoFallback: false, reason: null, count: todayItems.length };
+    }
+
+    const yesterdayItems = filterScoresByDateAndChild(list, { dateRange: 'yesterday', child, now });
+    if (yesterdayItems.length > 0) {
+      return {
+        dateRange: 'yesterday',
+        autoFallback: true,
+        reason: 'Nessun esame oggi — mostrati automaticamente gli esami di Ieri!',
+        count: yesterdayItems.length
+      };
+    }
+
+    const weekItems = filterScoresByDateAndChild(list, { dateRange: '7d', child, now });
+    if (weekItems.length > 0) {
+      return {
+        dateRange: '7d',
+        autoFallback: true,
+        reason: 'Nessun esame oggi o ieri — mostrati automaticamente gli ultimi 7 giorni!',
+        count: weekItems.length
+      };
+    }
+
+    const allItems = filterScoresByDateAndChild(list, { dateRange: 'all', child, now });
+    if (allItems.length > 0) {
+      return {
+        dateRange: 'all',
+        autoFallback: true,
+        reason: 'Nessun esame recente — mostrati automaticamente tutti gli esami!',
+        count: allItems.length
+      };
+    }
+
+    return { dateRange: '7d', autoFallback: false, reason: null, count: 0 };
+  }
+
+  function computeChildAchievements(scores, childId, cards = null) {
+    const list = Array.isArray(scores) ? scores : [];
+    const targetId = String(childId || '').toLowerCase();
+    const childScores = list.filter((s) => normalizeChildId(s) === targetId);
+
+    const medals = { gold: 0, silver: 0, bronze: 0 };
+    let bestScore = 0;
+    let totalXP = 0;
+
+    let fastestPerfectSec = null;
+    let perfectCount = 0;
+    let hasDePlurals = false;
+    let hasArticlesMaster = false;
+    const distinctModes = new Set();
+    const distinctLanguages = new Set();
+
+    for (const s of childScores) {
+      const acc = resolveAccuracy(s);
+      const dur = resolveDurationSec(s);
+      const pts = Number(s?.score) || 0;
+      const ex = s?.extra || {};
+      const mode = resolveModeKey(s).toLowerCase();
+      const lang = resolveLanguageKey(s);
+
+      totalXP += pts;
+      if (pts > bestScore) bestScore = pts;
+
+      // Medal breakdown: Gold (>=90% or >=900pt), Silver (>=70%), Bronze (<70%)
+      if ((acc !== null && acc >= 0.90) || pts >= 900) {
+        medals.gold += 1;
+      } else if ((acc !== null && acc >= 0.70) || (acc === null && pts >= 700)) {
+        medals.silver += 1;
+      } else {
+        medals.bronze += 1;
+      }
+
+      // Perfect 10/10 or 100% / 1000-pt exam
+      const isPerfect = (acc !== null ? acc >= 1 : pts >= 1000) || (Number(ex.total) > 0 && Number(ex.correct) === Number(ex.total));
+      if (isPerfect) {
+        perfectCount += 1;
+        if (dur !== null && dur < 45) {
+          if (fastestPerfectSec === null || dur < fastestPerfectSec) {
+            fastestPerfectSec = dur;
+          }
+        }
+      }
+
+      if (mode.includes('deutsch-l3') || mode.includes('plural') || (lang === 'de' && Number(ex.level) === 3)) {
+        hasDePlurals = true;
+      }
+      if (
+        mode.includes('deutsch-l1') ||
+        mode.includes('it-articles') ||
+        mode.includes('articles') ||
+        mode.includes('articoli') ||
+        (lang === 'de' && Number(ex.level) === 1)
+      ) {
+        hasArticlesMaster = true;
+      }
+
+      if (mode) distinctModes.add(mode);
+      if (lang) distinctLanguages.add(lang);
+    }
+
+    const totalExams = childScores.length;
+    const badges = [
+      {
+        id: 'speed-lightning',
+        icon: '⚡',
+        title: 'Fulmine dei Suoni',
+        description: '10/10 in meno di 45 secondi',
+        earned: fastestPerfectSec !== null,
+        detail: fastestPerfectSec !== null ? `Record: 10/10 in ${fastestPerfectSec}s!` : 'Fai 10/10 sotto i 45s'
+      },
+      {
+        id: 'perfect-10',
+        icon: '👑',
+        title: 'Perfetto 10/10',
+        description: 'Esame perfetto (100% / 1000 pt)',
+        earned: perfectCount > 0,
+        detail: perfectCount > 0 ? `${perfectCount}× esame perfetto!` : 'Raggiungi 10/10'
+      },
+      {
+        id: 'de-plurals',
+        icon: '🦁',
+        title: 'Sfida Plurali DE',
+        description: 'Esame Tedesco L3 Plurali completato',
+        earned: hasDePlurals,
+        detail: hasDePlurals ? 'Completato Deutsch L3!' : 'Completa Deutsch L3'
+      },
+      {
+        id: 'articles-master',
+        icon: '🎯',
+        title: 'Maestro Articoli',
+        description: 'Articoli DE (der/die/das) o IT',
+        earned: hasArticlesMaster,
+        detail: hasArticlesMaster ? 'Sfida articoli superata!' : 'Completa L1 o Articoli IT'
+      },
+      {
+        id: 'marathon-3',
+        icon: '🔥',
+        title: 'Maratoneta (3+ Esami)',
+        description: 'Almeno 3 esami completati',
+        earned: totalExams >= 3,
+        detail: `${totalExams}/3 esami completati`
+      },
+      {
+        id: 'polyglot',
+        icon: '🌍',
+        title: 'Poliglotta',
+        description: 'Esami in 2+ lingue o modalità',
+        earned: distinctLanguages.size >= 2 || distinctModes.size >= 2,
+        detail: `${distinctModes.size} modalità · ${distinctLanguages.size} lingue`
+      }
+    ];
+
+    let cardUnique = 0;
+    let cardTotal = 0;
+    const cardsLoaded = Array.isArray(cards) && cards.length > 0;
+    if (Array.isArray(cards)) {
+      for (const c of cards) {
+        if (normalizeChildId(c) === targetId) {
+          cardUnique += 1;
+          cardTotal += Number(c?.count) || 1;
+        }
+      }
+    }
+
+    return {
+      childId: targetId,
+      name: targetId === 'ale' ? 'Alessandro' : (targetId === 'seby' ? 'Sebastian' : targetId),
+      totalExams,
+      bestScore,
+      totalXP,
+      medals,
+      magicCards: { unique: cardUnique, total: cardTotal, loaded: cardsLoaded },
+      badges,
+      earnedCount: badges.filter((b) => b.earned).length,
+      totalBadges: badges.length
+    };
   }
 
   function aggregateParentStats(scores) {
@@ -193,16 +420,23 @@
   }
 
   const exported = {
+    isAuthorizedParentUser,
+    validateParentPassphrase,
+    isParentDashboardUnlocked,
     classifyExamDifficulty,
     aggregateParentStats,
     extractTopMistakes,
     filterScoresByDateAndChild,
+    resolveInitialDateRange,
+    computeChildAchievements,
     normalizeChildId,
     resolveModeKey,
+    resolveLanguageKey,
     resolveAccuracy,
     resolveDurationSec,
     resolveScoreTimestamp,
-    getZurichDayKey
+    getZurichDayKey,
+    getZurichYesterdayKey
   };
 
   if (typeof module !== 'undefined' && module.exports) {
