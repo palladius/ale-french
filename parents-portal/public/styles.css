@@ -23,7 +23,7 @@
   --surface: #ffffff;
   --surface-2: #f8fafc;
   --zebra-odd: #ffffff;
-  --zebra-even: #f4f6fa;
+  --zebra-even: #f5f7fb;
   --text: #1e293b;
   --text-strong: #0f172a;
   --muted: #64748b;
@@ -34,6 +34,41 @@
   --ale-ring: #ef4444;
   --seby-ring: #3b82f6;
 }
+
+[data-theme="light"] .word-tag--ok {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+[data-theme="light"] .word-tag--bad {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+[data-theme="light"] .num-chip--ok {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+[data-theme="light"] .num-chip--warn {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+[data-theme="light"] .num-chip--bad {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+[data-theme="light"] .day-box.active {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+[data-theme="light"] .plan-col.retry h3 { color: #b91c1c; }
+[data-theme="light"] .plan-col.watch h3 { color: #15803d; }
+[data-theme="light"] .plan-col.noop h3 { color: #b45309; }
+[data-theme="light"] .plan-card-words { color: #b91c1c; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 

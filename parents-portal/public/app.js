@@ -1,14 +1,14 @@
 // parents-portal/public/app.js
 // Permalink-first Carlessian state (URL Query > localStorage > Defaults), F5 reload-safe.
 
-const STORAGE_KEY = 'slinguazzo_parents_state_v2';
+const STORAGE_KEY = 'slinguazzo_parents_state_v3';
 const DEFAULTS = {
   range: '7d',
   child: 'all',
   lang: 'all',
   nonkids: '0',
   q: '',
-  theme: 'dark',
+  theme: 'light',
   ui: 'it'
 };
 
@@ -150,7 +150,7 @@ function showToast(msg) {
 }
 
 function applyThemeAndLang() {
-  document.documentElement.setAttribute('data-theme', state.theme === 'light' ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', 'light');
   document.documentElement.setAttribute('lang', state.ui === 'en' ? 'en' : 'it');
   const dict = I18N[state.ui === 'en' ? 'en' : 'it'];
   document.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -191,7 +191,7 @@ function renderChildren(report) {
     const avatarUrl = getAvatarUrl(cid);
     const langCells = ['fr', 'de', 'it'].map((l) => {
       const lb = c.byLanguage[l];
-      const pctColor = lb.avgAccuracy === null ? 'var(--muted)' : (lb.avgAccuracy >= 0.85 ? '#fbbf24' : (lb.avgAccuracy >= 0.60 ? '#34d399' : '#fb7185'));
+      const pctColor = lb.avgAccuracy === null ? 'var(--muted)' : (lb.avgAccuracy >= 0.85 ? '#b45309' : (lb.avgAccuracy >= 0.60 ? '#15803d' : '#dc2626'));
       const isSelected = state.child === cid && state.lang === l;
       return `
         <button type="button" class="lang-cell ${lb.exams === 0 ? 'empty' : ''} ${isSelected ? 'selected' : ''}" data-drill-child="${cid}" data-drill-lang="${l}" title="${c.name} · ${lb.name}">
@@ -585,11 +585,6 @@ bindRadio('uiLangGroup', 'ui', 'ui');
 document.getElementById('chkIncludeNonKids').addEventListener('change', (e) => {
   state = pageState.write({ nonkids: e.target.checked ? '1' : '0' });
   loadReport(false);
-});
-
-document.getElementById('btnTheme').addEventListener('click', () => {
-  state = pageState.write({ theme: state.theme === 'light' ? 'dark' : 'light' });
-  applyThemeAndLang();
 });
 
 const searchInput = document.getElementById('searchInput');
