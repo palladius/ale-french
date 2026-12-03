@@ -121,19 +121,31 @@
     }
   ];
 
+  function computeSplitIndices(syllables) {
+    const splits = [];
+    let pos = 0;
+    for (let i = 0; i < syllables.length - 1; i++) {
+      pos += syllables[i].length;
+      splits.push(pos);
+    }
+    return splits;
+  }
+
   // =========================================================================
   // MODULE 1: SILBEN (Page 2 right — Trainingsheft für Deutschprofis)
+  // Every arcWord MUST have >= 2 syllables (ZERO monosyllables!) + splitIndices.
   // =========================================================================
   const silbenArcRaw = [
-    { word: 'Korb', syllables: ['Korb'], it: 'il cestino', emoji: '🧺', img: 'images/de/p3/korb.jpg' },
     { word: 'Zitrone', syllables: ['Zi', 'tro', 'ne'], it: 'il limone', emoji: '🍋', img: 'images/de/p3/zitrone.jpg' },
     { word: 'Känguru', syllables: ['Kän', 'gu', 'ru'], it: 'il canguro', emoji: '🦘', img: 'images/de/p3/kaenguru.jpg' },
     { word: 'Löwe', syllables: ['Lö', 'we'], it: 'il leone', emoji: '🦁', img: 'images/de/der-loewe.jpg' },
     { word: 'Möhre', syllables: ['Möh', 're'], it: 'la carota', emoji: '🥕', img: 'images/de/p3/moehre.jpg' },
     { word: 'Eule', syllables: ['Eu', 'le'], it: 'la civetta', emoji: '🦉', img: 'images/de/die-eule.jpg' },
     { word: 'Pirat', syllables: ['Pi', 'rat'], it: 'il pirata', emoji: '🏴‍☠️', img: 'images/de/p3/pirat.jpg' },
-    { word: 'Hai', syllables: ['Hai'], it: 'lo squalo', emoji: '🦈', img: 'images/de/der-hai.jpg' },
-    { word: 'Eimer', syllables: ['Ei', 'mer'], it: 'il secchio', emoji: '🪣', img: 'images/de/p3/eimer.jpg' }
+    { word: 'Eimer', syllables: ['Ei', 'mer'], it: 'il secchio', emoji: '🪣', img: 'images/de/p3/eimer.jpg' },
+    { word: 'Rakete', syllables: ['Ra', 'ke', 'te'], it: 'il razzo', emoji: '🚀', img: 'images/de/p3/rakete.jpg' },
+    { word: 'Banane', syllables: ['Ba', 'na', 'ne'], it: 'la banana', emoji: '🍌', img: 'images/de/die-banane.jpg' },
+    { word: 'Schule', syllables: ['Schu', 'le'], it: 'la scuola', emoji: '🏫', img: 'images/de/p3/schule.jpg' }
   ];
 
   const silbenGridRaw = [
@@ -176,6 +188,7 @@
       id: p3PhraseToSlug(item.word),
       word: item.word,
       syllables: item.syllables,
+      splitIndices: computeSplitIndices(item.syllables),
       count: item.syllables.length,
       it: item.it,
       emoji: item.emoji,
@@ -925,14 +938,167 @@
   ];
 
   const ieWordsRaw = [
-    { word: 'Ziege', stemBefore: 'Z', stemAfter: 'ge', it: 'la capra', emoji: '🐐', img: 'images/de/p3/ziege.jpg' },
-    { word: 'Sieb', stemBefore: 'S', stemAfter: 'b', it: 'il colino', emoji: '🥣', img: 'images/de/p3/sieb.jpg' },
-    { word: 'Knie', stemBefore: 'Kn', stemAfter: '', it: 'il ginocchio', emoji: '🦵', img: 'images/de/p3/knie.jpg' },
-    { word: 'Brief', stemBefore: 'Br', stemAfter: 'f', it: 'la lettera', emoji: '✉️', img: 'images/de/p3/brief.jpg' },
-    { word: 'sieben', stemBefore: 's', stemAfter: 'ben', it: 'sette (7)', emoji: '7️⃣', img: 'images/de/p3/sieben.jpg' },
-    { word: 'Stiefel', stemBefore: 'St', stemAfter: 'fel', it: 'lo stivale', emoji: '🥾', img: 'images/de/p3/stiefel.jpg' },
-    { word: 'Fliege', stemBefore: 'Fl', stemAfter: 'ge', it: 'la mosca', emoji: '🪰', img: 'images/de/p3/fliege.jpg' },
-    { word: 'Biene', stemBefore: 'B', stemAfter: 'ne', it: 'l\'ape', emoji: '🐝', img: 'images/de/die-biene.jpg' }
+    // Balanced 50/50 mix: 8 'ie' words (long i) + 8 'i' words (short i & famous i-without-e exceptions)
+    {
+      word: 'Ziege',
+      displayBefore: 'Z',
+      displayAfter: 'ge',
+      answer: 'ie',
+      it: 'la capra',
+      emoji: '🐐',
+      img: 'images/de/p3/ziege.jpg',
+      ruleHint: 'Ascolta la i lunga in Ziiiege → si scrive ie!'
+    },
+    {
+      word: 'Tiger',
+      displayBefore: 'T',
+      displayAfter: 'ger',
+      answer: 'i',
+      it: 'la tigre',
+      emoji: '🐯',
+      img: 'images/de/der-tiger.jpg',
+      ruleHint: 'Eccezione famosa! In Tiger la i è lunga ma si scrive senza e (solo i)!'
+    },
+    {
+      word: 'Sieb',
+      displayBefore: 'S',
+      displayAfter: 'b',
+      answer: 'ie',
+      it: 'il colino',
+      emoji: '🥣',
+      img: 'images/de/p3/sieb.jpg',
+      ruleHint: 'La i in Siiieb è lunga → si scrive ie!'
+    },
+    {
+      word: 'Igel',
+      displayBefore: '',
+      displayAfter: 'gel',
+      answer: 'i',
+      it: 'il riccio',
+      emoji: '🦔',
+      img: 'images/de/der-igel.jpg',
+      ruleHint: 'Eccezione famosa! Igel inizia con una I lunga ma si scrive solo I (senza e)!'
+    },
+    {
+      word: 'Knie',
+      displayBefore: 'Kn',
+      displayAfter: '',
+      answer: 'ie',
+      it: 'il ginocchio',
+      emoji: '🦵',
+      img: 'images/de/p3/knie.jpg',
+      ruleHint: 'La i finale in Kniiie è lunghissima → si scrive ie!'
+    },
+    {
+      word: 'Pirat',
+      displayBefore: 'P',
+      displayAfter: 'rat',
+      answer: 'i',
+      it: 'il pirata',
+      emoji: '🏴‍☠️',
+      img: 'images/de/p3/pirat.jpg',
+      ruleHint: 'Parola internazionale: Pirat si scrive sempre con una sola i!'
+    },
+    {
+      word: 'Brief',
+      displayBefore: 'Br',
+      displayAfter: 'f',
+      answer: 'ie',
+      it: 'la lettera',
+      emoji: '✉️',
+      img: 'images/de/p3/brief.jpg',
+      ruleHint: 'La i in Briiief è lunga → si scrive ie!'
+    },
+    {
+      word: 'Fisch',
+      displayBefore: 'F',
+      displayAfter: 'sch',
+      answer: 'i',
+      it: 'il pesce',
+      emoji: '🐟',
+      img: 'images/de/der-fisch.jpg',
+      ruleHint: 'La i in Fisch è corta e veloce (davanti a sch) → sempre solo i!'
+    },
+    {
+      word: 'sieben',
+      displayBefore: 's',
+      displayAfter: 'ben',
+      answer: 'ie',
+      it: 'sette (7)',
+      emoji: '7️⃣',
+      img: 'images/de/p3/sieben.jpg',
+      ruleHint: 'Il numero 7 (siiieben) ha la i lunga → si scrive ie!'
+    },
+    {
+      word: 'Spinne',
+      displayBefore: 'Sp',
+      displayAfter: 'nne',
+      answer: 'i',
+      it: 'il ragno',
+      emoji: '🕷️',
+      img: 'images/de/die-spinne.jpg',
+      ruleHint: 'Davanti alla doppia consonante (nn) la i è sempre corta → solo i!'
+    },
+    {
+      word: 'Stiefel',
+      displayBefore: 'St',
+      displayAfter: 'fel',
+      answer: 'ie',
+      it: 'lo stivale',
+      emoji: '🥾',
+      img: 'images/de/p3/stiefel.jpg',
+      ruleHint: 'La i in Stiiiefel è lunga → si scrive ie!'
+    },
+    {
+      word: 'Giraffe',
+      displayBefore: 'G',
+      displayAfter: 'raffe',
+      answer: 'i',
+      it: 'la giraffa',
+      emoji: '🦒',
+      img: 'images/de/die-giraffe.jpg',
+      ruleHint: 'Parola straniera/animale: Giraffe si scrive con una sola i!'
+    },
+    {
+      word: 'Fliege',
+      displayBefore: 'Fl',
+      displayAfter: 'ge',
+      answer: 'ie',
+      it: 'la mosca',
+      emoji: '🪰',
+      img: 'images/de/p3/fliege.jpg',
+      ruleHint: 'La i in Fliiiege è lunga → si scrive ie!'
+    },
+    {
+      word: 'Zitrone',
+      displayBefore: 'Z',
+      displayAfter: 'trone',
+      answer: 'i',
+      it: 'il limone',
+      emoji: '🍋',
+      img: 'images/de/p3/zitrone.jpg',
+      ruleHint: 'In Zitrone l\'accento è sulla o, la i non è allungata → solo i!'
+    },
+    {
+      word: 'Biene',
+      displayBefore: 'B',
+      displayAfter: 'ne',
+      answer: 'ie',
+      it: 'l\'ape',
+      emoji: '🐝',
+      img: 'images/de/die-biene.jpg',
+      ruleHint: 'La i in Biiieene è lunga → si scrive ie!'
+    },
+    {
+      word: 'Kind',
+      displayBefore: 'K',
+      displayAfter: 'nd',
+      answer: 'i',
+      it: 'il bambino',
+      emoji: '🧒',
+      img: 'images/de/das-kind.jpg',
+      ruleHint: 'La i in Kind è corta (davanti a nd) → sempre solo i!'
+    }
   ];
 
   const endingWordsRaw = [
@@ -961,8 +1127,10 @@
     ieWords: ieWordsRaw.map((w) => ({
       id: p3PhraseToSlug(w.word),
       ...w,
-      missing: 'ie',
-      options: ['ie', 'i'],
+      stemBefore: w.displayBefore,
+      stemAfter: w.displayAfter,
+      missing: w.answer,
+      options: ['i', 'ie'],
       audioSlug: p3PhraseToSlug(w.word)
     })),
     endingWords: endingWordsRaw.map((w) => ({

@@ -103,3 +103,52 @@ test('6. All 7 P3 Quest redirect routes exist under german/<slug>/index.html', (
     assert.ok(html.includes(`german-p3.html?tab=${tab}`), `german/${slug}/index.html must redirect to german-p3.html?tab=${tab}`);
   }
 });
+
+test('7. index.html DE Hub exposes all 7 P3 exercises as standalone 4:3 cards with ?standalone=1 and german-p3.html supports standalone focus mode', () => {
+  const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  const standaloneTabs = ['silben', 'abc', 'satzarten', 'artikel-cases', 'adjektive', 'rechtschreiben', 'lesetraining'];
+  const standaloneImgs = [
+    'de-p3-silben.jpg', 'de-p3-abc.jpg', 'de-p3-satzarten.jpg',
+    'de-p3-cases.jpg', 'de-p3-adjektive.jpg', 'de-p3-rechtschreiben.jpg', 'de-p3-lesetraining.jpg'
+  ];
+  for (const tab of standaloneTabs) {
+    assert.ok(indexHtml.includes(`german-p3.html?tab=${tab}&standalone=1`), `index.html DE Hub must link standalone Scopri for tab=${tab}`);
+    assert.ok(indexHtml.includes(`german-p3.html?tab=${tab}&mode=exam&standalone=1`), `index.html DE Hub must link standalone Esame for tab=${tab}`);
+  }
+  for (const img of standaloneImgs) {
+    assert.ok(indexHtml.includes(`images/hub/${img}`), `index.html DE Hub must use card image images/hub/${img}`);
+  }
+
+  const p3Html = fs.readFileSync(path.join(ROOT_DIR, 'german-p3.html'), 'utf8');
+  assert.match(p3Html, /standalone/, 'german-p3.html must read ?standalone=1');
+  assert.match(p3Html, /standalone-bar|standaloneBar/, 'german-p3.html must render compact standalone bar with back/quest links');
+  assert.match(p3Html, /Apri tutta la Quest/, 'german-p3.html standalone mode must link to full Quest view');
+});
+
+test('8. Ex 1.1 Silben is a non-trivial Unsplit-Word Syllable Slicer + Strict-Order Puzzle (no pre-split auto-pass, no count spoiler)', () => {
+  const p3Html = fs.readFileSync(path.join(ROOT_DIR, 'german-p3.html'), 'utf8');
+  assert.match(p3Html, /splitIndices/, 'Ex 1.1 must compare child cuts against item.splitIndices');
+  assert.match(p3Html, /data-cut-idx/, 'Ex 1.1 must render clickable cut divider slots between letters');
+  assert.match(p3Html, /silbenOrderMode|Ordina le Sillabe/, 'Ex 1.1 must include strict-order scrambled syllable puzzle mode');
+  assert.doesNotMatch(p3Html, /Batti \$\{syllables\.length\} sillabe/, 'Ex 1.1 must NOT spoil the exact syllable count before verifying');
+});
+
+test('9. Ex 6.2 (i vs ie) shuffles 50/50 mix, evaluates item.answer (i or ie), and displays item.ruleHint', () => {
+  const p3Html = fs.readFileSync(path.join(ROOT_DIR, 'german-p3.html'), 'utf8');
+  assert.match(p3Html, /ieDeck|shuffleIeWords/, 'Ex 6.2 must shuffle ieWords so i and ie are mixed');
+  assert.match(p3Html, /item\.displayBefore|item\.stemBefore/, 'Ex 6.2 must support displayBefore/stemBefore');
+  assert.match(p3Html, /item\.answer/, 'Ex 6.2 must check against item.answer (i or ie)');
+  assert.match(p3Html, /item\.ruleHint/, 'Ex 6.2 must display pedagogical ruleHint feedback');
+});
+
+test('10. Ex 2.1 (Das ABC neighbors) auto-focuses #abcPrev, auto-advances to #abcNext on 1 letter, auto-checks on 2nd letter, supports Backspace + global keydown + QWERTY touch pad', () => {
+  const p3Html = fs.readFileSync(path.join(ROOT_DIR, 'german-p3.html'), 'utf8');
+  assert.match(p3Html, /id="abcPrev"/, 'Ex 2.1 must render #abcPrev input');
+  assert.match(p3Html, /id="abcNext"/, 'Ex 2.1 must render #abcNext input');
+  assert.match(p3Html, /abcPrev\.focus\(\)/, 'Ex 2.1 must auto-focus #abcPrev on render');
+  assert.match(p3Html, /abcNext\.focus\(\)/, 'Ex 2.1 must auto-advance focus to #abcNext after 1 letter');
+  assert.match(p3Html, /Backspace/, 'Ex 2.1 must jump back to #abcPrev on Backspace in empty #abcNext');
+  assert.match(p3Html, /qwerty-pad|QWERTY_ROWS/, 'Ex 2.1 must include a compact QWERTY touch-tap pad (non-alphabetical)');
+});
+
+

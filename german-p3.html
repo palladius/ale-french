@@ -640,7 +640,59 @@
       border-radius: 16px;
       background: #eef2ff;
       color: #1e1b4b;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
     }
+
+    .abc-slot-input:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.28);
+      background: #ffffff;
+      transform: scale(1.06);
+    }
+
+    /* Compact QWERTY touch-tap pad (non-alphabetical so ZERO A-Z hint!) */
+    .qwerty-pad {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .qwerty-row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+
+    .qwerty-key {
+      flex: 1;
+      max-width: 44px;
+      min-width: 28px;
+      height: 40px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 0 #cbd5e1;
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+
+    .qwerty-key:hover { background: #eef2ff; border-color: #818cf8; }
+    .qwerty-key:active { transform: translateY(2px); box-shadow: none; }
+    .qwerty-key.key-back { max-width: 64px; background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
 
     /* Stage 2: Ex 2.3 — 4 Vertical Portrait Cards (3:4) side-by-side in 4 slots (3:1 strip) */
     .portrait-strip {
@@ -872,6 +924,129 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
     }
 
+    /* Standalone Focus Bar (when opened with ?standalone=1) */
+    .standalone-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 10px 16px;
+      box-shadow: 0 8px 20px -8px rgba(49, 46, 129, 0.38);
+    }
+
+    body.is-standalone .standalone-bar { display: flex; }
+    body.is-standalone .quest-hero,
+    body.is-standalone .quest-map { display: none; }
+
+    .standalone-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .standalone-pill {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.14s ease;
+    }
+
+    .standalone-pill:hover { background: rgba(255, 255, 255, 0.28); }
+
+    /* Ex 1.1 Unsplit-Word Syllable Slicer & Strict-Order Puzzle */
+    .slicer-strip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 12px 16px;
+      border-radius: 20px;
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      max-width: 100%;
+    }
+
+    .slicer-char {
+      font-size: 2.15rem;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 2px 3px;
+      line-height: 1.1;
+      user-select: none;
+    }
+
+    .slicer-cut-btn {
+      width: 22px;
+      height: 48px;
+      border: 2px dashed transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+
+    .slicer-cut-btn:hover {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      color: #2563eb;
+    }
+
+    .slicer-cut-btn.active {
+      width: 28px;
+      background: #dbeafe;
+      border: 2px solid #2563eb;
+      color: #1d4ed8;
+    }
+
+    .silben-order-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: #f5f3ff;
+      border: 2px dashed #a78bfa;
+      min-width: 260px;
+    }
+
+    .silben-order-tile {
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 2.5px solid #6366f1;
+      background: #eef2ff;
+      color: #1e1b4b;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .silben-order-tile:hover:not(:disabled) { transform: translateY(-2px); }
+    .silben-order-tile:disabled { opacity: 0.4; cursor: default; }
+
     .stage-nav-footer {
       display: flex;
       align-items: center;
@@ -886,7 +1061,18 @@
   <puffin-header mode="subpage" lang="de" page="german-p3.html"></puffin-header>
 
   <main>
-    <section class="quest-hero" aria-label="Deutschprofi P3 Quest">
+    <div class="standalone-bar" id="standaloneBar" aria-label="Navigazione esercizio singolo">
+      <div class="standalone-links">
+        <a href="index.html?lang=de" class="standalone-pill">← Torna agli Esercizi DE</a>
+        <a href="german-p3.html" class="standalone-pill" id="btnOpenFullQuest">🗺️ Apri tutta la Quest (7 Tappe)</a>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Modalità gioco o esame">
+        <button type="button" class="mode-btn active" id="btnStandalonePlay">🎮 Scopri &amp; Gioca</button>
+        <button type="button" class="mode-btn" id="btnStandaloneExam">🏆 Esame Medaglia</button>
+      </div>
+    </div>
+
+    <section class="quest-hero" id="questHero" aria-label="Deutschprofi P3 Quest">
       <div class="quest-hero-left">
         <h2>🎓 Deutschprofi P3 Quest</h2>
         <p id="questSubtitle">Trainingsheft 3. Klasse per Alessandro · 7 tappe interattive con audio madrelingua!</p>
@@ -936,7 +1122,7 @@
     </section>
   </main>
 
-  <puffin-footer></puffin-footer>
+  <puffin-footer lang="de"></puffin-footer>
 
   <script src="audio-player.js"></script>
   <script src="telemetry.js"></script>
@@ -965,8 +1151,11 @@
       const state = {
         tab: validTab,
         mode: qs.get('mode') === 'exam' ? 'exam' : 'play',
+        standalone: qs.get('standalone') === '1',
         subIndex: 0,
         qIndex: 0,
+        silbenOrderMode: false,
+        ieDeck: null,
         progress: loadQuestProgress(),
         exam: resetExamState(),
         helperUsedThisQ: false,
@@ -976,6 +1165,49 @@
         memorySelected: null,
         memoryMatched: new Set()
       };
+
+      function shuffleIeWords(words) {
+        const list = Array.isArray(words) ? [...words] : [];
+        const iWords = list.filter((w) => (w.answer || w.missing) === 'i');
+        const ieWords = list.filter((w) => (w.answer || w.missing) !== 'i');
+        // Shuffle each bucket then interleave so child NEVER gets 8 of the same answer in a row
+        const mix = (arr) => {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return arr;
+        };
+        mix(iWords);
+        mix(ieWords);
+        const result = [];
+        const maxLen = Math.max(iWords.length, ieWords.length);
+        const startWithI = Math.random() < 0.5;
+        for (let k = 0; k < maxLen; k++) {
+          if (startWithI) {
+            if (iWords[k]) result.push(iWords[k]);
+            if (ieWords[k]) result.push(ieWords[k]);
+          } else {
+            if (ieWords[k]) result.push(ieWords[k]);
+            if (iWords[k]) result.push(iWords[k]);
+          }
+        }
+        return result;
+      }
+
+      function computeSplitIndices(item) {
+        if (Array.isArray(item.splitIndices) && item.splitIndices.length > 0) {
+          return [...item.splitIndices].sort((a, b) => a - b);
+        }
+        const syls = item.syllables || [item.word];
+        const out = [];
+        let acc = 0;
+        for (let i = 0; i < syls.length - 1; i++) {
+          acc += syls[i].length;
+          out.push(acc);
+        }
+        return out;
+      }
 
       function resetExamState() {
         return {
@@ -1280,9 +1512,20 @@
 
       function syncUrl() {
         try {
-          const nextUrl = `german-p3.html?tab=${encodeURIComponent(state.tab)}&mode=${encodeURIComponent(state.mode)}`;
+          const standalonePart = state.standalone ? '&standalone=1' : '';
+          const nextUrl = `german-p3.html?tab=${encodeURIComponent(state.tab)}&mode=${encodeURIComponent(state.mode)}${standalonePart}`;
           window.history.replaceState(null, '', nextUrl);
+          const fullQuestLink = document.getElementById('btnOpenFullQuest');
+          if (fullQuestLink) fullQuestLink.href = `german-p3.html?tab=${encodeURIComponent(state.tab)}&mode=${encodeURIComponent(state.mode)}`;
         } catch (_) {}
+      }
+
+      function applyStandaloneUI() {
+        document.body.classList.toggle('is-standalone', state.standalone);
+        const prevBtn = document.getElementById('btnPrevStage');
+        const nextBtn = document.getElementById('btnNextStage');
+        if (prevBtn) prevBtn.style.display = state.standalone ? 'none' : '';
+        if (nextBtn) nextBtn.style.display = state.standalone ? 'none' : '';
       }
 
       function selectStage(stageId) {
@@ -1310,7 +1553,22 @@
         lesetraining: ['Ex 7.1 Codice SCHNABELTIER', 'Ex 7.2 Scena Autunnale']
       };
 
+      let activeExKeydown = null;
+      let autoCheckTimer = null;
+
+      function clearExListeners() {
+        if (activeExKeydown) {
+          window.removeEventListener('keydown', activeExKeydown);
+          activeExKeydown = null;
+        }
+        if (autoCheckTimer) {
+          clearTimeout(autoCheckTimer);
+          autoCheckTimer = null;
+        }
+      }
+
       function renderCurrentStage() {
+        clearExListeners();
         const stage = STAGES.find((s) => (s.tab || s.id) === state.tab) || STAGES[0];
         document.getElementById('stageTitle').textContent = stage.title;
         document.getElementById('stageDesc').textContent = stage.subtitle || stage.it || '';
@@ -1353,53 +1611,190 @@
       function renderSilben(panel) {
         const mod = DATA.silben || {};
         if (state.subIndex === 0) {
-          const words = mod.arcWords || [];
+          const words = (mod.arcWords || []).filter((w) => (w.syllables || []).length >= 2);
           const item = words[state.qIndex % Math.max(1, words.length)];
           if (!item) return;
           const syllables = item.syllables || [item.word];
-          const revealed = new Set();
+          const expectedCuts = computeSplitIndices(item);
+          const chosenCuts = new Set();
+          let verifiedOk = false;
 
-          panel.innerHTML = `
-            <p class="ex-instruction">Tocca ogni sillaba per far comparire gli archi (<strong>Silbenbögen</strong>) e scoprire vocali/umlaut! (${(state.qIndex % words.length) + 1}/${words.length})</p>
-            <img class="ex-img" src="${item.img}" alt="${item.word}" onerror="this.style.display='none'">
-            <div class="choices-row">
-              <button type="button" class="btn btn-audio" id="btnSpeakSilben">🔊 Ascolta: ${item.word}</button>
-              <button type="button" class="btn" id="btnClapSilben">👏 Batti ${syllables.length} sillabe</button>
-            </div>
-            <div class="silben-word-wrap" id="silbenWordWrap">
-              ${syllables.map((syl, i) => `
-                <button type="button" class="silben-chunk" data-syl-idx="${i}">
-                  <span class="silben-chunk-text">${highlightPhonicsHtml(syl)}</span>
-                  <svg class="silben-arc" viewBox="0 0 80 20" aria-hidden="true">
-                    <path d="M4,4 Q40,22 76,4" fill="none" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>
-                  </svg>
-                </button>
-              `).join('')}
-            </div>
-            <div class="choices-row">
-              <button type="button" class="btn btn-primary" id="btnNextSilben">Prossima parola →</button>
-            </div>
-          `;
-          panel.querySelector('#btnSpeakSilben').addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
-          panel.querySelector('#btnClapSilben').addEventListener('click', () => playClapSequence(syllables.length));
-          panel.querySelectorAll('.silben-chunk').forEach((chunk) => {
-            chunk.addEventListener('click', () => {
-              const idx = Number(chunk.dataset.sylIdx);
-              revealed.add(idx);
-              chunk.classList.add('revealed');
-              chunk.querySelector('path').setAttribute('stroke', '#2563eb');
-              playClapSequence(1);
-              if (revealed.size === syllables.length) {
-                recordAnswer(true, item.word, syllables.join('-'));
-                showFeedback(true, `Bravo! <strong>${syllables.join(' · ')}</strong> ha <strong>${syllables.length}</strong> sillabe!`);
+          if (!state.silbenOrderMode) {
+            // Mode A: Unsplit-Word Syllable Slicer (NO syllable count spoiler, real cut validation!)
+            function buildSlicesFromCuts(word, cutsArr) {
+              const sorted = [...cutsArr].sort((a, b) => a - b);
+              const slices = [];
+              let prev = 0;
+              for (const c of sorted) {
+                slices.push(word.slice(prev, c));
+                prev = c;
               }
-            });
-          });
-          panel.querySelector('#btnNextSilben').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+              slices.push(word.slice(prev));
+              return slices;
+            }
+
+            function drawSlicer() {
+              const chars = item.word.split('');
+              const currentSlices = buildSlicesFromCuts(item.word, Array.from(chosenCuts));
+              panel.innerHTML = `
+                <div class="choices-row">
+                  <button type="button" class="sub-tab-btn active" id="btnSilbenModeSlice">✂️ Taglia le Sillabe</button>
+                  <button type="button" class="sub-tab-btn" id="btnSilbenModeOrder">🧩 Ordina le Sillabe</button>
+                </div>
+                <p class="ex-instruction">
+                  Tocca tra le lettere per <strong>tagliare la parola in sillabe</strong> (senza suggerimenti!), poi premi <strong>Verifica</strong>!
+                  (${(state.qIndex % words.length) + 1}/${words.length})
+                </p>
+                <img class="ex-img" src="${item.img}" alt="${item.word}" onerror="this.style.display='none'">
+                <p style="color:#475569;font-weight:600">${item.it || ''}</p>
+                <button type="button" class="btn btn-audio" id="btnSpeakSilben">🔊 Ascolta la parola</button>
+                <div class="slicer-strip" id="slicerStrip" aria-label="Taglia la parola in sillabe">
+                  ${chars.map((ch, idx) => {
+                    const cutBtn = idx < chars.length - 1
+                      ? `<button type="button" class="slicer-cut-btn ${chosenCuts.has(idx + 1) ? 'active' : ''}" data-cut-idx="${idx + 1}" title="Taglia qui" aria-label="Taglia dopo ${ch}">${chosenCuts.has(idx + 1) ? '✂️' : '·'}</button>`
+                      : '';
+                    return `<span class="slicer-char">${verifiedOk ? highlightPhonicsHtml(ch) : ch}</span>${cutBtn}`;
+                  }).join('')}
+                </div>
+                <div class="silben-word-wrap" id="silbenArcPreview">
+                  ${currentSlices.map((sl) => `
+                    <div class="silben-chunk ${verifiedOk ? 'revealed' : ''}" style="cursor:default">
+                      <span class="silben-chunk-text" style="font-size:1.45rem">${verifiedOk ? highlightPhonicsHtml(sl) : sl}</span>
+                      <svg class="silben-arc" viewBox="0 0 80 20" aria-hidden="true">
+                        <path d="M4,4 Q40,22 76,4" fill="none" stroke="${verifiedOk ? '#16a34a' : '#2563eb'}" stroke-width="3.5" stroke-linecap="round"/>
+                      </svg>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="choices-row">
+                  <button type="button" class="btn btn-confirm" id="btnVerifySilben">✓ Sì, sono convinto! / Verifica</button>
+                  <button type="button" class="btn" id="btnResetSilben">↺ Pulisci tagli</button>
+                  <button type="button" class="btn btn-primary" id="btnNextSilben">Prossima parola →</button>
+                </div>
+              `;
+
+              panel.querySelector('#btnSilbenModeOrder').addEventListener('click', () => {
+                state.silbenOrderMode = true;
+                hideFeedback();
+                renderCurrentStage();
+              });
+              panel.querySelector('#btnSpeakSilben').addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
+              panel.querySelectorAll('[data-cut-idx]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                  const cut = Number(btn.dataset.cutIdx);
+                  if (chosenCuts.has(cut)) chosenCuts.delete(cut);
+                  else chosenCuts.add(cut);
+                  verifiedOk = false;
+                  hideFeedback();
+                  drawSlicer();
+                });
+              });
+              panel.querySelector('#btnResetSilben').addEventListener('click', () => {
+                chosenCuts.clear();
+                verifiedOk = false;
+                hideFeedback();
+                drawSlicer();
+              });
+              panel.querySelector('#btnVerifySilben').addEventListener('click', () => {
+                const picked = Array.from(chosenCuts).sort((a, b) => a - b);
+                const ok = picked.length === expectedCuts.length && picked.every((v, i) => v === expectedCuts[i]);
+                recordAnswer(ok, syllables.join('-'), currentSlices.join('-'));
+                if (ok) {
+                  verifiedOk = true;
+                  playP3Audio(item.audioSlug || item.word, item.word);
+                  playClapSequence(syllables.length);
+                  drawSlicer();
+                  showFeedback(true, `Bravissimo! <strong>${syllables.join(' · ')}</strong> è tagliata perfettamente (${syllables.length} sillabe)!`);
+                } else {
+                  const hint = picked.length === 0
+                    ? 'Devi cliccare tra le lettere per dividere almeno una sillaba!'
+                    : (picked.length < expectedCuts.length
+                      ? 'Manca ancora qualche taglio: ascolta la parola e batti le mani!'
+                      : (picked.length > expectedCuts.length
+                        ? 'Hai fatto troppi tagli! Ogni sillaba deve avere almeno una vocale.'
+                        : 'Il numero di tagli è giusto, ma controlla bene DOVE cade il taglio!'));
+                  showFeedback(false, `Non ancora! Hai tagliato <strong>${currentSlices.join(' - ')}</strong>. ${hint}`);
+                }
+              });
+              panel.querySelector('#btnNextSilben').addEventListener('click', () => {
+                state.qIndex += 1;
+                hideFeedback();
+                renderCurrentStage();
+              });
+            }
+            drawSlicer();
+          } else {
+            // Mode B: Strict-Order Scrambled Syllable Builder (wrong order immediately triggers Red ✗!)
+            const scrambled = [...syllables];
+            if (scrambled.length >= 2) {
+              // Deterministic non-identity rotation so it's NEVER already in order
+              scrambled.push(scrambled.shift());
+            }
+            let nextExpectedIdx = 0;
+            const built = [];
+            const usedIndices = new Set();
+
+            function drawOrderPuzzle() {
+              panel.innerHTML = `
+                <div class="choices-row">
+                  <button type="button" class="sub-tab-btn" id="btnSilbenModeSlice">✂️ Taglia le Sillabe</button>
+                  <button type="button" class="sub-tab-btn active" id="btnSilbenModeOrder">🧩 Ordina le Sillabe</button>
+                </div>
+                <p class="ex-instruction">
+                  Tocca le sillabe <strong>nell'ordine esatto da sinistra a destra</strong>! Se sbagli ordine perdi il colpo!
+                  (${(state.qIndex % words.length) + 1}/${words.length})
+                </p>
+                <img class="ex-img" src="${item.img}" alt="${item.word}" onerror="this.style.display='none'">
+                <button type="button" class="btn btn-audio" id="btnSpeakSilbenOrd">🔊 Ascolta la parola</button>
+                <div class="silben-order-slots" id="silbenOrderBuilt">
+                  ${built.length ? built.map((s) => `<span class="silben-order-tile" style="background:#dcfce7;border-color:#22c55e;color:#15803d">${highlightPhonicsHtml(s)}</span>`).join('') : '<span style="color:#64748b;font-weight:600">Tocca la prima sillaba...</span>'}
+                </div>
+                <div class="choices-row" id="silbenOrderBank">
+                  ${scrambled.map((s, idx) => `<button type="button" class="silben-order-tile" data-ord-idx="${idx}" ${usedIndices.has(idx) ? 'disabled' : ''}>${s}</button>`).join('')}
+                </div>
+                <div class="choices-row">
+                  <button type="button" class="btn btn-primary" id="btnNextSilbenOrd">Prossima parola →</button>
+                </div>
+              `;
+
+              panel.querySelector('#btnSilbenModeSlice').addEventListener('click', () => {
+                state.silbenOrderMode = false;
+                hideFeedback();
+                renderCurrentStage();
+              });
+              panel.querySelector('#btnSpeakSilbenOrd').addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
+              panel.querySelectorAll('[data-ord-idx]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                  const idx = Number(btn.dataset.ordIdx);
+                  const picked = scrambled[idx];
+                  const expected = syllables[nextExpectedIdx];
+                  if (picked === expected) {
+                    usedIndices.add(idx);
+                    built.push(picked);
+                    nextExpectedIdx += 1;
+                    playClapSequence(1);
+                    if (nextExpectedIdx >= syllables.length) {
+                      recordAnswer(true, syllables.join('-'), built.join('-'));
+                      playP3Audio(item.audioSlug || item.word, item.word);
+                      showFeedback(true, `Perfetto! Hai ricostruito <strong>${syllables.join(' · ')}</strong> nell'ordine giusto!`);
+                    } else {
+                      hideFeedback();
+                    }
+                    drawOrderPuzzle();
+                  } else {
+                    recordAnswer(false, expected, picked);
+                    showFeedback(false, `Sbagliato! <strong>${picked}</strong> non è la sillaba #${nextExpectedIdx + 1}. Ascolta bene e riprova!`);
+                  }
+                });
+              });
+              panel.querySelector('#btnNextSilbenOrd').addEventListener('click', () => {
+                state.qIndex += 1;
+                hideFeedback();
+                renderCurrentStage();
+              });
+            }
+            drawOrderPuzzle();
+          }
         } else if (state.subIndex === 1) {
           const rule = mod.goldenRule || {
             answers: ['Vokal', 'Umlaut', 'Zwielaut'],
@@ -1522,10 +1917,16 @@
           const targetCh = item.target || item.letter || 'K';
           const prevCh = item.prev || item.before || 'J';
           const nextCh = item.next || item.after || 'L';
+          const QWERTY_ROWS = [
+            ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+            ['Z', 'X', 'C', 'V', 'B', 'N', 'M', '⌫']
+          ];
           state.helperUsedThisQ = false;
+          let gradedThisQ = false;
 
           panel.innerHTML = `
-            <p class="ex-instruction">Trova la lettera prima e la lettera dopo! (${(state.qIndex % list.length) + 1}/${list.length})</p>
+            <p class="ex-instruction">Digita (o tocca) la lettera prima e la lettera dopo! (${(state.qIndex % list.length) + 1}/${list.length})</p>
             <div class="choices-row">
               <button type="button" class="btn" id="btnToggleAzHelper">🔤 Aiuto Alfabeto A–Z ${state.mode === 'exam' ? '<span class="penalty-badge">-30% punti</span>' : ''}</button>
             </div>
@@ -1533,15 +1934,139 @@
               ${alphabet.map((ch) => `<span class="abc-letter-pill ${ch === targetCh ? 'highlight' : ''}">${ch}</span>`).join('')}
             </div>
             <div class="abc-neighbor-row">
-              <input class="abc-slot-input" id="abcBefore" maxlength="1" aria-label="Lettera prima" autocomplete="off">
+              <input class="abc-slot-input" id="abcPrev" maxlength="1" aria-label="Lettera prima" autocomplete="off" inputmode="text">
               <span style="padding:10px 20px;background:#fef3c7;border:3px solid #f59e0b;border-radius:16px">${targetCh}</span>
-              <input class="abc-slot-input" id="abcAfter" maxlength="1" aria-label="Lettera dopo" autocomplete="off">
+              <input class="abc-slot-input" id="abcNext" maxlength="1" aria-label="Lettera dopo" autocomplete="off" inputmode="text">
+            </div>
+            <div class="qwerty-pad" id="qwertyPad" aria-label="Tastiera QWERTY (senza ordine alfabetico)">
+              ${QWERTY_ROWS.map((row) => `
+                <div class="qwerty-row">
+                  ${row.map((k) => `<button type="button" class="qwerty-key ${k === '⌫' ? 'key-back' : ''}" data-qkey="${k}">${k}</button>`).join('')}
+                </div>
+              `).join('')}
             </div>
             <div class="choices-row">
               <button type="button" class="btn btn-confirm" id="btnCheckNeighbor">✓ Sì, sono convinto! / Verifica</button>
               <button type="button" class="btn btn-primary" id="btnNextNeighbor">Prossima →</button>
             </div>
           `;
+
+          const abcPrev = panel.querySelector('#abcPrev');
+          const abcNext = panel.querySelector('#abcNext');
+
+          function evaluateNeighbor() {
+            if (gradedThisQ) return;
+            const b = (abcPrev.value || '').trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 1);
+            const a = (abcNext.value || '').trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 1);
+            if (!b || !a) return;
+            gradedThisQ = true;
+            const ok = b === prevCh.toUpperCase() && a === nextCh.toUpperCase();
+            const mult = state.helperUsedThisQ && state.mode === 'exam' ? 0.7 : 1;
+            recordAnswer(ok, `${prevCh} ${targetCh} ${nextCh}`, `${b} ${targetCh} ${a}`, mult);
+            const penMsg = mult < 1 ? ' <em>(Aiuto A–Z: -30% punti)</em>' : '';
+            showFeedback(ok, ok
+              ? `Bravissimo! <strong>${prevCh} – ${targetCh} – ${nextCh}</strong>!${penMsg}`
+              : `Quasi! I vicini di <strong>${targetCh}</strong> sono <strong>${prevCh}</strong> e <strong>${nextCh}</strong>.`);
+          }
+
+          function fillLetter(rawChar) {
+            const ch = String(rawChar || '').toUpperCase().replace(/[^A-Z]/g, '').slice(-1);
+            if (!ch) return;
+            gradedThisQ = false;
+            if (document.activeElement === abcNext || (abcPrev.value && !abcNext.value)) {
+              abcNext.value = ch;
+              abcNext.focus();
+              if (abcPrev.value) {
+                if (autoCheckTimer) clearTimeout(autoCheckTimer);
+                autoCheckTimer = setTimeout(evaluateNeighbor, 180);
+              }
+            } else {
+              abcPrev.value = ch;
+              abcNext.focus();
+            }
+          }
+
+          function handleBackspace() {
+            gradedThisQ = false;
+            if (document.activeElement === abcNext) {
+              if (abcNext.value) {
+                abcNext.value = '';
+              } else {
+                abcPrev.value = '';
+                abcPrev.focus();
+              }
+            } else if (abcNext.value) {
+              abcNext.value = '';
+              abcNext.focus();
+            } else {
+              abcPrev.value = '';
+              abcPrev.focus();
+            }
+          }
+
+          abcPrev.addEventListener('input', () => {
+            const ch = abcPrev.value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1);
+            abcPrev.value = ch;
+            gradedThisQ = false;
+            if (ch) abcNext.focus();
+          });
+
+          abcNext.addEventListener('input', () => {
+            const ch = abcNext.value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1);
+            abcNext.value = ch;
+            gradedThisQ = false;
+            if (ch && abcPrev.value) {
+              if (autoCheckTimer) clearTimeout(autoCheckTimer);
+              autoCheckTimer = setTimeout(evaluateNeighbor, 180);
+            }
+          });
+
+          abcNext.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !abcNext.value) {
+              e.preventDefault();
+              abcPrev.value = '';
+              abcPrev.focus();
+            } else if (e.key === 'Enter') {
+              e.preventDefault();
+              evaluateNeighbor();
+            }
+          });
+
+          abcPrev.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              evaluateNeighbor();
+            }
+          });
+
+          activeExKeydown = (e) => {
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            if (e.target === abcPrev || e.target === abcNext) return;
+            if (e.key === 'Backspace') {
+              e.preventDefault();
+              handleBackspace();
+            } else if (/^[a-zA-Z]$/.test(e.key)) {
+              e.preventDefault();
+              fillLetter(e.key);
+            } else if (e.key === 'Enter') {
+              if (gradedThisQ) {
+                state.qIndex += 1;
+                hideFeedback();
+                renderCurrentStage();
+              } else {
+                evaluateNeighbor();
+              }
+            }
+          };
+          window.addEventListener('keydown', activeExKeydown);
+
+          panel.querySelectorAll('[data-qkey]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const k = btn.dataset.qkey;
+              if (k === '⌫') handleBackspace();
+              else fillLetter(k);
+            });
+          });
 
           panel.querySelector('#btnToggleAzHelper').addEventListener('click', () => {
             const bar = panel.querySelector('#abcHelperBar');
@@ -1554,15 +2079,8 @@
           });
 
           panel.querySelector('#btnCheckNeighbor').addEventListener('click', () => {
-            const b = (panel.querySelector('#abcBefore').value || '').trim().toUpperCase();
-            const a = (panel.querySelector('#abcAfter').value || '').trim().toUpperCase();
-            const ok = b === prevCh.toUpperCase() && a === nextCh.toUpperCase();
-            const mult = state.helperUsedThisQ && state.mode === 'exam' ? 0.7 : 1;
-            recordAnswer(ok, `${prevCh} ${targetCh} ${nextCh}`, `${b} ${targetCh} ${a}`, mult);
-            const penMsg = mult < 1 ? ' <em>(Aiuto A–Z: -30% punti)</em>' : '';
-            showFeedback(ok, ok
-              ? `Bravissimo! <strong>${prevCh} – ${targetCh} – ${nextCh}</strong>!${penMsg}`
-              : `Quasi! I vicini di <strong>${targetCh}</strong> sono <strong>${prevCh}</strong> e <strong>${nextCh}</strong>.`);
+            gradedThisQ = false;
+            evaluateNeighbor();
           });
 
           panel.querySelector('#btnNextNeighbor').addEventListener('click', () => {
@@ -1570,6 +2088,9 @@
             hideFeedback();
             renderCurrentStage();
           });
+
+          // Immediate auto-focus on #abcPrev for zero-click keyboard flow!
+          setTimeout(() => { try { abcPrev.focus(); } catch (_) {} }, 0);
         } else if (state.subIndex === 1) {
           const seqs = mod.sequences || [];
           const item = seqs[state.qIndex % Math.max(1, seqs.length)];
@@ -2054,31 +2575,39 @@
             renderCurrentStage();
           });
         } else if (state.subIndex === 1) {
-          const list = mod.ieWords || [];
+          if (!state.ieDeck || state.ieDeck.length !== (mod.ieWords || []).length) {
+            state.ieDeck = shuffleIeWords(mod.ieWords || []);
+          }
+          const list = state.ieDeck;
           const item = list[state.qIndex % Math.max(1, list.length)];
           if (!item) return;
-          const masked = item.stemBefore !== undefined ? `${item.stemBefore}__${item.stemAfter || ''}` : item.word.replace(/ie/i, '__');
+          const beforePart = item.displayBefore !== undefined ? item.displayBefore : (item.stemBefore !== undefined ? item.stemBefore : '');
+          const afterPart = item.displayAfter !== undefined ? item.displayAfter : (item.stemAfter !== undefined ? item.stemAfter : '');
+          const masked = (item.displayBefore !== undefined || item.stemBefore !== undefined)
+            ? `${beforePart}___${afterPart}`
+            : item.word.replace(/ie|i/i, '___');
+          const expected = item.answer || item.missing || 'ie';
+          const hintHtml = item.ruleHint ? `<br><small style="opacity:0.9">💡 ${item.ruleHint}</small>` : '';
           panel.innerHTML = `
-            <p class="ex-instruction">Si scrive con <strong>ie</strong> (i lunga) o solo <strong>i</strong>? (${(state.qIndex % list.length) + 1}/${list.length})</p>
+            <p class="ex-instruction">Sfida 50/50! Si scrive con <strong>ie</strong> oppure solo con <strong>i</strong>? (${(state.qIndex % list.length) + 1}/${list.length})</p>
             <img class="ex-img" src="${item.img}" alt="${item.word}" onerror="this.style.display='none'">
             <div class="ex-word-big">${masked}</div>
             <p style="color:#64748b">${item.it || ''}</p>
             <button type="button" class="btn btn-audio" id="btnSpeakIe">🔊 Ascolta lentamente</button>
             <div class="choices-row">
-              <button type="button" class="btn" data-ie="ie">ie (i lunga)</button>
-              <button type="button" class="btn" data-ie="i">i (corto)</button>
+              <button type="button" class="btn" data-ie="i">i (solo i)</button>
+              <button type="button" class="btn" data-ie="ie">ie (i + e)</button>
             </div>
             <button type="button" class="btn btn-primary" id="btnNextIe">Prossima →</button>
           `;
           panel.querySelector('#btnSpeakIe').addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
           panel.querySelectorAll('[data-ie]').forEach((btn) => {
             btn.addEventListener('click', () => {
-              const expected = item.missing || item.answer || 'ie';
               const ok = btn.dataset.ie === expected;
-              recordAnswer(ok, item.word, btn.dataset.ie);
+              recordAnswer(ok, `${item.word} (${expected})`, btn.dataset.ie);
               showFeedback(ok, ok
-                ? `Esatto! Si scrive <strong>${item.word}</strong> con la <strong>${expected}</strong>!`
-                : `No, ascolta bene la vocale lunga: si scrive <strong>${item.word}</strong>!`);
+                ? `Esatto! Si scrive <strong>${item.word}</strong> con <strong>${expected}</strong>!${hintHtml}`
+                : `Attenzione! Non sempre è ie — si scrive <strong>${item.word}</strong> (con <strong>${expected}</strong>)!${hintHtml}`);
             });
           });
           panel.querySelector('#btnNextIe').addEventListener('click', () => {
@@ -2226,25 +2755,27 @@
         }
       }
 
-      // Mode Toggle
-      document.getElementById('btnModePlay').addEventListener('click', () => {
-        state.mode = 'play';
-        document.getElementById('btnModePlay').classList.add('active');
-        document.getElementById('btnModeExam').classList.remove('active');
+      // Mode Toggle (both Quest hero and Standalone bar)
+      function setMode(nextMode) {
+        state.mode = nextMode;
+        if (nextMode === 'exam') state.exam = resetExamState();
+        document.getElementById('btnModePlay').classList.toggle('active', nextMode === 'play');
+        document.getElementById('btnModeExam').classList.toggle('active', nextMode === 'exam');
+        const sp = document.getElementById('btnStandalonePlay');
+        const se = document.getElementById('btnStandaloneExam');
+        if (sp) sp.classList.toggle('active', nextMode === 'play');
+        if (se) se.classList.toggle('active', nextMode === 'exam');
         syncUrl();
         updateExamHud();
         renderCurrentStage();
-      });
+      }
 
-      document.getElementById('btnModeExam').addEventListener('click', () => {
-        state.mode = 'exam';
-        state.exam = resetExamState();
-        document.getElementById('btnModeExam').classList.add('active');
-        document.getElementById('btnModePlay').classList.remove('active');
-        syncUrl();
-        updateExamHud();
-        renderCurrentStage();
-      });
+      document.getElementById('btnModePlay').addEventListener('click', () => setMode('play'));
+      document.getElementById('btnModeExam').addEventListener('click', () => setMode('exam'));
+      const btnStandalonePlay = document.getElementById('btnStandalonePlay');
+      const btnStandaloneExam = document.getElementById('btnStandaloneExam');
+      if (btnStandalonePlay) btnStandalonePlay.addEventListener('click', () => setMode('play'));
+      if (btnStandaloneExam) btnStandaloneExam.addEventListener('click', () => setMode('exam'));
 
       // Prev / Complete / Next Stage
       document.getElementById('btnPrevStage').addEventListener('click', () => {
@@ -2269,9 +2800,13 @@
         }
       });
 
+      applyStandaloneUI();
+      syncUrl();
       if (state.mode === 'exam') {
         document.getElementById('btnModeExam').classList.add('active');
         document.getElementById('btnModePlay').classList.remove('active');
+        if (btnStandaloneExam) btnStandaloneExam.classList.add('active');
+        if (btnStandalonePlay) btnStandalonePlay.classList.remove('active');
       }
 
       renderQuestMap();

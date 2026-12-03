@@ -43,15 +43,27 @@ test('1. german-p3-data.js exports all 7 Quest stages and core helper utilities'
   assert.equal(data.getP3AudioPath('Känguru'), 'audio/de/p3/kaenguru.mp3');
 });
 
-test('2. Module 1 (silben): 9 arcWords, Golden Rule, 24 gridWords (1-5), 3 giantWords (6)', () => {
+test('2. Module 1 (silben): >=9 multi-syllable arcWords with splitIndices (ZERO monosyllables), Golden Rule, 24 gridWords (1-5), 3 giantWords (6)', () => {
   const { silben } = loadP3Data();
-  assert.equal(silben.arcWords.length, 9);
-  const expectedArcWords = ['Korb', 'Zitrone', 'Känguru', 'Löwe', 'Möhre', 'Eule', 'Pirat', 'Hai', 'Eimer'];
-  assert.deepEqual(silben.arcWords.map((w) => w.word), expectedArcWords);
+  assert.ok(silben.arcWords.length >= 9, `Expected >= 9 multi-syllable arcWords, got ${silben.arcWords.length}`);
 
   for (const item of silben.arcWords) {
+    assert.ok(item.syllables.length >= 2, `Monosyllable forbidden in arcWords: ${item.word}`);
     assert.equal(item.syllables.join(''), item.word, `Syllables mismatch for ${item.word}`);
     assert.equal(item.count, item.syllables.length, `Count mismatch for ${item.word}`);
+    assert.ok(Array.isArray(item.splitIndices), `Missing splitIndices for ${item.word}`);
+    assert.equal(
+      item.splitIndices.length,
+      item.syllables.length - 1,
+      `splitIndices length mismatch for ${item.word}`
+    );
+    const bounds = [0, ...item.splitIndices, item.word.length];
+    const sliced = [];
+    for (let i = 0; i < bounds.length - 1; i++) {
+      assert.ok(bounds[i] < bounds[i + 1], `Non-increasing splitIndices for ${item.word}`);
+      sliced.push(item.word.slice(bounds[i], bounds[i + 1]));
+    }
+    assert.deepEqual(sliced, item.syllables, `splitIndices do not reconstruct syllables for ${item.word}`);
     assert.ok(item.img && item.it && item.audioSlug, `Missing metadata for ${item.word}`);
     assert.ok(Array.isArray(item.phonics) && item.phonics.length > 0, `Missing phonics for ${item.word}`);
   }
@@ -209,9 +221,11 @@ test('6. Module 5 (adjektive): 12 PDF adjectives, 6 noun-phrase fill-ins, and 8 
   }
 });
 
-test('7. Module 6 (rechtschreiben): 12 St/Sp trap words, 8 ie words, and 12 -en/-er/-el words', () => {
+test('7. Module 6 (rechtschreiben): 12 St/Sp/none words, balanced 16 i-vs-ie words (50/50), and 12 -en/-er/-el words', () => {
   const { rechtschreiben } = loadP3Data();
   assert.equal(rechtschreiben.stSpWords.length, 12);
+  const stSpCats = new Set(rechtschreiben.stSpWords.map((w) => w.category));
+  assert.ok(stSpCats.has('st') && stSpCats.has('sp') && stSpCats.has('none'), 'stSpWords must include st, sp, and none');
   for (const w of rechtschreiben.stSpWords) {
     assert.ok(['st', 'sp', 'none'].includes(w.category), `Invalid category for ${w.word}`);
     if (w.category === 'none') {
@@ -224,11 +238,31 @@ test('7. Module 6 (rechtschreiben): 12 St/Sp trap words, 8 ie words, and 12 -en/
     assert.ok(w.img && w.it && w.audioSlug);
   }
 
-  assert.equal(rechtschreiben.ieWords.length, 8);
+  assert.equal(rechtschreiben.ieWords.length, 16, 'ieWords must have 16 words (8 i + 8 ie)');
+  const iCount = rechtschreiben.ieWords.filter((w) => w.answer === 'i').length;
+  const ieCount = rechtschreiben.ieWords.filter((w) => w.answer === 'ie').length;
+  assert.ok(
+    iCount / rechtschreiben.ieWords.length >= 0.4,
+    `Anti-trivial guard: expected >= 40% 'i' words, got ${iCount}/${rechtschreiben.ieWords.length}`
+  );
+  assert.ok(
+    ieCount / rechtschreiben.ieWords.length >= 0.4,
+    `Anti-trivial guard: expected >= 40% 'ie' words, got ${ieCount}/${rechtschreiben.ieWords.length}`
+  );
   for (const w of rechtschreiben.ieWords) {
-    assert.equal(`${w.stemBefore}${w.missing}${w.stemAfter}`, w.word);
-    assert.equal(w.missing, 'ie');
-    assert.ok(w.img && w.it && w.audioSlug);
+    assert.ok(['i', 'ie'].includes(w.answer), `Invalid i/ie answer for ${w.word}`);
+    assert.equal(w.missing, w.answer, `missing should match answer for ${w.word}`);
+    assert.equal(typeof w.displayBefore, 'string', `Missing displayBefore for ${w.word}`);
+    assert.equal(typeof w.displayAfter, 'string', `Missing displayAfter for ${w.word}`);
+    assert.equal(
+      `${w.displayBefore}${w.answer}${w.displayAfter}`.toLowerCase(),
+      w.word.toLowerCase(),
+      `displayBefore + answer + displayAfter must reconstruct ${w.word}`
+    );
+    assert.ok(w.ruleHint && w.ruleHint.length > 8, `Missing ruleHint for ${w.word}`);
+    assert.ok(w.img && w.it && w.audioSlug, `Missing metadata for ${w.word}`);
+    const fullImgPath = path.join(ROOT_DIR, w.img);
+    assert.ok(fs.existsSync(fullImgPath) && fs.statSync(fullImgPath).size > 5000, `Missing/tiny image ${w.img} for ${w.word}`);
   }
 
   assert.equal(rechtschreiben.endingWords.length, 12);
@@ -255,6 +289,10 @@ test('8. Module 7 (lesetraining): SCHNABELTIER decoding + 7 autumn scene True/Fa
     .reverse()
     .join('');
   assert.equal(decoded, 'SCHNABELTIER', `Decoded secret word must be SCHNABELTIER, got ${decoded}`);
+
+  const secretTrue = lesetraining.secretStatements.filter((s) => s.isTrue).length;
+  const secretFalse = lesetraining.secretStatements.filter((s) => !s.isTrue).length;
+  assert.ok(secretTrue > 0 && secretFalse > 0, 'secretStatements must contain both richtig and falsch');
 
   for (const s of lesetraining.secretStatements) {
     assert.ok(typeof s.isTrue === 'boolean' && s.text && s.audioSlug && s.it && s.explanation);
