@@ -195,16 +195,22 @@ test('5. Module 4 (artikelCases): 17 new PDF nouns, 4 def/indef pairs, and 4 sto
   }
 });
 
-test('6. Module 5 (adjektive): 12 PDF adjectives, 6 noun-phrase fill-ins, and 8 opposites', () => {
+test('6. Module 5 (adjektive): >=20 adjectives (12 PDF + expanded pool), 6 noun-phrase fill-ins, and 8 opposites', () => {
   const { adjektive } = loadP3Data();
-  assert.equal(adjektive.words.length, 12);
-  const expectedAdj = [
+  assert.ok(adjektive.words.length >= 20, `Expected >= 20 adjectives for 10-run variability, got ${adjektive.words.length}`);
+  const expectedPdfAdj = [
     'wild', 'witzig', 'kalt', 'sauer', 'langsam', 'schnell',
     'reif', 'nass', 'warm', 'fröhlich', 'rund', 'bunt'
   ];
-  assert.deepEqual(adjektive.words.map((a) => a.word), expectedAdj);
+  const adjSet = new Set(adjektive.words.map((a) => a.word));
+  assert.equal(adjSet.size, adjektive.words.length, 'Duplicate adjectives found');
+  for (const req of expectedPdfAdj) {
+    assert.ok(adjSet.has(req), `Missing PDF adjective: ${req}`);
+  }
   for (const a of adjektive.words) {
-    assert.ok(a.img.startsWith('images/de/p3/') && a.it && a.hint && a.audioSlug);
+    assert.ok(a.img && a.img.startsWith('images/de/') && a.it && a.hint && a.audioSlug, `Invalid metadata for adjective ${a.word}`);
+    const fullImg = path.join(ROOT_DIR, a.img);
+    assert.ok(fs.existsSync(fullImg) && fs.statSync(fullImg).size > 5000, `Missing/tiny image ${a.img} for adjective ${a.word}`);
   }
 
   assert.equal(adjektive.nounPhrases.length, 6);
@@ -221,11 +227,13 @@ test('6. Module 5 (adjektive): 12 PDF adjectives, 6 noun-phrase fill-ins, and 8 
   }
 });
 
-test('7. Module 6 (rechtschreiben): 12 St/Sp/none words, balanced 16 i-vs-ie words (50/50), and 12 -en/-er/-el words', () => {
+test('7. Module 6 (rechtschreiben): >=18 balanced St/Sp/none words, 20 balanced i-vs-ie words (50/50), and >=15 -en/-er/-el words with stems', () => {
   const { rechtschreiben } = loadP3Data();
-  assert.equal(rechtschreiben.stSpWords.length, 12);
-  const stSpCats = new Set(rechtschreiben.stSpWords.map((w) => w.category));
-  assert.ok(stSpCats.has('st') && stSpCats.has('sp') && stSpCats.has('none'), 'stSpWords must include st, sp, and none');
+  assert.ok(rechtschreiben.stSpWords.length >= 18, `Expected >= 18 St/Sp/none words, got ${rechtschreiben.stSpWords.length}`);
+  const stCount = rechtschreiben.stSpWords.filter((w) => w.category === 'st').length;
+  const spCount = rechtschreiben.stSpWords.filter((w) => w.category === 'sp').length;
+  const noneCount = rechtschreiben.stSpWords.filter((w) => w.category === 'none').length;
+  assert.ok(stCount >= 6 && spCount >= 6 && noneCount >= 5, `Unbalanced St/Sp/none counts: st=${stCount}, sp=${spCount}, none=${noneCount}`);
   for (const w of rechtschreiben.stSpWords) {
     assert.ok(['st', 'sp', 'none'].includes(w.category), `Invalid category for ${w.word}`);
     if (w.category === 'none') {
@@ -236,11 +244,14 @@ test('7. Module 6 (rechtschreiben): 12 St/Sp/none words, balanced 16 i-vs-ie wor
       assert.equal(slice, w.category, `Highlight mismatch for ${w.word}`);
     }
     assert.ok(w.img && w.it && w.audioSlug);
+    const fullImg = path.join(ROOT_DIR, w.img);
+    assert.ok(fs.existsSync(fullImg) && fs.statSync(fullImg).size > 5000, `Missing/tiny image ${w.img} for ${w.word}`);
   }
 
-  assert.equal(rechtschreiben.ieWords.length, 16, 'ieWords must have 16 words (8 i + 8 ie)');
+  assert.ok(rechtschreiben.ieWords.length >= 20, `ieWords must have >= 20 words (10 i + 10 ie), got ${rechtschreiben.ieWords.length}`);
   const iCount = rechtschreiben.ieWords.filter((w) => w.answer === 'i').length;
   const ieCount = rechtschreiben.ieWords.filter((w) => w.answer === 'ie').length;
+  assert.equal(iCount, ieCount, `Expected exact 50/50 split in ieWords, got i=${iCount}, ie=${ieCount}`);
   assert.ok(
     iCount / rechtschreiben.ieWords.length >= 0.4,
     `Anti-trivial guard: expected >= 40% 'i' words, got ${iCount}/${rechtschreiben.ieWords.length}`
@@ -265,13 +276,14 @@ test('7. Module 6 (rechtschreiben): 12 St/Sp/none words, balanced 16 i-vs-ie wor
     assert.ok(fs.existsSync(fullImgPath) && fs.statSync(fullImgPath).size > 5000, `Missing/tiny image ${w.img} for ${w.word}`);
   }
 
-  assert.equal(rechtschreiben.endingWords.length, 12);
+  assert.ok(rechtschreiben.endingWords.length >= 15, `Expected >= 15 endingWords, got ${rechtschreiben.endingWords.length}`);
   const nonBonus = rechtschreiben.endingWords.filter((w) => !w.bonus);
   const bonus = rechtschreiben.endingWords.filter((w) => w.bonus);
   assert.equal(nonBonus.length, 6);
-  assert.equal(bonus.length, 6);
+  assert.ok(bonus.length >= 9);
   for (const w of rechtschreiben.endingWords) {
     assert.ok(['en', 'er', 'el'].includes(w.ending));
+    assert.ok(typeof w.stem === 'string' && w.stem.length >= 2, `Missing stem for ${w.word}`);
     assert.equal(`${w.stem}${w.ending}`, w.word);
     assert.ok(w.audioSlug && w.it);
   }
@@ -335,5 +347,66 @@ test('9. 100% static gemini-3.8-flash-tts MP3 coverage + ID3 metadata + manifest
     assert.ok(clip, `Missing manifest.json entry for "${entry.text}" (${entry.slug})`);
     assert.equal(clip.model, 'gemini-3.8-flash-tts');
     assert.equal(clip.file, `audio/de/p3/${entry.slug}.mp3`);
+  }
+});
+
+test('10. 10-Run Variability Guard: drawing 10-question decks from expanded pools yields rich subset & order diversity', () => {
+  const data = loadP3Data();
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function drawDeck(pool, size, rng) {
+    const copy = [...pool];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, size);
+  }
+
+  const pools = [
+    { name: 'adjektive.words', items: data.adjektive.words, minUnion: 17, minSubsets: 8 },
+    { name: 'rechtschreiben.stSpWords', items: data.rechtschreiben.stSpWords, minUnion: 17, minSubsets: 8 },
+    { name: 'rechtschreiben.ieWords', items: data.rechtschreiben.ieWords, minUnion: 17, minSubsets: 8 },
+    { name: 'rechtschreiben.endingWords', items: data.rechtschreiben.endingWords, minUnion: 14, minSubsets: 7 }
+  ];
+
+  const rng = mulberry32(20261204);
+  for (const { name, items, minUnion, minSubsets } of pools) {
+    const unionIds = new Set();
+    const subsetSignatures = new Set();
+    const orderSignatures = new Set();
+
+    for (let run = 0; run < 10; run++) {
+      const deck = drawDeck(items, 10, rng);
+      const ids = deck.map((x) => x.id);
+      assert.equal(new Set(ids).size, 10, `Duplicate item in 10-question deck for ${name}`);
+      ids.forEach((id) => unionIds.add(id));
+      subsetSignatures.add([...ids].sort().join(','));
+      orderSignatures.add(ids.join(','));
+    }
+
+    assert.ok(
+      unionIds.size >= minUnion,
+      `${name}: 10 runs covered only ${unionIds.size}/${items.length} unique items (expected >= ${minUnion})`
+    );
+    assert.ok(
+      subsetSignatures.size >= minSubsets,
+      `${name}: 10 runs yielded only ${subsetSignatures.size} distinct subsets (expected >= ${minSubsets})`
+    );
+    assert.equal(
+      orderSignatures.size,
+      10,
+      `${name}: expected 10/10 distinct question orders across 10 runs`
+    );
   }
 });

@@ -60,7 +60,6 @@
           { href: 'seby.html', label: 'Spazio Seby', icon: ICONS.seby }
         ],
         de: [
-          { href: 'german-p3.html', label: 'Quest P3', icon: ICONS.quest },
           { href: 'german.html?level=0', label: 'Esplora', icon: ICONS.explore },
           { href: 'german.html?level=1', label: 'der/die/das', icon: ICONS.articles },
           { href: 'german.html?level=2', label: 'Categorie', icon: ICONS.categories },
@@ -82,7 +81,6 @@
         return `
           <div class="nav-tabs" id="germanNavTabs">
             <a href="index.html?lang=de" class="nav-tab nav-tab-home" aria-label="Home" title="Home">${ICONS.home}<span class="home-label">Home</span></a>
-            <a href="german-p3.html" class="nav-tab active">${ICONS.quest}<span>Quest P3</span></a>
             <a href="german.html?level=0" class="nav-tab">${ICONS.explore}<span>Esplora</span></a>
             <a href="german.html?level=1" class="nav-tab">${ICONS.articles}<span>der/die/das</span></a>
             <a href="german.html?level=2" class="nav-tab">${ICONS.categories}<span>Categorie</span></a>
@@ -95,7 +93,6 @@
       return `
         <div class="nav-tabs" id="germanNavTabs">
           <a href="index.html?lang=de" class="nav-tab nav-tab-home" aria-label="Home" title="Home">${ICONS.home}<span class="home-label">Home</span></a>
-          <a href="german-p3.html" class="nav-tab">${ICONS.quest}<span>Quest P3</span></a>
           <button type="button" class="nav-tab active" data-nav-level="0">${ICONS.explore}<span>Esplora</span></button>
           <button type="button" class="nav-tab" data-nav-level="1">${ICONS.articles}<span>der/die/das</span></button>
           <button type="button" class="nav-tab" data-nav-level="2">${ICONS.categories}<span>Categorie</span></button>
@@ -209,10 +206,10 @@
         { label: 'Deutsch', href: 'index.html?lang=de' }
       ];
       if (tab && tabNames[tab]) {
-        crumbs.push({ label: 'Quest P3', href: 'german-p3.html' });
+        crumbs.push({ label: 'Deutsch P3', href: 'index.html?lang=de' });
         crumbs.push({ label: tabNames[tab], href: null });
       } else {
-        crumbs.push({ label: 'Deutschprofi Quest P3', href: null });
+        crumbs.push({ label: 'Deutsch P3', href: null });
       }
       return crumbs;
     }

@@ -1,0 +1,1159 @@
+#!/usr/bin/env python3
+"""
+Slinguazzo End-to-End Adversarial Playability & Integration Test Runner.
+
+Runs a real headless Chromium/Chrome browser via Playwright against an ephemeral
+local HTTP server (or an explicit --base-url), logs in as guest Bot ("IntegrationBot"),
+plays through German P3 standalone exams from Q1 to the 🏆 Esame Completato medal screen,
+verifies anti-spoiler/anti-lame rules, fixed denominators, zero duplicates, automatic advance,
+live Firestore Cloud Run score submission (extra.play_id & extra.is_bot), and 10-run deck
+variability.
+
+Usage:
+  just integration-test
+  just integration-test-random
+  uv run --with playwright python3 scripts/integration-test.py --exam adjektive
+"""
+
+from __future__ import annotations
+
+import argparse
+import functools
+import http.server
+import json
+import os
+import random
+import re
+import socketserver
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import Any
+
+from playwright.sync_api import Page, Response, sync_playwright
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+CLOUD_API_URL = "https://puffin-login-932724269481.europe-west1.run.app/v1"
+CLOUD_SCORES_URL_SUBSTR = "puffin-login-932724269481.europe-west1.run.app/v1/scores"
+BOT_GUEST_NAME = "IntegrationBot"
+BOT_DISPLAY_LABEL = "Bot"
+
+
+class QuietHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format: str, *args: Any) -> None:
+        pass
+
+
+class ThreadedTCPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+def start_ephemeral_server(directory: Path) -> tuple[ThreadedTCPServer, str]:
+    handler = functools.partial(QuietHTTPRequestHandler, directory=str(directory))
+    server = ThreadedTCPServer(("127.0.0.1", 0), handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, f"http://127.0.0.1:{port}"
+
+
+def launch_browser(p: Any):
+    chrome_path = "/usr/bin/google-chrome"
+    launch_kwargs: dict[str, Any] = {
+        "headless": True,
+        "args": [
+            "--no-sandbox",
+            "--disable-dev-shm-usage",
+            "--autoplay-policy=no-user-gesture-required",
+        ],
+    }
+    if os.path.exists(chrome_path):
+        launch_kwargs["executable_path"] = chrome_path
+    return p.chromium.launch(**launch_kwargs)
+
+
+def login_as_bot(page: Page) -> None:
+    page.wait_for_function(
+        "() => window.PuffinLogin && typeof window.PuffinLogin.loginAsGuest === 'function'",
+        timeout=10000,
+    )
+    page.evaluate(
+        """(guestName) => {
+            window.PuffinLogin.loginAsGuest(guestName);
+            const dlg = document.querySelector('puffin-login dialog[open]');
+            if (dlg) try { dlg.close(); } catch (_) {}
+        }""",
+        BOT_GUEST_NAME,
+    )
+
+
+def check_header_not_white(page: Page, page_label: str) -> None:
+    res = page.evaluate(
+        """() => {
+            const hero = document.querySelector('header.hero-banner');
+            if (hero) {
+                const cs = getComputedStyle(hero);
+                return { kind: 'hero', bg: cs.backgroundColor, bgImg: cs.backgroundImage };
+            }
+            const ph = document.querySelector('puffin-header');
+            if (!ph) return { kind: 'missing', bg: '', bgImg: '' };
+            const inner = ph.querySelector('header, .ph-bar, .puffin-header-bar') || ph.shadowRoot?.querySelector('header, .ph-bar, .puffin-header-bar') || ph;
+            const cs = getComputedStyle(inner);
+            return { kind: 'puffin-header', bg: cs.backgroundColor, bgImg: cs.backgroundImage, text: (inner.textContent || '').trim().slice(0, 60) };
+        }"""
+    )
+    bg = (res.get("bg") or "").replace(" ", "")
+    bg_img = res.get("bgImg") or ""
+    if res.get("kind") == "missing":
+        raise AssertionError(f"[{page_label}] Header mancante!")
+    if bg in ("rgb(255,255,255)", "rgba(255,255,255,1)") and (not bg_img or bg_img == "none"):
+        raise AssertionError(f"[{page_label}] Header bianco rilevato! ({res})")
+
+
+def check_images_loaded(page: Page, scope_selector: str = "main") -> list[str]:
+    return page.evaluate(
+        """(sel) => {
+            const root = document.querySelector(sel) || document.body;
+            const broken = [];
+            for (const img of root.querySelectorAll('img')) {
+                const cs = getComputedStyle(img);
+                if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+                if (!img.complete || img.naturalWidth === 0) {
+                    broken.push(img.getAttribute('src') || '(no-src)');
+                }
+            }
+            return broken;
+        }""",
+        scope_selector,
+    )
+
+
+def parse_hud_progress(hud_text: str) -> tuple[int, int, int]:
+    """Parse 'Domanda X / N · ✅ Giuste: Y' -> (X, N, Y)."""
+    m = re.search(r"Domanda\s+(\d+)\s*/\s*(\d+).*?Giuste:\s*(\d+)", hud_text)
+    if not m:
+        raise AssertionError(f"Formato HUD inatteso: {hud_text!r}")
+    return int(m.group(1)), int(m.group(2)), int(m.group(3))
+
+
+def wait_for_auto_advance(page: Page, prev_q_num: int, expected_total: int, is_last: bool, timeout_ms: int = 5000) -> None:
+    """Assert automatic advance (~1.1s) WITHOUT clicking any 'Prossimo' button."""
+    if is_last:
+        page.wait_for_selector("#roundCompleteCard", state="visible", timeout=timeout_ms)
+    else:
+        expected_next = prev_q_num + 1
+        page.wait_for_function(
+            """([nextQ, total]) => {
+                const el = document.getElementById('examHudProgress');
+                if (!el) return false;
+                const txt = el.textContent || '';
+                const m = txt.match(/Domanda\\s+(\\d+)\\s*\\/\\s*(\\d+)/);
+                if (!m) return false;
+                return Number(m[1]) === nextQ && Number(m[2]) === total;
+            }""",
+            arg=[expected_next, expected_total],
+            timeout=timeout_ms,
+        )
+
+
+def audit_hub_and_standalone_shell(page: Page, base_url: str, page_errors: list[str]) -> None:
+    print("🔎 [Audit Hub & Shell] Verifica index.html?lang=de + german-p3.html standalone...")
+    page.goto(f"{base_url}/index.html?lang=de", wait_until="networkidle")
+    login_as_bot(page)
+    page.wait_for_timeout(300)
+
+    check_header_not_white(page, "index.html?lang=de")
+    broken = check_images_loaded(page, "main")
+    if broken:
+        raise AssertionError(f"Immagini rotte su index.html?lang=de: {broken}")
+
+    hub_check = page.evaluate(
+        """() => {
+            const bodyText = document.body.innerText || '';
+            const navText = (document.querySelector('#homeNavTabs') || document.body).innerText || '';
+            const questCard = document.querySelector('[data-card-id="de-p3-quest"], a[href="german-p3.html"]');
+            const cards = Array.from(document.querySelectorAll('.hub-card')).map(c => c.innerText.trim().split('\\n')[0]);
+            return {
+                hasQuestTitle: bodyText.includes('Deutschprofi P3 Quest'),
+                hasQuestNav: navText.includes('Quest P3'),
+                hasQuestCardEl: Boolean(questCard),
+                cardCount: cards.length,
+                cards
+            };
+        }"""
+    )
+    if hub_check["hasQuestTitle"] or hub_check["hasQuestNav"] or hub_check["hasQuestCardEl"]:
+        raise AssertionError(f"Quest P3 NON nascosta su index.html?lang=de! {hub_check}")
+
+    # Verify standalone german-p3.html shell in Exam vs Play mode
+    page.goto(f"{base_url}/german-p3.html?tab=adjektive&mode=exam&standalone=1", wait_until="networkidle")
+    login_as_bot(page)
+    shell_exam = page.evaluate(
+        """() => {
+            const visible = (sel) => {
+                const el = document.querySelector(sel);
+                if (!el) return false;
+                const cs = getComputedStyle(el);
+                return cs.display !== 'none' && cs.visibility !== 'hidden' && el.offsetParent !== null;
+            };
+            return {
+                questHeroVisible: visible('#questHero'),
+                questMapVisible: visible('#questMap'),
+                openFullQuestExists: Boolean(document.querySelector('#btnOpenFullQuest')),
+                completeStageVisibleInExam: visible('#btnCompleteStage'),
+                hudVisibleInExam: visible('#examHud')
+            };
+        }"""
+    )
+    if shell_exam["questHeroVisible"] or shell_exam["questMapVisible"] or shell_exam["openFullQuestExists"]:
+        raise AssertionError(f"Quest UI ancora visibile in standalone mode! {shell_exam}")
+    if shell_exam["completeStageVisibleInExam"]:
+        raise AssertionError("Bottone '⭐ Segna tappa completata' VISIBILE in Exam Mode (deve essere nascosto)!")
+    if not shell_exam["hudVisibleInExam"]:
+        raise AssertionError("Exam HUD non visibile in Exam Mode!")
+
+    # Verify Play Mode DOES show #btnCompleteStage
+    page.goto(f"{base_url}/german-p3.html?tab=adjektive&mode=play&standalone=1", wait_until="networkidle")
+    complete_in_play = page.evaluate(
+        """() => {
+            const el = document.querySelector('#btnCompleteStage');
+            if (!el) return false;
+            return getComputedStyle(el).display !== 'none';
+        }"""
+    )
+    if not complete_in_play:
+        raise AssertionError("Bottone '⭐ Segna tappa completata' nascosto anche in Play Mode!")
+
+    check_header_not_white(page, "german-p3.html")
+    if page_errors:
+        raise AssertionError(f"pageerror durante audit Hub/Shell: {page_errors}")
+
+    print(
+        f"  ✅ Hub DE pulito ({hub_check['cardCount']} card standalone, Quest P3 nascosta) | "
+        f"Header OK | Segna tappa nascosto in Esame ✅"
+    )
+
+
+class FirestoreScoreCapture:
+    """Captures real POST /v1/scores requests and HTTP responses from PuffinLogin."""
+
+    def __init__(self, page: Page) -> None:
+        self.events: list[dict[str, Any]] = []
+        self._page = page
+        page.on("response", self._on_response)
+
+    def _on_response(self, response: Response) -> None:
+        if CLOUD_SCORES_URL_SUBSTR not in response.url:
+            return
+        if response.request.method.upper() != "POST":
+            return
+        req_body: dict[str, Any] = {}
+        try:
+            raw = response.request.post_data or "{}"
+            req_body = json.loads(raw)
+        except Exception:
+            req_body = {}
+        resp_body: Any = None
+        try:
+            resp_body = response.json()
+        except Exception:
+            try:
+                resp_body = response.text()
+            except Exception:
+                resp_body = None
+        self.events.append(
+            {
+                "url": response.url,
+                "status": response.status,
+                "req": req_body,
+                "resp": resp_body,
+            }
+        )
+
+    def reset(self) -> None:
+        self.events.clear()
+
+    def wait_for_score(self, expected_play_id: str, timeout_s: float = 8.0) -> dict[str, Any]:
+        deadline = time.time() + timeout_s
+        while time.time() < deadline:
+            for ev in reversed(self.events):
+                extra = (ev.get("req") or {}).get("extra") or {}
+                if not expected_play_id or extra.get("play_id") == expected_play_id:
+                    return ev
+            self._page.wait_for_timeout(120)
+        raise AssertionError(
+            f"Nessuna POST live a {CLOUD_SCORES_URL_SUBSTR} ricevuta entro {timeout_s}s "
+            f"(play_id={expected_play_id}, catturati={len(self.events)})"
+        )
+
+
+def verify_firestore_and_summary(
+    page: Page,
+    capture: FirestoreScoreCapture,
+    expected_total: int,
+    expected_correct: int,
+    seen_prompts: list[str],
+    require_is_bot: bool = True,
+) -> None:
+    snap = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM || null")
+    if not snap:
+        raise AssertionError("window.__SLINGUAZZO_LAST_EXAM non impostato a fine esame!")
+    play_id = snap.get("playId") or ""
+    if not play_id.startswith("play_"):
+        raise AssertionError(f"playId mancante o invalido: {snap}")
+    if snap.get("total") != expected_total:
+        raise AssertionError(f"Snapshot total={snap.get('total')} != expected={expected_total}")
+    if snap.get("correct") != expected_correct:
+        raise AssertionError(f"Snapshot correct={snap.get('correct')} != expected={expected_correct}")
+
+    unique_count = len(set(seen_prompts))
+    if unique_count != expected_total:
+        raise AssertionError(
+            f"DUPLICATI RILEVATI! unique={unique_count}/{expected_total}, prompts={seen_prompts}"
+        )
+
+    card_text = page.locator("#roundCompleteCard").inner_text()
+    if "Esame Completato" not in card_text:
+        raise AssertionError(f"Schermata finale non mostra 'Esame Completato': {card_text}")
+
+    ev = capture.wait_for_score(play_id)
+    status = ev["status"]
+    if status not in (200, 201):
+        raise AssertionError(f"Firestore Cloud Run POST /v1/scores HTTP {status}: {ev['resp']}")
+
+    req = ev["req"]
+    extra = req.get("extra") or {}
+    if extra.get("play_id") != play_id:
+        raise AssertionError(f"Mismatch extra.play_id={extra.get('play_id')} vs {play_id}")
+    if require_is_bot and extra.get("is_bot") is not True:
+        raise AssertionError(f"extra.is_bot mancante o != true nel payload Firestore! extra={extra}")
+
+    resp = ev["resp"] if isinstance(ev["resp"], dict) else {}
+    score_id = (
+        resp.get("id")
+        or resp.get("score_id")
+        or (resp.get("score") or {}).get("id")
+        or req.get("id")
+        or snap.get("submittedScoreId")
+        or "ok"
+    )
+    points = snap.get("score", 0)
+    print(
+        f"🏁 DONE [play_id={play_id}] {expected_correct}/{expected_total} ({points} pt) "
+        f"| unique={unique_count}/{expected_total} | fixed_total={expected_total} "
+        f"| firestore={score_id} (HTTP {status})"
+    )
+
+
+def get_app_version_and_play_id(page: Page) -> tuple[str, str]:
+    info = page.evaluate(
+        """() => ({
+            ver: window.ALE_FRENCH_VERSION || '2.1.0',
+            // playId is exposed on __SLINGUAZZO_LAST_EXAM at completion; read pre-exam if exposed
+            prePlayId: (window.__SLINGUAZZO_CURRENT_PLAY_ID || '')
+        })"""
+    )
+    return str(info["ver"]), str(info["prePlayId"])
+
+
+def open_exam(page: Page, base_url: str, tab: str, sub_index: int = 0) -> None:
+    page.goto(f"{base_url}/german-p3.html?tab={tab}&mode=exam&standalone=1", wait_until="domcontentloaded")
+    login_as_bot(page)
+    page.wait_for_selector("#examHud", state="visible", timeout=8000)
+    if sub_index > 0:
+        page.locator(f'.sub-tab-btn[data-sub="{sub_index}"]').click()
+        page.wait_for_timeout(120)
+    page.wait_for_selector("#examHudProgress", state="visible", timeout=5000)
+
+
+def run_exam_adjektive(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    capture.reset()
+    open_exam(page, base_url, "adjektive", sub_index=0)
+    ver, _ = get_app_version_and_play_id(page)
+
+    hud_txt = page.locator("#examHudProgress").inner_text()
+    _, fixed_total, _ = parse_hud_progress(hud_txt)
+    if fixed_total != 10:
+        raise AssertionError(f"Adjektive exam deve avere 10 domande fisse, trovato {fixed_total}!")
+
+    words_lookup = page.evaluate(
+        "() => (window.GERMAN_P3_DATA?.adjektive?.words || []).map(w => ({ word: w.word, it: w.it, img: w.img }))"
+    )
+    if len(words_lookup) < 16:
+        raise AssertionError(f"Pool adjektive.words troppo piccolo ({len(words_lookup)} < 16)!")
+
+    # Intentional 1 wrong answer on Q2 to exercise wrong_answers + Da ripassare
+    intentional_wrong_idx = 2
+    seen: list[str] = []
+    correct_count = 0
+    lines: list[str] = []
+
+    for q_idx in range(1, fixed_total + 1):
+        hud_q, hud_tot, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+        if hud_tot != fixed_total or hud_q != q_idx:
+            raise AssertionError(f"HUD rotto: atteso {q_idx}/{fixed_total}, trovato {hud_q}/{hud_tot}")
+
+        # Anti-spoiler: NO audio spoiler button in Exam Mode before answering!
+        if page.locator("#btnSpeakAdj").count() > 0:
+            raise AssertionError("SPOILER! #btnSpeakAdj presente in Ex 5.1 Exam Mode prima della risposta!")
+
+        broken = check_images_loaded(page, "#exercisePanel")
+        if broken:
+            raise AssertionError(f"Immagine rotta in Adjektive Q{q_idx}: {broken}")
+
+        state_q = page.evaluate(
+            """() => {
+                const img = document.querySelector('#exercisePanel img.ex-img');
+                const hintEl = Array.from(document.querySelectorAll('#exercisePanel p'))
+                    .find(p => (p.textContent || '').includes('Suggerimento:'));
+                const hint = hintEl ? hintEl.textContent.replace('Suggerimento:', '').trim() : '';
+                const choices = Array.from(document.querySelectorAll('[data-adj]')).map(b => b.dataset.adj);
+                return { imgSrc: img ? img.getAttribute('src') : '', hint, choices };
+            }"""
+        )
+        if len(set(state_q["choices"])) != len(state_q["choices"]):
+            raise AssertionError(f"Scelte duplicate in Adjektive Q{q_idx}: {state_q['choices']}")
+
+        matches = [
+            w for w in words_lookup
+            if w["img"] == state_q["imgSrc"] and (w["it"] or "").strip() == state_q["hint"]
+        ]
+        if not matches:
+            matches = [w for w in words_lookup if w["word"] in state_q["choices"] and (w["it"] or "").strip() == state_q["hint"]]
+        if not matches:
+            raise AssertionError(f"Impossibile identificare aggettivo atteso da DOM: {state_q}")
+        expected = matches[0]["word"]
+        seen.append(expected)
+
+        if q_idx == intentional_wrong_idx:
+            chosen = next(c for c in state_q["choices"] if c != expected)
+        else:
+            chosen = expected
+
+        is_ok = chosen == expected
+        if is_ok:
+            correct_count += 1
+
+        page.locator(f'[data-adj="{chosen}"]').click()
+        # Verify answer lock immediately disables buttons
+        disabled_after = page.evaluate(
+            "() => Array.from(document.querySelectorAll('[data-adj]')).every(b => b.disabled)"
+        )
+        if not disabled_after:
+            raise AssertionError(f"Bottoni non bloccati subito dopo click in Adjektive Q{q_idx}!")
+
+        wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
+        status_mark = "✅ OK" if is_ok else "❌ WRONG"
+        lines.append(
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={state_q['hint']} | chosen={chosen} | expected={expected} -> {status_mark}"
+        )
+
+    play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
+    print(f"\n=== [play_id={play_id}] German Adjektive (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+    for ln in lines:
+        print(ln)
+    verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
+
+
+def run_exam_rechtschreiben_stsp(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    capture.reset()
+    open_exam(page, base_url, "rechtschreiben", sub_index=0)
+    ver, _ = get_app_version_and_play_id(page)
+
+    _, fixed_total, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+    if fixed_total != 10:
+        raise AssertionError(f"Rechtschreiben St/Sp exam deve avere 10 domande fisse, trovato {fixed_total}!")
+
+    words_lookup = page.evaluate(
+        "() => (window.GERMAN_P3_DATA?.rechtschreiben?.stSpWords || []).map(w => ({ word: w.word, it: w.it, img: w.img, category: w.category, alsoHasSt: Boolean(w.alsoHasSt) }))"
+    )
+    if len(words_lookup) < 16:
+        raise AssertionError(f"Pool stSpWords troppo piccolo ({len(words_lookup)} < 16)!")
+
+    seen: list[str] = []
+    correct_count = 0
+    lines: list[str] = []
+
+    for q_idx in range(1, fixed_total + 1):
+        hud_q, hud_tot, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+        if hud_tot != fixed_total or hud_q != q_idx:
+            raise AssertionError(f"HUD rotto in St/Sp: atteso {q_idx}/{fixed_total}, trovato {hud_q}/{hud_tot}")
+
+        broken = check_images_loaded(page, "#exercisePanel")
+        if broken:
+            raise AssertionError(f"Immagine rotta in St/Sp Q{q_idx}: {broken}")
+
+        dom_before = page.evaluate(
+            """() => {
+                const panel = document.getElementById('exercisePanel');
+                const img = panel.querySelector('img.ex-img');
+                const reveal = panel.querySelector('#stSpWordReveal');
+                const revealVisible = reveal ? getComputedStyle(reveal).display !== 'none' && reveal.textContent.trim().length > 0 : false;
+                const itEl = Array.from(panel.querySelectorAll('p')).find(p => !p.classList.contains('ex-instruction'));
+                return {
+                    imgSrc: img ? img.getAttribute('src') : '',
+                    imgAlt: img ? img.getAttribute('alt') : '',
+                    itText: itEl ? itEl.textContent.trim() : '',
+                    panelVisibleText: panel.innerText || '',
+                    revealVisible
+                };
+            }"""
+        )
+
+        matches = [w for w in words_lookup if w["img"] == dom_before["imgSrc"] and (w["it"] or "").strip() == dom_before["itText"]]
+        if not matches:
+            matches = [w for w in words_lookup if w["img"] == dom_before["imgSrc"]]
+        if not matches:
+            raise AssertionError(f"Impossibile identificare parola St/Sp da DOM: {dom_before}")
+        item = matches[0]
+        word = item["word"]
+        expected = item["category"]
+        seen.append(word)
+
+        # CRITICAL ANTI-SPOILER CHECK: written German word MUST BE HIDDEN before answering!
+        if dom_before["revealVisible"]:
+            raise AssertionError(f"SPOILER LAME! #stSpWordReveal già visibile prima della risposta per '{word}'!")
+        if re.search(rf"\b{re.escape(word)}\b", dom_before["panelVisibleText"], re.IGNORECASE):
+            raise AssertionError(
+                f"SPOILER LAME! La parola tedesca '{word}' è visibile nel pannello PRIMA della risposta! "
+                f"Testo: {dom_before['panelVisibleText']!r}"
+            )
+        if dom_before["imgAlt"].lower() == word.lower():
+            raise AssertionError(f"SPOILER alt! img alt='{dom_before['imgAlt']}' rivela '{word}'!")
+
+        chosen = expected if q_idx != 3 else ("sp" if expected == "st" else "st")
+        is_ok = chosen == expected or (item["alsoHasSt"] and chosen == "st")
+        if is_ok:
+            correct_count += 1
+
+        page.locator(f'[data-stsp="{chosen}"]').click()
+
+        # Verify word IS revealed right AFTER answering!
+        reveal_after = page.evaluate(
+            """() => {
+                const el = document.querySelector('#stSpWordReveal');
+                return {
+                    visible: el ? getComputedStyle(el).display !== 'none' : false,
+                    text: el ? el.textContent.trim() : ''
+                };
+            }"""
+        )
+        if not reveal_after["visible"] or word.lower() not in reveal_after["text"].lower():
+            raise AssertionError(
+                f"Parola '{word}' NON rivelata in #stSpWordReveal dopo la risposta! ({reveal_after})"
+            )
+
+        wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
+        status_mark = "✅ OK" if is_ok else "❌ WRONG"
+        lines.append(
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={dom_before['itText']} [hidden=✅->'{word}'] | chosen={chosen} | expected={expected} -> {status_mark}"
+        )
+
+    play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
+    print(f"\n=== [play_id={play_id}] German Rechtschreiben St/Sp (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+    for ln in lines:
+        print(ln)
+    verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
+
+
+def run_exam_rechtschreiben_ie(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    capture.reset()
+    open_exam(page, base_url, "rechtschreiben", sub_index=1)
+    ver, _ = get_app_version_and_play_id(page)
+
+    _, fixed_total, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+    if fixed_total != 10:
+        raise AssertionError(f"Rechtschreiben i/ie exam deve avere 10 domande fisse, trovato {fixed_total}!")
+
+    words_lookup = page.evaluate(
+        """() => (window.GERMAN_P3_DATA?.rechtschreiben?.ieWords || []).map(w => ({
+            word: w.word,
+            it: w.it,
+            img: w.img,
+            expected: w.answer || w.missing || 'ie'
+        }))"""
+    )
+    if len(words_lookup) < 18:
+        raise AssertionError(f"Pool ieWords troppo piccolo ({len(words_lookup)} < 18)!")
+
+    seen: list[str] = []
+    expected_answers: list[str] = []
+    correct_count = 0
+    lines: list[str] = []
+
+    for q_idx in range(1, fixed_total + 1):
+        hud_q, hud_tot, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+        if hud_tot != fixed_total or hud_q != q_idx:
+            raise AssertionError(f"HUD rotto in i/ie: atteso {q_idx}/{fixed_total}, trovato {hud_q}/{hud_tot}")
+
+        dom_q = page.evaluate(
+            """() => {
+                const panel = document.getElementById('exercisePanel');
+                const img = panel.querySelector('img.ex-img');
+                const masked = panel.querySelector('.ex-word-big')?.textContent?.trim() || '';
+                const itEl = Array.from(panel.querySelectorAll('p')).find(p => !p.classList.contains('ex-instruction'));
+                return {
+                    imgSrc: img ? img.getAttribute('src') : '',
+                    imgAlt: img ? img.getAttribute('alt') : '',
+                    masked,
+                    itText: itEl ? itEl.textContent.trim() : '',
+                    panelText: panel.innerText || ''
+                };
+            }"""
+        )
+        if "___" not in dom_q["masked"]:
+            raise AssertionError(f"SPOILER! Parola i/ie NON mascherata con ___: {dom_q['masked']!r}")
+
+        matches = [w for w in words_lookup if w["img"] == dom_q["imgSrc"] and (w["it"] or "").strip() == dom_q["itText"]]
+        if not matches:
+            matches = [w for w in words_lookup if w["img"] == dom_q["imgSrc"]]
+        if not matches:
+            raise AssertionError(f"Impossibile identificare parola i/ie: {dom_q}")
+        item = matches[0]
+        word = item["word"]
+        expected = item["expected"]
+        if re.search(rf"\b{re.escape(word)}\b", dom_q["panelText"]):
+            raise AssertionError(f"SPOILER! Parola completa '{word}' visibile prima di rispondere in i/ie!")
+        if dom_q["imgAlt"].lower() == word.lower():
+            raise AssertionError(f"SPOILER alt! img alt='{dom_q['imgAlt']}' rivela '{word}' in i/ie!")
+
+        seen.append(word)
+        expected_answers.append(expected)
+        chosen = expected
+        correct_count += 1
+
+        page.locator(f'[data-ie="{chosen}"]').click()
+        wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
+        lines.append(
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={dom_q['masked']} ({dom_q['itText']}) | chosen={chosen} | expected={expected} -> ✅ OK"
+        )
+
+    if len(set(expected_answers)) < 2:
+        raise AssertionError(f"Esame i/ie NON bilanciato! Solo risposte {set(expected_answers)}")
+
+    play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
+    print(f"\n=== [play_id={play_id}] German Rechtschreiben i/ie (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+    for ln in lines:
+        print(ln)
+    verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
+
+
+def run_exam_rechtschreiben_endings(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    capture.reset()
+    open_exam(page, base_url, "rechtschreiben", sub_index=2)
+    ver, _ = get_app_version_and_play_id(page)
+
+    _, fixed_total, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+    if fixed_total != 10:
+        raise AssertionError(f"Rechtschreiben -en/-er/-el exam deve avere 10 domande fisse, trovato {fixed_total}!")
+
+    words_lookup = page.evaluate(
+        """() => (window.GERMAN_P3_DATA?.rechtschreiben?.endingWords || []).map(w => ({
+            word: w.word,
+            stem: w.stem || w.word.slice(0, -2),
+            ending: String(w.ending || '').replace(/^-/, ''),
+            img: w.img || ''
+        }))"""
+    )
+
+    seen: list[str] = []
+    correct_count = 0
+    lines: list[str] = []
+
+    for q_idx in range(1, fixed_total + 1):
+        hud_q, hud_tot, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+        if hud_tot != fixed_total or hud_q != q_idx:
+            raise AssertionError(f"HUD rotto in -en/-er/-el: atteso {q_idx}/{fixed_total}, trovato {hud_q}/{hud_tot}")
+
+        dom_q = page.evaluate(
+            """() => {
+                const panel = document.getElementById('exercisePanel');
+                const img = panel.querySelector('img.ex-img');
+                const masked = panel.querySelector('.ex-word-big')?.textContent?.trim() || '';
+                return {
+                    masked,
+                    imgSrc: img ? img.getAttribute('src') : '',
+                    imgAlt: img ? img.getAttribute('alt') : '',
+                    panelText: panel.innerText || ''
+                };
+            }"""
+        )
+        if not dom_q["masked"].endswith("___"):
+            raise AssertionError(f"SPOILER! Finale -en/-er/-el NON mascherato con ___: {dom_q['masked']!r}")
+
+        stem = dom_q["masked"][:-3]
+        matches = [w for w in words_lookup if w["stem"] == stem]
+        if not matches:
+            raise AssertionError(f"Impossibile trovare parola per stem={stem!r} in endingWords")
+        item = matches[0]
+        word = item["word"]
+        expected = item["ending"]
+        if re.search(rf"\b{re.escape(word)}\b", dom_q["panelText"]):
+            raise AssertionError(f"SPOILER! Parola completa '{word}' visibile prima di rispondere in Ex 6.3!")
+        if dom_q["imgAlt"] and dom_q["imgAlt"].lower() == word.lower():
+            raise AssertionError(f"SPOILER alt! img alt='{dom_q['imgAlt']}' rivela '{word}' in Ex 6.3!")
+
+        seen.append(word)
+        chosen = expected
+        correct_count += 1
+        page.locator(f'[data-end="{chosen}"]').click()
+        wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
+        lines.append(
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={dom_q['masked']} | chosen=-{chosen} | expected=-{expected} ({word}) -> ✅ OK"
+        )
+
+    play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
+    print(f"\n=== [play_id={play_id}] German Rechtschreiben -en/-er/-el (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+    for ln in lines:
+        print(ln)
+    verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
+
+
+def run_exam_abc(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    capture.reset()
+    open_exam(page, base_url, "abc", sub_index=0)
+    ver, _ = get_app_version_and_play_id(page)
+
+    _, fixed_total, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+    if fixed_total < 5 or fixed_total > 10:
+        raise AssertionError(f"ABC neighbors exam deckLen inatteso: {fixed_total}")
+
+    seen: list[str] = []
+    correct_count = 0
+    lines: list[str] = []
+
+    for q_idx in range(1, fixed_total + 1):
+        hud_q, hud_tot, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+        if hud_tot != fixed_total or hud_q != q_idx:
+            raise AssertionError(f"HUD rotto in ABC: atteso {q_idx}/{fixed_total}, trovato {hud_q}/{hud_tot}")
+
+        dom_q = page.evaluate(
+            """() => {
+                const helper = document.getElementById('abcHelperBar');
+                const row = document.querySelector('.abc-neighbor-row span');
+                return {
+                    helperHidden: !helper || getComputedStyle(helper).display === 'none',
+                    target: row ? row.textContent.trim() : '',
+                    prevFocused: document.activeElement && document.activeElement.id === 'abcPrev'
+                };
+            }"""
+        )
+        if not dom_q["helperHidden"]:
+            raise AssertionError("SPOILER! Barra A-Z helper visibile di default in Ex 2.1!")
+        target = dom_q["target"]
+        prev_ch = chr(ord(target) - 1)
+        next_ch = chr(ord(target) + 1)
+        seen.append(target)
+
+        # Type via real keyboard (tests auto-focus -> auto-advance to abcNext -> auto-grade -> auto-advance!)
+        page.locator("#abcPrev").click()
+        page.keyboard.type(prev_ch)
+        page.keyboard.type(next_ch)
+
+        correct_count += 1
+        wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
+        lines.append(
+            f"{q_idx:02d}/{fixed_total:02d} | prompt=_ {target} _ | chosen={prev_ch},{next_ch} | expected={prev_ch},{next_ch} -> ✅ OK"
+        )
+
+    play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
+    print(f"\n=== [play_id={play_id}] German Das ABC (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+    for ln in lines:
+        print(ln)
+    verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
+
+
+def run_exam_silben(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    capture.reset()
+    open_exam(page, base_url, "silben", sub_index=0)
+    ver, _ = get_app_version_and_play_id(page)
+
+    _, fixed_total, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+    if fixed_total < 5 or fixed_total > 10:
+        raise AssertionError(f"Silben exam deckLen inatteso: {fixed_total}")
+
+    words_lookup = page.evaluate(
+        """() => (window.GERMAN_P3_DATA?.silben?.arcWords || []).map(w => ({
+            word: w.word,
+            syllables: w.syllables || [w.word],
+            splitIndices: w.splitIndices || null
+        }))"""
+    )
+
+    seen: list[str] = []
+    correct_count = 0
+    lines: list[str] = []
+
+    for q_idx in range(1, fixed_total + 1):
+        hud_q, hud_tot, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+        if hud_tot != fixed_total or hud_q != q_idx:
+            raise AssertionError(f"HUD rotto in Silben: atteso {q_idx}/{fixed_total}, trovato {hud_q}/{hud_tot}")
+
+        dom_q = page.evaluate(
+            """() => {
+                const chars = Array.from(document.querySelectorAll('#slicerStrip .slicer-char')).map(el => el.textContent);
+                const activeCuts = document.querySelectorAll('#slicerStrip .slicer-cut-btn.active').length;
+                return { word: chars.join(''), activeCuts };
+            }"""
+        )
+        if dom_q["activeCuts"] != 0:
+            raise AssertionError(f"SPOILER! Parola Silben già tagliata prima della risposta: {dom_q}")
+
+        word = dom_q["word"]
+        matches = [w for w in words_lookup if w["word"] == word]
+        if not matches:
+            raise AssertionError(f"Parola Silben '{word}' non trovata in arcWords!")
+        item = matches[0]
+        if len(item["syllables"]) < 2:
+            raise AssertionError(f"Monosillabo vietato in Ex 1.1: {item}")
+
+        cuts = item["splitIndices"]
+        if not cuts:
+            cuts = []
+            acc = 0
+            for s in item["syllables"][:-1]:
+                acc += len(s)
+                cuts.append(acc)
+
+        seen.append(word)
+        for c in cuts:
+            page.locator(f'[data-cut-idx="{c}"]').click()
+        page.locator("#btnVerifySilben").click()
+
+        correct_count += 1
+        wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
+        expected_str = "-".join(item["syllables"])
+        lines.append(
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={word} (unsplit=✅) | chosen={expected_str} | expected={expected_str} -> ✅ OK"
+        )
+
+    play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
+    print(f"\n=== [play_id={play_id}] German Silben (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+    for ln in lines:
+        print(ln)
+    verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
+
+
+def run_exam_artikel(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    capture.reset()
+    open_exam(page, base_url, "artikel-cases", sub_index=0)
+    ver, _ = get_app_version_and_play_id(page)
+
+    _, fixed_total, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+    if fixed_total != 10:
+        raise AssertionError(f"Artikel exam deve avere 10 domande fisse, trovato {fixed_total}!")
+
+    nouns_lookup = page.evaluate(
+        "() => (window.GERMAN_P3_DATA?.artikelCases?.nouns || []).map(n => ({ word: n.word || n.singular, article: n.article }))"
+    )
+
+    seen: list[str] = []
+    correct_count = 0
+    lines: list[str] = []
+
+    for q_idx in range(1, fixed_total + 1):
+        hud_q, hud_tot, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+        if hud_tot != fixed_total or hud_q != q_idx:
+            raise AssertionError(f"HUD rotto in Artikel: atteso {q_idx}/{fixed_total}, trovato {hud_q}/{hud_tot}")
+
+        word_text = page.locator("#exercisePanel .ex-word-big").inner_text().strip()
+        if re.match(r"^(der|die|das)\s+", word_text, re.IGNORECASE):
+            raise AssertionError(f"SPOILER! Articolo visibile nel nome: {word_text!r}")
+
+        matches = [n for n in nouns_lookup if n["word"] == word_text]
+        if not matches:
+            raise AssertionError(f"Nome '{word_text}' non trovato in artikelCases.nouns!")
+        expected = matches[0]["article"]
+        seen.append(word_text)
+
+        chosen = expected
+        correct_count += 1
+        page.locator(f'[data-art="{chosen}"]').click()
+        wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
+        lines.append(
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={word_text} | chosen={chosen} | expected={expected} -> ✅ OK"
+        )
+
+    play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
+    print(f"\n=== [play_id={play_id}] German Artikel & Fälle (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+    for ln in lines:
+        print(ln)
+    verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
+
+
+def run_exam_satzarten(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    capture.reset()
+    open_exam(page, base_url, "satzarten", sub_index=1)
+    ver, _ = get_app_version_and_play_id(page)
+
+    _, fixed_total, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+    if fixed_total < 5 or fixed_total > 10:
+        raise AssertionError(f"Satzarten Ex 3.2 deckLen inatteso: {fixed_total}")
+
+    sents_lookup = page.evaluate(
+        "() => (window.GERMAN_P3_DATA?.satzarten?.sentences || []).map(s => ({ text: s.text || s.stem || s.fullText, punct: s.punctuation || s.sign }))"
+    )
+
+    seen: list[str] = []
+    correct_count = 0
+    lines: list[str] = []
+
+    for q_idx in range(1, fixed_total + 1):
+        hud_q, hud_tot, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+        if hud_tot != fixed_total or hud_q != q_idx:
+            raise AssertionError(f"HUD rotto in Satzarten: atteso {q_idx}/{fixed_total}, trovato {hud_q}/{hud_tot}")
+
+        shown = page.locator("#exercisePanel .ex-word-big").inner_text().strip()
+        stem = shown.replace("___", "").strip()
+        if stem.endswith((".", "?", "!")):
+            raise AssertionError(f"SPOILER! Punteggiatura già visibile in Satzarten: {shown!r}")
+
+        matches = [s for s in sents_lookup if s["text"].rstrip(".?!") == stem]
+        if not matches:
+            raise AssertionError(f"Frase Satzarten '{stem}' non trovata nei dati!")
+        expected = matches[0]["punct"]
+        seen.append(stem)
+
+        chosen = expected
+        correct_count += 1
+        page.locator(f'[data-p="{chosen}"]').click()
+        wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
+        lines.append(
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={stem} ___ | chosen={chosen} | expected={expected} -> ✅ OK"
+        )
+
+    play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
+    print(f"\n=== [play_id={play_id}] German Satzarten (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+    for ln in lines:
+        print(ln)
+    verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
+
+
+def run_exam_lesetraining(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    capture.reset()
+    open_exam(page, base_url, "lesetraining", sub_index=0)
+    ver, _ = get_app_version_and_play_id(page)
+
+    _, fixed_total, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+    if fixed_total != 12:
+        raise AssertionError(f"Lesetraining SCHNABELTIER deve avere 12 domande fisse, trovato {fixed_total}!")
+
+    stmts_lookup = page.evaluate(
+        "() => (window.GERMAN_P3_DATA?.lesetraining?.secretStatements || []).map(s => ({ text: s.text, ans: Boolean(s.answer ?? s.isTrue) }))"
+    )
+
+    seen: list[str] = []
+    correct_count = 0
+    lines: list[str] = []
+
+    for q_idx in range(1, fixed_total + 1):
+        hud_q, hud_tot, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+        if hud_tot != fixed_total or hud_q != q_idx:
+            raise AssertionError(f"HUD rotto in Lesetraining: atteso {q_idx}/{fixed_total}, trovato {hud_q}/{hud_tot}")
+
+        stmt_text = page.locator("#exercisePanel .ex-word-big").inner_text().strip()
+        matches = [s for s in stmts_lookup if s["text"] == stmt_text]
+        if not matches:
+            raise AssertionError(f"Affermazione '{stmt_text}' non trovata in secretStatements!")
+        expected = matches[0]["ans"]
+        seen.append(stmt_text)
+
+        chosen_val = "true" if expected else "false"
+        correct_count += 1
+        page.locator(f'[data-tf="{chosen_val}"]').click()
+        wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
+        short_stmt = stmt_text if len(stmt_text) <= 44 else stmt_text[:41] + "..."
+        lbl = "Richtig" if expected else "Falsch"
+        lines.append(
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={short_stmt} | chosen={lbl} | expected={lbl} -> ✅ OK"
+        )
+
+    play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
+    print(f"\n=== [play_id={play_id}] German Lesetraining SCHNABELTIER (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+    for ln in lines:
+        print(ln)
+    verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
+
+
+def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
+    print(f"\n🎲 [Test Variabilità — {runs} run consecutive per esame]")
+    specs = [
+        {
+            "label": "Adjektive (Ex 5.1)",
+            "tab": "adjektive",
+            "sub": 0,
+            "next_sel": "#btnNextAdj",
+            "pool_expr": "(window.GERMAN_P3_DATA?.adjektive?.words || []).length",
+            "key_expr": """() => {
+                const img = document.querySelector('#exercisePanel img.ex-img')?.getAttribute('src') || '';
+                const hint = (Array.from(document.querySelectorAll('#exercisePanel p')).find(p => p.textContent.includes('Suggerimento:'))?.textContent || '').trim();
+                return img + '|' + hint;
+            }""",
+            "min_unique": 15,
+        },
+        {
+            "label": "Rechtschreiben St/Sp (Ex 6.1)",
+            "tab": "rechtschreiben",
+            "sub": 0,
+            "next_sel": "#btnNextStSp",
+            "pool_expr": "(window.GERMAN_P3_DATA?.rechtschreiben?.stSpWords || []).length",
+            "key_expr": """() => {
+                const img = document.querySelector('#exercisePanel img.ex-img')?.getAttribute('src') || '';
+                const it = (Array.from(document.querySelectorAll('#exercisePanel p')).find(p => !p.classList.contains('ex-instruction'))?.textContent || '').trim();
+                return img + '|' + it;
+            }""",
+            "min_unique": 15,
+        },
+        {
+            "label": "Rechtschreiben i/ie (Ex 6.2)",
+            "tab": "rechtschreiben",
+            "sub": 1,
+            "next_sel": "#btnNextIe",
+            "pool_expr": "(window.GERMAN_P3_DATA?.rechtschreiben?.ieWords || []).length",
+            "key_expr": """() => {
+                const masked = document.querySelector('#exercisePanel .ex-word-big')?.textContent?.trim() || '';
+                const img = document.querySelector('#exercisePanel img.ex-img')?.getAttribute('src') || '';
+                return masked + '|' + img;
+            }""",
+            "min_unique": 15,
+        },
+    ]
+
+    for spec in specs:
+        orders: list[tuple[str, ...]] = []
+        sets: list[frozenset[str]] = []
+        all_seen: set[str] = set()
+        pool_size = 0
+
+        for _ in range(runs):
+            open_exam(page, base_url, spec["tab"], sub_index=spec["sub"])
+            if pool_size == 0:
+                pool_size = int(page.evaluate(f"() => {spec['pool_expr']}"))
+            _, fixed_total, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+            if fixed_total != 10:
+                raise AssertionError(f"Variabilità {spec['label']}: atteso 10 domande fisse, trovato {fixed_total}")
+
+            run_keys: list[str] = []
+            for q_idx in range(1, fixed_total + 1):
+                k = page.evaluate(spec["key_expr"])
+                run_keys.append(k)
+                if q_idx < fixed_total:
+                    page.locator(spec["next_sel"]).click()
+
+            if len(set(run_keys)) != fixed_total:
+                raise AssertionError(f"Duplicati in un singolo run di {spec['label']}: {run_keys}")
+            orders.append(tuple(run_keys))
+            sets.append(frozenset(run_keys))
+            all_seen.update(run_keys)
+
+        distinct_orders = len(set(orders))
+        distinct_sets = len(set(sets))
+        unique_total = len(all_seen)
+
+        print(
+            f"  → {spec['label']}: coperti {unique_total}/{pool_size} unici "
+            f"| {distinct_orders}/{runs} ordini diversi | {distinct_sets}/{runs} set diversi ✅"
+        )
+        if unique_total < min(spec["min_unique"], pool_size):
+            raise AssertionError(
+                f"Variabilità insufficiente in {spec['label']}: coperti solo {unique_total}/{pool_size} "
+                f"(atteso >= {min(spec['min_unique'], pool_size)})!"
+            )
+        if distinct_orders < 8:
+            raise AssertionError(
+                f"Ordini troppo ripetitivi in {spec['label']}: solo {distinct_orders}/{runs} ordini diversi!"
+            )
+        if pool_size > 12 and distinct_sets < 6:
+            raise AssertionError(
+                f"Set di domande troppo ripetitivi in {spec['label']}: solo {distinct_sets}/{runs} set diversi!"
+            )
+
+
+EXAMS = {
+    "adjektive": run_exam_adjektive,
+    "stsp": run_exam_rechtschreiben_stsp,
+    "ie": run_exam_rechtschreiben_ie,
+    "endings": run_exam_rechtschreiben_endings,
+    "abc": run_exam_abc,
+    "silben": run_exam_silben,
+    "artikel": run_exam_artikel,
+    "satzarten": run_exam_satzarten,
+    "lesetraining": run_exam_lesetraining,
+}
+
+DEFAULT_EXAM_ORDER = [
+    "adjektive",
+    "stsp",
+    "ie",
+    "endings",
+    "abc",
+    "silben",
+    "artikel",
+    "satzarten",
+    "lesetraining",
+]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Slinguazzo E2E Playability & Integration Tests")
+    parser.add_argument("--base-url", default="", help="Use an existing server URL instead of ephemeral server")
+    parser.add_argument("--exam", choices=sorted(EXAMS.keys()), help="Run a single specific exam")
+    parser.add_argument("--random", action="store_true", help="Pick 1 random German P3 exam and run it live")
+    parser.add_argument("--skip-variability", action="store_true", help="Skip 10-run variability check")
+    args = parser.parse_args()
+
+    server: ThreadedTCPServer | None = None
+    if args.base_url:
+        base_url = args.base_url.rstrip("/")
+    else:
+        server, base_url = start_ephemeral_server(ROOT_DIR)
+
+    started = time.time()
+    page_errors: list[str] = []
+
+    try:
+        with sync_playwright() as p:
+            browser = launch_browser(p)
+            context = browser.new_context(viewport={"width": 1280, "height": 900})
+            context.add_init_script(
+                f"window.PUFFINLOGIN_ENV = Object.assign({{}}, window.PUFFINLOGIN_ENV || {{}}, {{ apiUrl: '{CLOUD_API_URL}' }});"
+            )
+            page = context.new_page()
+            page.on("pageerror", lambda err: page_errors.append(str(err)))
+            capture = FirestoreScoreCapture(page)
+
+            audit_hub_and_standalone_shell(page, base_url, page_errors)
+
+            if args.random:
+                chosen_key = random.choice(DEFAULT_EXAM_ORDER)
+                print(f"\n🎯 [--random] Esame scelto a caso: {chosen_key}")
+                EXAMS[chosen_key](page, base_url, capture)
+            elif args.exam:
+                EXAMS[args.exam](page, base_url, capture)
+            else:
+                for key in DEFAULT_EXAM_ORDER:
+                    EXAMS[key](page, base_url, capture)
+                if not args.skip_variability:
+                    run_variability_check(page, base_url, runs=10)
+
+            if page_errors:
+                raise AssertionError(f"Errori JS (pageerror) rilevati durante l'esecuzione: {page_errors}")
+
+            browser.close()
+
+        elapsed = time.time() - started
+        print(f"\n✅ TUTTI I TEST DI INTEGRAZIONE SLINGUAZZO SUPERATI IN {elapsed:.1f}s! (0 pageerrors, 0 spoiler, 0 duplicati)")
+        return 0
+    except Exception as exc:
+        print(f"\n❌ INTEGRATION TEST FALLITO: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        if server is not None:
+            server.shutdown()
+            server.server_close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

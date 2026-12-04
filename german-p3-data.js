@@ -687,6 +687,7 @@
   // MODULE 5: ADJEKTIVE & GEGENSÄTZE (Page 5 right — Trainingsheft P3)
   // =========================================================================
   const adjektiveWordsRaw = [
+    // 12 exact PDF adjectives
     { word: 'wild', it: 'selvatico', hint: 'Come un leopardo nella savana!', emoji: '🐆', img: 'images/de/p3/wild.jpg' },
     { word: 'witzig', it: 'divertente / buffo', hint: 'Come un pagliaccio che fa ridere!', emoji: '🤡', img: 'images/de/p3/witzig.jpg' },
     { word: 'kalt', it: 'freddo', hint: 'Come un gelato ghiacciato!', emoji: '🍨', img: 'images/de/p3/kalt.jpg' },
@@ -698,7 +699,16 @@
     { word: 'warm', it: 'caldo', hint: 'Come un berretto di lana d\'inverno!', emoji: '🧶', img: 'images/de/p3/warm.jpg' },
     { word: 'fröhlich', it: 'allegro / felice', hint: 'Una bimba con un grande sorriso!', emoji: '😄', img: 'images/de/p3/froehlich.jpg' },
     { word: 'rund', it: 'rotondo', hint: 'Come un pallone da calcio!', emoji: '⚽', img: 'images/de/p3/rund.jpg' },
-    { word: 'bunt', it: 'colorato', hint: 'Come un arcobaleno pieno di colori!', emoji: '🌈', img: 'images/de/p3/bunt.jpg' }
+    { word: 'bunt', it: 'colorato', hint: 'Come un arcobaleno pieno di colori!', emoji: '🌈', img: 'images/de/p3/bunt.jpg' },
+    // 8 expanded P3 adjectives for rich 10-run exam variability (all existing Pixar images)
+    { word: 'groß', it: 'grande', hint: 'Come un enorme elefante nella savana!', emoji: '🐘', img: 'images/de/der-elefant.jpg' },
+    { word: 'klein', it: 'piccolo', hint: 'Come un topolino piccolissimo!', emoji: '🐭', img: 'images/de/die-maus.jpg' },
+    { word: 'stark', it: 'forte', hint: 'Come un orso potentissimo nel bosco!', emoji: '🐻', img: 'images/de/der-baer.jpg' },
+    { word: 'süß', it: 'dolce / carino', hint: 'Come un gattino tenero e coccoloso!', emoji: '🐱', img: 'images/de/die-katze.jpg' },
+    { word: 'rot', it: 'rosso', hint: 'Il colore brillante di una mela matura!', emoji: '🍎', img: 'images/de/der-apfel.jpg' },
+    { word: 'grün', it: 'verde', hint: 'Il colore di una rana nello stagno!', emoji: '🐸', img: 'images/de/der-frosch.jpg' },
+    { word: 'schlau', it: 'furbo / astuto', hint: 'Come una volpe intelligente nel bosco!', emoji: '🦊', img: 'images/de/der-fuchs.jpg' },
+    { word: 'hoch', it: 'alto', hint: 'Come il collo lunghissimo di una giraffa!', emoji: '🦒', img: 'images/de/die-giraffe.jpg' }
   ];
 
   const nounPhrasesRaw = [
@@ -934,6 +944,87 @@
       it: 'la sedia',
       emoji: '🪑',
       img: 'images/une-chaise.jpg'
+    },
+    // Expanded pool for rich 10-run variability & balanced St (7) / Sp (7) / none (6)
+    {
+      word: 'Stiefel',
+      category: 'st',
+      trap: 'St',
+      highlightIndices: [0, 1],
+      note: 'Inizia con St (si legge Scht)!',
+      it: 'lo stivale',
+      emoji: '🥾',
+      img: 'images/de/p3/stiefel.jpg'
+    },
+    {
+      word: 'Monster',
+      category: 'st',
+      trap: 'st',
+      highlightIndices: [3, 4],
+      note: 'Contiene "st" dentro Mon-ster!',
+      it: 'il mostro',
+      emoji: '👾',
+      img: 'images/de/p3/monster.jpg'
+    },
+    {
+      word: 'Fenster',
+      category: 'st',
+      trap: 'st',
+      highlightIndices: [3, 4],
+      note: 'Contiene "st" dentro Fen-ster!',
+      it: 'la finestra',
+      emoji: '🪟',
+      img: 'images/une-fenetre.jpg'
+    },
+    {
+      word: 'Schule',
+      category: 'none',
+      trap: null,
+      highlightIndices: [],
+      note: 'Trappola Sch-! Inizia con Sch, nessun St o Sp!',
+      it: 'la scuola',
+      emoji: '🏫',
+      img: 'images/de/p3/schule.jpg'
+    },
+    {
+      word: 'Schaf',
+      category: 'none',
+      trap: null,
+      highlightIndices: [],
+      note: 'Trappola Sch-! Schaf si scrive con Sch, non St/Sp!',
+      it: 'la pecora',
+      emoji: '🐑',
+      img: 'images/de/das-schaf.jpg'
+    },
+    {
+      word: 'Sonne',
+      category: 'none',
+      trap: null,
+      highlightIndices: [],
+      note: 'Trappola S-! Sonne inizia con S dolce, nessun St o Sp!',
+      it: 'il sole',
+      emoji: '☀️',
+      img: 'images/de/die-sonne.jpg'
+    },
+    {
+      word: 'Schiff',
+      category: 'none',
+      trap: null,
+      highlightIndices: [],
+      note: 'Trappola Sch-! Schiff inizia con Sch, nessun St o Sp!',
+      it: 'la nave',
+      emoji: '⛵',
+      img: 'images/de/p3/schiff.jpg'
+    },
+    {
+      word: 'Schnecke',
+      category: 'none',
+      trap: null,
+      highlightIndices: [],
+      note: 'Trappola Sch-! Schnecke inizia con Sch, non St/Sp!',
+      it: 'la lumaca',
+      emoji: '🐌',
+      img: 'images/de/die-schnecke.jpg'
     }
   ];
 
@@ -1098,6 +1189,46 @@
       emoji: '🧒',
       img: 'images/de/das-kind.jpg',
       ruleHint: 'La i in Kind è corta (davanti a nd) → sempre solo i!'
+    },
+    {
+      word: 'Spiegel',
+      displayBefore: 'Sp',
+      displayAfter: 'gel',
+      answer: 'ie',
+      it: 'lo specchio',
+      emoji: '🪞',
+      img: 'images/de/p3/spiegel.jpg',
+      ruleHint: 'La i in Spiiiegel è lunga → si scrive ie!'
+    },
+    {
+      word: 'Pinguin',
+      displayBefore: 'P',
+      displayAfter: 'nguin',
+      answer: 'i',
+      it: 'il pinguino',
+      emoji: '🐧',
+      img: 'images/de/der-pinguin.jpg',
+      ruleHint: 'La i in Pinguin è corta (davanti a ng) → sempre solo i!'
+    },
+    {
+      word: 'Schnabeltier',
+      displayBefore: 'Schnabelt',
+      displayAfter: 'r',
+      answer: 'ie',
+      it: 'l\'ornitorinco',
+      emoji: '🦫',
+      img: 'images/de/p3/schnabeltier-win.jpg',
+      ruleHint: 'In Schnabeltiiier (Tier = animale) la i è lunga → si scrive ie!'
+    },
+    {
+      word: 'Pilz',
+      displayBefore: 'P',
+      displayAfter: 'lz',
+      answer: 'i',
+      it: 'il fungo',
+      emoji: '🍄',
+      img: 'images/de/der-pilz.jpg',
+      ruleHint: 'La i in Pilz è corta (davanti a lz) → sempre solo i!'
     }
   ];
 
@@ -1115,7 +1246,10 @@
     { word: 'singen', stem: 'sing', ending: 'en', bonus: true, it: 'cantare', emoji: '🎵', img: null },
     { word: 'Mantel', stem: 'Mant', ending: 'el', bonus: true, it: 'il cappotto', emoji: '🧥', img: null },
     { word: 'Teller', stem: 'Tell', ending: 'er', bonus: true, it: 'il piatto', emoji: '🍽️', img: null },
-    { word: 'spielen', stem: 'spiel', ending: 'en', bonus: true, it: 'giocare', emoji: '🎲', img: null }
+    { word: 'spielen', stem: 'spiel', ending: 'en', bonus: true, it: 'giocare', emoji: '🎲', img: null },
+    { word: 'Vogel', stem: 'Vog', ending: 'el', bonus: true, it: 'l\'uccello', emoji: '🐦', img: 'images/de/der-vogel.jpg' },
+    { word: 'Tiger', stem: 'Tig', ending: 'er', bonus: true, it: 'la tigre', emoji: '🐯', img: 'images/de/der-tiger.jpg' },
+    { word: 'schwimmen', stem: 'schwimm', ending: 'en', bonus: true, it: 'nuotare', emoji: '🏊', img: null }
   ];
 
   const rechtschreiben = {

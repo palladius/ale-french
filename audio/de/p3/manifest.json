@@ -1883,7 +1883,115 @@
       "voiceName": "Aoede",
       "createdAt": "2026-12-03T06:47:33.336Z",
       "sha256": "43c5240c7896130e5495f08f51b5a9cf0477dc5a572d614dd7b8614ff452fe7b"
+    },
+    "stark": {
+      "slug": "stark",
+      "text": "stark",
+      "file": "audio/de/p3/stark.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-04T07:32:04.136Z",
+      "sha256": "f603674a913dac1e420a808512aaf936f36d6fdc61aba90b62c9373630fd4e5f"
+    },
+    "suess": {
+      "slug": "suess",
+      "text": "süß",
+      "file": "audio/de/p3/suess.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-04T07:32:04.343Z",
+      "sha256": "8c1572871c454be67231f51cf147d8d6d120020bf01a381443266d607b45b82e"
+    },
+    "rot": {
+      "slug": "rot",
+      "text": "rot",
+      "file": "audio/de/p3/rot.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-04T07:32:04.558Z",
+      "sha256": "69017d0fc921b4b8495fe11f1e5542fb7a8499374f1b376c31765490ca6b6db3"
+    },
+    "schaf": {
+      "slug": "schaf",
+      "text": "Schaf",
+      "file": "audio/de/p3/schaf.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-04T07:32:04.685Z",
+      "sha256": "29d66b7fa5a269c5044ea2e680298be0a99642fa61462c25c9193c472a4b076b"
+    },
+    "gruen": {
+      "slug": "gruen",
+      "text": "grün",
+      "file": "audio/de/p3/gruen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-04T07:32:04.769Z",
+      "sha256": "7cfb223c7fd5ea7caa7a0afbbb1583b3a3458e6e2d7a569f1651971a38330d09"
+    },
+    "schlau": {
+      "slug": "schlau",
+      "text": "schlau",
+      "file": "audio/de/p3/schlau.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-04T07:32:04.872Z",
+      "sha256": "354671e76240c27a29af6193864b5bb57a4b3b2f260c93c1cb78a18d96ea22a8"
+    },
+    "sonne": {
+      "slug": "sonne",
+      "text": "Sonne",
+      "file": "audio/de/p3/sonne.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-04T07:32:06.641Z",
+      "sha256": "a1bc791e2c2ae37ff3beb4fb07c6027028d2415062b5c5a4947c1541550cc36e"
+    },
+    "schnecke": {
+      "slug": "schnecke",
+      "text": "Schnecke",
+      "file": "audio/de/p3/schnecke.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-04T07:32:06.735Z",
+      "sha256": "a1efd51b449ff9ccfa606e72d44a45a838ba754343fb4582f93479f2e3bca597"
+    },
+    "pilz": {
+      "slug": "pilz",
+      "text": "Pilz",
+      "file": "audio/de/p3/pilz.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-04T07:32:06.976Z",
+      "sha256": "4e4fa1d9978b617b483becc509663771085b6750909dd1816b9413bed58a8875"
+    },
+    "pinguin": {
+      "slug": "pinguin",
+      "text": "Pinguin",
+      "file": "audio/de/p3/pinguin.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-04T07:32:07.105Z",
+      "sha256": "97a9d58f335f48b46cc860db8afbcc560c7f0484809eb2612c1d6d434a430559"
+    },
+    "vogel": {
+      "slug": "vogel",
+      "text": "Vogel",
+      "file": "audio/de/p3/vogel.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-04T07:32:07.379Z",
+      "sha256": "189a75822cf6b081123d970aa58aeaa2f96757ddddf6a3aab18fef4ba9f84bb5"
+    },
+    "schwimmen": {
+      "slug": "schwimmen",
+      "text": "schwimmen",
+      "file": "audio/de/p3/schwimmen.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-04T07:32:07.478Z",
+      "sha256": "158696749379778ba0458fa9ab9da28b7e771967c46e62e1389c2a560e30ea65"
     }
   },
-  "updatedAt": "2026-12-03T06:47:33.336Z"
+  "updatedAt": "2026-12-04T07:32:07.479Z"
 }

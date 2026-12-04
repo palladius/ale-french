@@ -1064,7 +1064,6 @@
     <div class="standalone-bar" id="standaloneBar" aria-label="Navigazione esercizio singolo">
       <div class="standalone-links">
         <a href="index.html?lang=de" class="standalone-pill">← Torna agli Esercizi DE</a>
-        <a href="german-p3.html" class="standalone-pill" id="btnOpenFullQuest">🗺️ Apri tutta la Quest (7 Tappe)</a>
       </div>
       <div class="mode-switch" role="group" aria-label="Modalità gioco o esame">
         <button type="button" class="mode-btn active" id="btnStandalonePlay">🎮 Scopri &amp; Gioca</button>
@@ -1151,10 +1150,11 @@
       const state = {
         tab: validTab,
         mode: qs.get('mode') === 'exam' ? 'exam' : 'play',
-        standalone: qs.get('standalone') === '1',
+        standalone: true,
         subIndex: 0,
         qIndex: 0,
         silbenOrderMode: false,
+        decks: {},
         ieDeck: null,
         progress: loadQuestProgress(),
         exam: resetExamState(),
@@ -1165,6 +1165,53 @@
         memorySelected: null,
         memoryMatched: new Set()
       };
+
+      const EXAM_LEN = 10;
+
+      function buildUniqueDeck(items, keyFn, { shuffle = true } = {}) {
+        const list = Array.isArray(items) ? items : [];
+        const seen = new Set();
+        const unique = [];
+        const getKey = typeof keyFn === 'function'
+          ? keyFn
+          : (it) => String(it && (it.id || it.word || it.target || it.text || it.fullText || it.type || JSON.stringify(it)));
+        for (const it of list) {
+          const k = getKey(it);
+          if (!seen.has(k)) {
+            seen.add(k);
+            unique.push(it);
+          }
+        }
+        if (shuffle) {
+          for (let i = unique.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [unique[i], unique[j]] = [unique[j], unique[i]];
+          }
+        }
+        return unique;
+      }
+
+      function getExerciseDeck(deckKey, items, keyFn, opts = {}) {
+        if (!state.decks[deckKey]) {
+          let built = typeof opts.customBuilder === 'function'
+            ? opts.customBuilder(items)
+            : buildUniqueDeck(items, keyFn, opts);
+          if (state.mode === 'exam' && !opts.keepFullLength) {
+            built = built.slice(0, Math.min(EXAM_LEN, built.length));
+          }
+          state.decks[deckKey] = built;
+        }
+        return state.decks[deckKey];
+      }
+
+      function pickDistractors(allItems, currentValue, count, getValue = (x) => x.word) {
+        const pool = buildUniqueDeck(
+          (allItems || []).filter((x) => getValue(x) !== currentValue),
+          getValue,
+          { shuffle: true }
+        );
+        return pool.slice(0, count).map(getValue);
+      }
 
       function shuffleIeWords(words) {
         const list = Array.isArray(words) ? [...words] : [];
@@ -1209,16 +1256,19 @@
         return out;
       }
 
-      function resetExamState() {
+      function resetExamState(deckLen = 0) {
         return {
+          playId: `play_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           startedAt: new Date().toISOString(),
+          deckLen: deckLen || 0,
           points: 0,
           correct: 0,
           total: 0,
           penaltyCount: 0,
           rightAnswers: [],
           wrongAnswers: [],
-          submitted: false
+          submitted: false,
+          submittedScoreId: null
         };
       }
 
@@ -1363,9 +1413,30 @@
         const stars = pct >= 90 ? 3 : (pct >= 70 ? 2 : 1);
         markStageProgress(stageId, stars);
 
+        const examSnapshot = {
+          playId: state.exam.playId,
+          stage: stageId,
+          subIndex: state.subIndex,
+          score: state.exam.points,
+          correct: state.exam.correct,
+          total: state.exam.deckLen || state.exam.total,
+          rightAnswers: [...state.exam.rightAnswers],
+          wrongAnswers: [...state.exam.wrongAnswers],
+          submittedScoreId: null
+        };
+        window.__SLINGUAZZO_LAST_EXAM = examSnapshot;
+
         if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
           try {
-            window.PuffinLogin.submitScore({
+            const curUser = (typeof window.PuffinLogin.getCurrentUser === 'function' && window.PuffinLogin.getCurrentUser()) || null;
+            const userStr = typeof curUser === 'string'
+              ? curUser
+              : String((curUser && (curUser.guest_name || curUser.username || curUser.name || curUser.id)) || '');
+            const isBot = Boolean(
+              (curUser && typeof curUser === 'object' && curUser.role === 'bot')
+              || /bot/i.test(userStr)
+            );
+            const res = window.PuffinLogin.submitScore({
               appId: 'ale-french',
               score: state.exam.points,
               mode: `deutsch-p3-${stageId}`,
@@ -1373,32 +1444,117 @@
               ended_at: endedIso,
               duration_sec: durationSec,
               extra: {
+                play_id: state.exam.playId,
+                is_bot: isBot,
                 language: 'de',
                 stage: stageId,
+                sub_index: state.subIndex,
                 app_version: window.ALE_FRENCH_VERSION || '2.1.0',
                 correct: state.exam.correct,
-                total: state.exam.total,
+                total: state.exam.deckLen || state.exam.total,
                 penalty_count: state.exam.penaltyCount,
                 right_answers: state.exam.rightAnswers,
                 wrong_answers: state.exam.wrongAnswers
               }
             });
+            if (res && typeof res.then === 'function') {
+              res.then((data) => {
+                const sid = data && (data.id || data.score_id || data.scoreId || (data.score && data.score.id));
+                if (sid) {
+                  state.exam.submittedScoreId = sid;
+                  examSnapshot.submittedScoreId = sid;
+                }
+              }).catch(() => {});
+            }
           } catch (_) {}
         }
       }
 
-      function updateExamHud() {
+      function updateExamHud(explicitDeckLen) {
         const hud = document.getElementById('examHud');
+        const completeBtn = document.getElementById('btnCompleteStage');
+        if (completeBtn) completeBtn.style.display = state.mode === 'exam' ? 'none' : '';
+        if (typeof explicitDeckLen === 'number' && explicitDeckLen > 0) {
+          state.exam.deckLen = explicitDeckLen;
+        }
         if (state.mode !== 'exam') {
           hud.style.display = 'none';
           return;
         }
         hud.style.display = 'flex';
+        const deckLen = state.exam.deckLen || Math.max(1, state.exam.total);
+        const curNum = Math.min(state.qIndex + 1, deckLen);
         document.getElementById('examHudScore').textContent = `⭐ Punti: ${state.exam.points}`;
-        document.getElementById('examHudProgress').textContent = `Risposte: ${state.exam.correct}/${state.exam.total}`;
+        document.getElementById('examHudProgress').textContent = `Domanda ${curNum} / ${deckLen} · ✅ Giuste: ${state.exam.correct}`;
         document.getElementById('examHudPenalty').textContent = state.exam.penaltyCount > 0
           ? `⚠️ Aiuto A–Z usato ${state.exam.penaltyCount}× (-30%)`
           : '🎯 Modalità Esame Medaglia';
+      }
+
+      function renderRoundComplete(panel, deckLen, extraHtml = '') {
+        clearAutoAdvance();
+        const total = deckLen || state.exam.deckLen || Math.max(1, state.exam.total);
+        const correct = state.mode === 'exam' ? state.exam.correct : total;
+        const pct = Math.round((correct / Math.max(1, total)) * 100);
+        const medal = pct >= 90 ? '🥇 Oro' : (pct >= 70 ? '🥈 Argento' : '🥉 Bronzo');
+        const stars = pct >= 90 ? 3 : (pct >= 70 ? 2 : 1);
+
+        if (state.mode === 'exam') {
+          submitP3ExamScore(state.tab);
+        } else {
+          markStageProgress(state.tab, stars);
+        }
+
+        const mistakesHtml = state.mode === 'exam' && state.exam.wrongAnswers.length > 0
+          ? `<div style="text-align:left;background:#fff1f2;border:2px solid #fecdd3;border-radius:14px;padding:12px 16px;width:100%;max-width:480px">
+              <strong style="color:#be123c">📝 Da ripassare (${state.exam.wrongAnswers.length}):</strong>
+              <ul style="margin:6px 0 0 18px;color:#881337;font-size:0.9rem">
+                ${state.exam.wrongAnswers.map((m) => `<li><strong>${m.expected}</strong> (avevi scelto: ${m.chosen})</li>`).join('')}
+              </ul>
+            </div>`
+          : '';
+
+        const subs = SUB_EXERCISES[state.tab] || [];
+        const hasNextSub = state.subIndex + 1 < subs.length;
+
+        panel.innerHTML = `
+          <div class="win-card" id="roundCompleteCard">
+            <h3 style="color:#15803d;font-size:1.55rem">🏆 ${state.mode === 'exam' ? 'Esame Completato!' : 'Allenamento Completato!'}</h3>
+            <div style="font-size:2rem;font-weight:700">${medal}</div>
+            <p style="font-size:1.15rem;font-weight:700;color:#0f172a">
+              Risultato: <strong>${correct} / ${total}</strong> (${pct}%)${state.mode === 'exam' ? ` · ⭐ ${state.exam.points} punti` : ''}
+            </p>
+            ${extraHtml}
+            ${mistakesHtml}
+            <div class="choices-row" style="margin-top:6px">
+              <button type="button" class="btn btn-confirm" id="btnRetryRound">🔄 Riprova (nuovo ordine)</button>
+              ${hasNextSub ? '<button type="button" class="btn btn-primary" id="btnNextSubExercise">Prossimo esercizio →</button>' : '<a href="index.html?lang=de" class="btn btn-primary" style="text-decoration:none">🏠 Torna agli Esercizi DE</a>'}
+            </div>
+          </div>
+        `;
+
+        panel.querySelector('#btnRetryRound').addEventListener('click', () => {
+          const dk = `${state.tab}:${state.subIndex}`;
+          delete state.decks[dk];
+          state.qIndex = 0;
+          state.cipherUnlocked = new Set();
+          state.memorySelected = null;
+          state.memoryMatched = new Set();
+          state.exam = resetExamState();
+          hideFeedback();
+          renderCurrentStage();
+        });
+
+        const nextSubBtn = panel.querySelector('#btnNextSubExercise');
+        if (nextSubBtn) {
+          nextSubBtn.addEventListener('click', () => {
+            state.subIndex += 1;
+            state.qIndex = 0;
+            state.exam = resetExamState();
+            hideFeedback();
+            renderCurrentStage();
+          });
+        }
       }
 
       // Reusable Pointer-Events Touch + Mouse Drag-and-Drop Swap (plus Tap-to-Swap)
@@ -1529,9 +1685,12 @@
       }
 
       function selectStage(stageId) {
+        clearAutoAdvance();
         state.tab = stageId;
         state.subIndex = 0;
         state.qIndex = 0;
+        state.decks = {};
+        state.cipherUnlocked = new Set();
         state.helperUsedThisQ = false;
         state.selectedSwapIdx = null;
         state.memorySelected = null;
@@ -1548,15 +1707,39 @@
         abc: ['Ex 2.1 Vicini di Lettera', 'Ex 2.2 Sequenze Mancanti', 'Ex 2.3 Ordina 4 Card (Drag & Drop)'],
         satzarten: ['Ex 3.1 Regola & Segno', 'Ex 3.2 Metti . ? !', 'Ex 3.3 Costruttore Frasi (Drag & Drop)'],
         'artikel-cases': ['Ex 4.1 der/die/das & ein/eine', 'Ex 4.2 Frasi da Fiaba (ein/eine/einen/einem)'],
-        adjektive: ['Ex 5.1 12 Aggettivi Illustrati', 'Ex 5.2 Completa le 6 Frasi', 'Ex 5.3 Memory Contrari (Gegensätze)'],
+        adjektive: ['Ex 5.1 Aggettivi Illustrati', 'Ex 5.2 Completa le 6 Frasi', 'Ex 5.3 Memory Contrari (Gegensätze)'],
         rechtschreiben: ['Ex 6.1 Caccia St/Sp', 'Ex 6.2 Parola con ie', 'Ex 6.3 Finali -en/-er/-el'],
         lesetraining: ['Ex 7.1 Codice SCHNABELTIER', 'Ex 7.2 Scena Autunnale']
       };
 
       let activeExKeydown = null;
       let autoCheckTimer = null;
+      let autoAdvanceTimer = null;
+
+      function clearAutoAdvance() {
+        if (autoAdvanceTimer) {
+          clearTimeout(autoAdvanceTimer);
+          autoAdvanceTimer = null;
+        }
+      }
+
+      function scheduleAutoAdvance(fn, delayMs = 1100) {
+        clearAutoAdvance();
+        autoAdvanceTimer = setTimeout(() => {
+          autoAdvanceTimer = null;
+          fn();
+        }, delayMs);
+      }
+
+      function advanceNextQuestion() {
+        clearAutoAdvance();
+        state.qIndex += 1;
+        hideFeedback();
+        renderCurrentStage();
+      }
 
       function clearExListeners() {
+        clearAutoAdvance();
         if (activeExKeydown) {
           window.removeEventListener('keydown', activeExKeydown);
           activeExKeydown = null;
@@ -1584,6 +1767,7 @@
             state.qIndex = 0;
             state.helperUsedThisQ = false;
             state.selectedSwapIdx = null;
+            state.exam = resetExamState();
             hideFeedback();
             renderCurrentStage();
           });
@@ -1611,16 +1795,18 @@
       function renderSilben(panel) {
         const mod = DATA.silben || {};
         if (state.subIndex === 0) {
-          const words = (mod.arcWords || []).filter((w) => (w.syllables || []).length >= 2);
-          const item = words[state.qIndex % Math.max(1, words.length)];
-          if (!item) return;
+          const validArc = (mod.arcWords || []).filter((w) => (w.syllables || []).length >= 2);
+          const words = getExerciseDeck('silben:0', validArc, (w) => w.id || w.word);
+          updateExamHud(words.length);
+          if (state.qIndex >= words.length) { renderRoundComplete(panel, words.length); return; }
+          const item = words[state.qIndex];
           const syllables = item.syllables || [item.word];
           const expectedCuts = computeSplitIndices(item);
           const chosenCuts = new Set();
           let verifiedOk = false;
+          let answered = false;
 
           if (!state.silbenOrderMode) {
-            // Mode A: Unsplit-Word Syllable Slicer (NO syllable count spoiler, real cut validation!)
             function buildSlicesFromCuts(word, cutsArr) {
               const sorted = [...cutsArr].sort((a, b) => a - b);
               const slices = [];
@@ -1643,7 +1829,7 @@
                 </div>
                 <p class="ex-instruction">
                   Tocca tra le lettere per <strong>tagliare la parola in sillabe</strong> (senza suggerimenti!), poi premi <strong>Verifica</strong>!
-                  (${(state.qIndex % words.length) + 1}/${words.length})
+                  (${state.qIndex + 1}/${words.length})
                 </p>
                 <img class="ex-img" src="${item.img}" alt="${item.word}" onerror="this.style.display='none'">
                 <p style="color:#475569;font-weight:600">${item.it || ''}</p>
@@ -1651,7 +1837,7 @@
                 <div class="slicer-strip" id="slicerStrip" aria-label="Taglia la parola in sillabe">
                   ${chars.map((ch, idx) => {
                     const cutBtn = idx < chars.length - 1
-                      ? `<button type="button" class="slicer-cut-btn ${chosenCuts.has(idx + 1) ? 'active' : ''}" data-cut-idx="${idx + 1}" title="Taglia qui" aria-label="Taglia dopo ${ch}">${chosenCuts.has(idx + 1) ? '✂️' : '·'}</button>`
+                      ? `<button type="button" class="slicer-cut-btn ${chosenCuts.has(idx + 1) ? 'active' : ''}" data-cut-idx="${idx + 1}" ${answered ? 'disabled' : ''} title="Taglia qui" aria-label="Taglia dopo ${ch}">${chosenCuts.has(idx + 1) ? '✂️' : '·'}</button>`
                       : '';
                     return `<span class="slicer-char">${verifiedOk ? highlightPhonicsHtml(ch) : ch}</span>${cutBtn}`;
                   }).join('')}
@@ -1667,8 +1853,8 @@
                   `).join('')}
                 </div>
                 <div class="choices-row">
-                  <button type="button" class="btn btn-confirm" id="btnVerifySilben">✓ Sì, sono convinto! / Verifica</button>
-                  <button type="button" class="btn" id="btnResetSilben">↺ Pulisci tagli</button>
+                  <button type="button" class="btn btn-confirm" id="btnVerifySilben" ${answered ? 'disabled' : ''}>✓ Sì, sono convinto! / Verifica</button>
+                  <button type="button" class="btn" id="btnResetSilben" ${answered ? 'disabled' : ''}>↺ Pulisci tagli</button>
                   <button type="button" class="btn btn-primary" id="btnNextSilben">Prossima parola →</button>
                 </div>
               `;
@@ -1681,6 +1867,7 @@
               panel.querySelector('#btnSpeakSilben').addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
               panel.querySelectorAll('[data-cut-idx]').forEach((btn) => {
                 btn.addEventListener('click', () => {
+                  if (answered) return;
                   const cut = Number(btn.dataset.cutIdx);
                   if (chosenCuts.has(cut)) chosenCuts.delete(cut);
                   else chosenCuts.add(cut);
@@ -1690,14 +1877,17 @@
                 });
               });
               panel.querySelector('#btnResetSilben').addEventListener('click', () => {
+                if (answered) return;
                 chosenCuts.clear();
                 verifiedOk = false;
                 hideFeedback();
                 drawSlicer();
               });
               panel.querySelector('#btnVerifySilben').addEventListener('click', () => {
+                if (answered) return;
                 const picked = Array.from(chosenCuts).sort((a, b) => a - b);
                 const ok = picked.length === expectedCuts.length && picked.every((v, i) => v === expectedCuts[i]);
+                if (state.mode === 'exam' || ok) answered = true;
                 recordAnswer(ok, syllables.join('-'), currentSlices.join('-'));
                 if (ok) {
                   verifiedOk = true;
@@ -1705,6 +1895,7 @@
                   playClapSequence(syllables.length);
                   drawSlicer();
                   showFeedback(true, `Bravissimo! <strong>${syllables.join(' · ')}</strong> è tagliata perfettamente (${syllables.length} sillabe)!`);
+                  scheduleAutoAdvance(advanceNextQuestion, 1100);
                 } else {
                   const hint = picked.length === 0
                     ? 'Devi cliccare tra le lettere per dividere almeno una sillaba!'
@@ -1713,23 +1904,17 @@
                       : (picked.length > expectedCuts.length
                         ? 'Hai fatto troppi tagli! Ogni sillaba deve avere almeno una vocale.'
                         : 'Il numero di tagli è giusto, ma controlla bene DOVE cade il taglio!'));
-                  showFeedback(false, `Non ancora! Hai tagliato <strong>${currentSlices.join(' - ')}</strong>. ${hint}`);
+                  if (answered) drawSlicer();
+                  showFeedback(false, `Non ancora! Hai tagliato <strong>${currentSlices.join(' - ')}</strong> (giusto: <strong>${syllables.join(' · ')}</strong>). ${hint}`);
+                  if (state.mode === 'exam') scheduleAutoAdvance(advanceNextQuestion, 1100);
                 }
               });
-              panel.querySelector('#btnNextSilben').addEventListener('click', () => {
-                state.qIndex += 1;
-                hideFeedback();
-                renderCurrentStage();
-              });
+              panel.querySelector('#btnNextSilben').addEventListener('click', advanceNextQuestion);
             }
             drawSlicer();
           } else {
-            // Mode B: Strict-Order Scrambled Syllable Builder (wrong order immediately triggers Red ✗!)
             const scrambled = [...syllables];
-            if (scrambled.length >= 2) {
-              // Deterministic non-identity rotation so it's NEVER already in order
-              scrambled.push(scrambled.shift());
-            }
+            if (scrambled.length >= 2) scrambled.push(scrambled.shift());
             let nextExpectedIdx = 0;
             const built = [];
             const usedIndices = new Set();
@@ -1742,7 +1927,7 @@
                 </div>
                 <p class="ex-instruction">
                   Tocca le sillabe <strong>nell'ordine esatto da sinistra a destra</strong>! Se sbagli ordine perdi il colpo!
-                  (${(state.qIndex % words.length) + 1}/${words.length})
+                  (${state.qIndex + 1}/${words.length})
                 </p>
                 <img class="ex-img" src="${item.img}" alt="${item.word}" onerror="this.style.display='none'">
                 <button type="button" class="btn btn-audio" id="btnSpeakSilbenOrd">🔊 Ascolta la parola</button>
@@ -1750,7 +1935,7 @@
                   ${built.length ? built.map((s) => `<span class="silben-order-tile" style="background:#dcfce7;border-color:#22c55e;color:#15803d">${highlightPhonicsHtml(s)}</span>`).join('') : '<span style="color:#64748b;font-weight:600">Tocca la prima sillaba...</span>'}
                 </div>
                 <div class="choices-row" id="silbenOrderBank">
-                  ${scrambled.map((s, idx) => `<button type="button" class="silben-order-tile" data-ord-idx="${idx}" ${usedIndices.has(idx) ? 'disabled' : ''}>${s}</button>`).join('')}
+                  ${scrambled.map((s, idx) => `<button type="button" class="silben-order-tile" data-ord-idx="${idx}" ${usedIndices.has(idx) || answered ? 'disabled' : ''}>${s}</button>`).join('')}
                 </div>
                 <div class="choices-row">
                   <button type="button" class="btn btn-primary" id="btnNextSilbenOrd">Prossima parola →</button>
@@ -1765,6 +1950,7 @@
               panel.querySelector('#btnSpeakSilbenOrd').addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
               panel.querySelectorAll('[data-ord-idx]').forEach((btn) => {
                 btn.addEventListener('click', () => {
+                  if (answered) return;
                   const idx = Number(btn.dataset.ordIdx);
                   const picked = scrambled[idx];
                   const expected = syllables[nextExpectedIdx];
@@ -1774,28 +1960,32 @@
                     nextExpectedIdx += 1;
                     playClapSequence(1);
                     if (nextExpectedIdx >= syllables.length) {
+                      answered = true;
                       recordAnswer(true, syllables.join('-'), built.join('-'));
                       playP3Audio(item.audioSlug || item.word, item.word);
                       showFeedback(true, `Perfetto! Hai ricostruito <strong>${syllables.join(' · ')}</strong> nell'ordine giusto!`);
+                      scheduleAutoAdvance(advanceNextQuestion, 1100);
                     } else {
                       hideFeedback();
                     }
                     drawOrderPuzzle();
                   } else {
+                    if (state.mode === 'exam') answered = true;
                     recordAnswer(false, expected, picked);
-                    showFeedback(false, `Sbagliato! <strong>${picked}</strong> non è la sillaba #${nextExpectedIdx + 1}. Ascolta bene e riprova!`);
+                    showFeedback(false, `Sbagliato! <strong>${picked}</strong> non è la sillaba #${nextExpectedIdx + 1}. Ascolta bene!`);
+                    if (state.mode === 'exam') {
+                      drawOrderPuzzle();
+                      scheduleAutoAdvance(advanceNextQuestion, 1100);
+                    }
                   }
                 });
               });
-              panel.querySelector('#btnNextSilbenOrd').addEventListener('click', () => {
-                state.qIndex += 1;
-                hideFeedback();
-                renderCurrentStage();
-              });
+              panel.querySelector('#btnNextSilbenOrd').addEventListener('click', advanceNextQuestion);
             }
             drawOrderPuzzle();
           }
         } else if (state.subIndex === 1) {
+          updateExamHud(1);
           const rule = mod.goldenRule || {
             answers: ['Vokal', 'Umlaut', 'Zwielaut'],
             distractors: ['Konsonant', 'Artikel', 'Punkt']
@@ -1803,6 +1993,7 @@
           const expectedList = rule.answers || rule.blanks || ['Vokal', 'Umlaut', 'Zwielaut'];
           const allChoices = [...expectedList, ...(rule.distractors || [])].sort((a, b) => a.localeCompare(b, 'de'));
           const chosen = [];
+          let answered = false;
           panel.innerHTML = `
             <p class="ex-instruction">Completa la <strong>Regola d'Oro delle Sillabe</strong> scegliendo i 3 elementi giusti!</p>
             <div style="font-size:1.2rem;line-height:1.8;max-width:680px;background:#f8fafc;padding:18px;border-radius:18px;border:2px solid #cbd5e1;">
@@ -1810,15 +2001,14 @@
             </div>
             <button type="button" class="btn btn-audio" id="btnSpeakGolden">🔊 Ascolta la regola</button>
             <div class="choices-row" id="grChoices">
-              ${allChoices.map((c) => `
-                <button type="button" class="btn" data-gr="${c}">${c}</button>
-              `).join('')}
+              ${allChoices.map((c) => `<button type="button" class="btn" data-gr="${c}">${c}</button>`).join('')}
             </div>
           `;
           panel.querySelector('#btnSpeakGolden').addEventListener('click', () => playP3Audio(rule.audioSlug || rule.fullText, rule.fullText));
           const expectedSet = new Set(expectedList.map((x) => x.toLowerCase()));
           panel.querySelectorAll('[data-gr]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (answered) return;
               const val = btn.dataset.gr;
               if (expectedSet.has(val.toLowerCase()) && !chosen.includes(val)) {
                 chosen.push(val);
@@ -1827,8 +2017,10 @@
                 btn.disabled = true;
                 btn.style.background = '#dcfce7';
                 if (chosen.length === 3) {
+                  answered = true;
                   recordAnswer(true, 'Regola d\'Oro Silben', chosen.join(', '));
                   showFeedback(true, 'Perfetto! In ogni sillaba c\'è sempre un <strong>Vokal</strong>, un <strong>Umlaut</strong> o un <strong>Zwielaut</strong>!');
+                  scheduleAutoAdvance(() => renderRoundComplete(panel, 1), 1100);
                 }
               } else {
                 recordAnswer(false, 'Vokal/Umlaut/Zwielaut', val);
@@ -1837,9 +2029,11 @@
             });
           });
         } else if (state.subIndex === 2) {
-          const list = mod.gridWords || [];
-          const item = list[state.qIndex % Math.max(1, list.length)];
-          if (!item) return;
+          const list = getExerciseDeck('silben:2', mod.gridWords || [], (w) => w.id || w.word);
+          updateExamHud(list.length);
+          if (state.qIndex >= list.length) { renderRoundComplete(panel, list.length); return; }
+          const item = list[state.qIndex];
+          let answered = false;
           const colors = [
             { n: 1, bg: '#dcfce7', fg: '#15803d', label: '1' },
             { n: 2, bg: '#dbeafe', fg: '#1d4ed8', label: '2' },
@@ -1848,7 +2042,7 @@
             { n: 5, bg: '#e7d3c2', fg: '#78350f', label: '5' }
           ];
           panel.innerHTML = `
-            <p class="ex-instruction">Quante sillabe ha questa parola? (${(state.qIndex % list.length) + 1}/${list.length})</p>
+            <p class="ex-instruction">Quante sillabe ha questa parola? (${state.qIndex + 1}/${list.length})</p>
             <div class="ex-word-big">${item.word}</div>
             <button type="button" class="btn btn-audio" id="btnSpeakGrid">🔊 Ascolta</button>
             <div class="choices-row">
@@ -1861,6 +2055,9 @@
           panel.querySelector('#btnSpeakGrid').addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
           panel.querySelectorAll('[data-cnt]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelectorAll('[data-cnt]').forEach((b) => { b.disabled = true; });
               const picked = Number(btn.dataset.cnt);
               const expected = item.count || (item.syllables ? item.syllables.length : 1);
               const ok = picked === expected;
@@ -1868,21 +2065,20 @@
               recordAnswer(ok, `${item.word} (${expected})`, String(picked));
               showFeedback(ok, ok
                 ? `Esatto! <strong>${(item.syllables || [item.word]).join('-')}</strong> ha <strong>${expected}</strong> sillabe!`
-                : `No, prova a battere le mani: <strong>${(item.syllables || [item.word]).join('-')}</strong> ha <strong>${expected}</strong> sillabe.`);
+                : `No, <strong>${(item.syllables || [item.word]).join('-')}</strong> ha <strong>${expected}</strong> sillabe.`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
           });
-          panel.querySelector('#btnNextGrid').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextGrid').addEventListener('click', advanceNextQuestion);
         } else {
-          const giants = mod.giantWords || [];
-          const item = giants[state.qIndex % Math.max(1, giants.length)];
-          if (!item) return;
+          const giants = getExerciseDeck('silben:3', mod.giantWords || [], (w) => w.id || w.word);
+          updateExamHud(giants.length);
+          if (state.qIndex >= giants.length) { renderRoundComplete(panel, giants.length); return; }
+          const item = giants[state.qIndex];
+          let answered = false;
           const syls = item.syllables || [item.word];
           panel.innerHTML = `
-            <p class="ex-instruction">Sfida Gigante da <strong>6 sillabe</strong>! Ascolta e batti le mani su tutte le 6 sillabe!</p>
+            <p class="ex-instruction">Sfida Gigante da <strong>6 sillabe</strong>! (${state.qIndex + 1}/${giants.length})</p>
             <div class="ex-word-big">${syls.join(' · ')}</div>
             <p style="color:#475569">${item.it || ''}</p>
             <div class="choices-row">
@@ -1893,15 +2089,15 @@
           `;
           panel.querySelector('#btnSpeakGiant').addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
           panel.querySelector('#btnClapGiant').addEventListener('click', () => {
+            if (answered) return;
+            answered = true;
+            panel.querySelector('#btnClapGiant').disabled = true;
             playClapSequence(6);
             recordAnswer(true, item.word, '6');
             showFeedback(true, `Fantastico! <strong>${item.word}</strong> ha ben 6 sillabe!`);
+            scheduleAutoAdvance(advanceNextQuestion, 1100);
           });
-          panel.querySelector('#btnNextGiant').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextGiant').addEventListener('click', advanceNextQuestion);
         }
       }
 
@@ -1911,9 +2107,10 @@
         const alphabet = mod.alphabet || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
         if (state.subIndex === 0) {
-          const list = mod.neighbors || [];
-          const item = list[state.qIndex % Math.max(1, list.length)];
-          if (!item) return;
+          const list = getExerciseDeck('abc:0', mod.neighbors || [], (n) => n.id || n.target || n.letter);
+          updateExamHud(list.length);
+          if (state.qIndex >= list.length) { renderRoundComplete(panel, list.length); return; }
+          const item = list[state.qIndex];
           const targetCh = item.target || item.letter || 'K';
           const prevCh = item.prev || item.before || 'J';
           const nextCh = item.next || item.after || 'L';
@@ -1923,10 +2120,10 @@
             ['Z', 'X', 'C', 'V', 'B', 'N', 'M', '⌫']
           ];
           state.helperUsedThisQ = false;
-          let gradedThisQ = false;
+          let answered = false;
 
           panel.innerHTML = `
-            <p class="ex-instruction">Digita (o tocca) la lettera prima e la lettera dopo! (${(state.qIndex % list.length) + 1}/${list.length})</p>
+            <p class="ex-instruction">Digita (o tocca) la lettera prima e la lettera dopo! (${state.qIndex + 1}/${list.length})</p>
             <div class="choices-row">
               <button type="button" class="btn" id="btnToggleAzHelper">🔤 Aiuto Alfabeto A–Z ${state.mode === 'exam' ? '<span class="penalty-badge">-30% punti</span>' : ''}</button>
             </div>
@@ -1955,11 +2152,14 @@
           const abcNext = panel.querySelector('#abcNext');
 
           function evaluateNeighbor() {
-            if (gradedThisQ) return;
+            if (answered) return;
             const b = (abcPrev.value || '').trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 1);
             const a = (abcNext.value || '').trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 1);
             if (!b || !a) return;
-            gradedThisQ = true;
+            answered = true;
+            abcPrev.disabled = true;
+            abcNext.disabled = true;
+            panel.querySelector('#btnCheckNeighbor').disabled = true;
             const ok = b === prevCh.toUpperCase() && a === nextCh.toUpperCase();
             const mult = state.helperUsedThisQ && state.mode === 'exam' ? 0.7 : 1;
             recordAnswer(ok, `${prevCh} ${targetCh} ${nextCh}`, `${b} ${targetCh} ${a}`, mult);
@@ -1967,12 +2167,13 @@
             showFeedback(ok, ok
               ? `Bravissimo! <strong>${prevCh} – ${targetCh} – ${nextCh}</strong>!${penMsg}`
               : `Quasi! I vicini di <strong>${targetCh}</strong> sono <strong>${prevCh}</strong> e <strong>${nextCh}</strong>.`);
+            scheduleAutoAdvance(advanceNextQuestion, 1100);
           }
 
           function fillLetter(rawChar) {
+            if (answered) return;
             const ch = String(rawChar || '').toUpperCase().replace(/[^A-Z]/g, '').slice(-1);
             if (!ch) return;
-            gradedThisQ = false;
             if (document.activeElement === abcNext || (abcPrev.value && !abcNext.value)) {
               abcNext.value = ch;
               abcNext.focus();
@@ -1987,7 +2188,7 @@
           }
 
           function handleBackspace() {
-            gradedThisQ = false;
+            if (answered) return;
             if (document.activeElement === abcNext) {
               if (abcNext.value) {
                 abcNext.value = '';
@@ -2005,16 +2206,16 @@
           }
 
           abcPrev.addEventListener('input', () => {
+            if (answered) return;
             const ch = abcPrev.value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1);
             abcPrev.value = ch;
-            gradedThisQ = false;
             if (ch) abcNext.focus();
           });
 
           abcNext.addEventListener('input', () => {
+            if (answered) return;
             const ch = abcNext.value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1);
             abcNext.value = ch;
-            gradedThisQ = false;
             if (ch && abcPrev.value) {
               if (autoCheckTimer) clearTimeout(autoCheckTimer);
               autoCheckTimer = setTimeout(evaluateNeighbor, 180);
@@ -2049,13 +2250,8 @@
               e.preventDefault();
               fillLetter(e.key);
             } else if (e.key === 'Enter') {
-              if (gradedThisQ) {
-                state.qIndex += 1;
-                hideFeedback();
-                renderCurrentStage();
-              } else {
-                evaluateNeighbor();
-              }
+              if (answered) advanceNextQuestion();
+              else evaluateNeighbor();
             }
           };
           window.addEventListener('keydown', activeExKeydown);
@@ -2078,29 +2274,21 @@
             }
           });
 
-          panel.querySelector('#btnCheckNeighbor').addEventListener('click', () => {
-            gradedThisQ = false;
-            evaluateNeighbor();
-          });
-
-          panel.querySelector('#btnNextNeighbor').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
-
-          // Immediate auto-focus on #abcPrev for zero-click keyboard flow!
+          panel.querySelector('#btnCheckNeighbor').addEventListener('click', evaluateNeighbor);
+          panel.querySelector('#btnNextNeighbor').addEventListener('click', advanceNextQuestion);
           setTimeout(() => { try { abcPrev.focus(); } catch (_) {} }, 0);
         } else if (state.subIndex === 1) {
-          const seqs = mod.sequences || [];
-          const item = seqs[state.qIndex % Math.max(1, seqs.length)];
-          if (!item) return;
+          const seqs = getExerciseDeck('abc:1', mod.sequences || [], (s) => s.id || s.label);
+          updateExamHud(seqs.length);
+          if (state.qIndex >= seqs.length) { renderRoundComplete(panel, seqs.length); return; }
+          const item = seqs[state.qIndex];
           const slots = item.slots || item.sequence || [];
           const answers = item.answers || item.missing || [];
+          let answered = false;
 
           let blankCounter = 0;
           panel.innerHTML = `
-            <p class="ex-instruction">Completa la sequenza alfabetica mancante! (${(state.qIndex % seqs.length) + 1}/${seqs.length})</p>
+            <p class="ex-instruction">Completa la sequenza alfabetica mancante! (${state.qIndex + 1}/${seqs.length})</p>
             <div class="choices-row" style="align-items:center">
               ${slots.map((s) => {
                 if (s === '_' || s === null || s === '') {
@@ -2116,6 +2304,9 @@
             </div>
           `;
           panel.querySelector('#btnCheckSeq').addEventListener('click', () => {
+            if (answered) return;
+            answered = true;
+            panel.querySelector('#btnCheckSeq').disabled = true;
             const inputs = Array.from(panel.querySelectorAll('[data-seq-blank]')).map((el) => el.value.trim().toLowerCase());
             const expected = answers.map((a) => String(a).toLowerCase());
             const ok = inputs.length === expected.length && inputs.every((v, i) => v === expected[i]);
@@ -2123,17 +2314,15 @@
             showFeedback(ok, ok
               ? `Perfetto! Sequenza completata: <strong>${answers.join(' · ')}</strong>!`
               : `Controlla bene: le lettere mancanti erano <strong>${answers.join(' · ')}</strong>.`);
+            if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
           });
-          panel.querySelector('#btnNextSeq').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextSeq').addEventListener('click', advanceNextQuestion);
         } else {
-          // Ex 2.3 — 4 Vertical Portrait Cards (3:4) in 4 slots (3:1 strip) with Touch/Mouse Pointer DnD + Explicit Confirm
-          const groups = mod.sortGroups || [];
-          const grp = groups[state.qIndex % Math.max(1, groups.length)];
-          if (!grp) return;
+          const groups = getExerciseDeck('abc:2', mod.sortGroups || [], (g) => g.id || g.title);
+          updateExamHud(groups.length);
+          if (state.qIndex >= groups.length) { renderRoundComplete(panel, groups.length); return; }
+          const grp = groups[state.qIndex];
+          let answered = false;
 
           const itemMap = new Map((grp.items || []).map((it) => [it.word, it]));
           let currentOrder = [...(grp.scrambled || (grp.items || []).map((i) => i.word))];
@@ -2142,7 +2331,7 @@
           function drawSortCards() {
             panel.innerHTML = `
               <p class="ex-instruction">
-                <strong>${grp.label || grp.title || 'Ordina A → Z'}</strong> (${(state.qIndex % groups.length) + 1}/${groups.length}):
+                <strong>${grp.label || grp.title || 'Ordina A → Z'}</strong> (${state.qIndex + 1}/${groups.length}):
                 Trascina (o tocca 2 carte) per metterle in ordine alfabetico <strong>A → Z</strong>, poi premi <strong>Verifica</strong>!
               </p>
               <div class="portrait-strip" id="portraitStrip">
@@ -2159,13 +2348,14 @@
                 }).join('')}
               </div>
               <div class="choices-row">
-                <button type="button" class="btn btn-confirm" id="btnVerifyAbcSort">✓ Sì, sono convinto! / Verifica</button>
+                <button type="button" class="btn btn-confirm" id="btnVerifyAbcSort" ${answered ? 'disabled' : ''}>✓ Sì, sono convinto! / Verifica</button>
                 <button type="button" class="btn btn-primary" id="btnNextAbcGroup">Prossimo gruppo →</button>
               </div>
             `;
 
             const strip = panel.querySelector('#portraitStrip');
             attachPointerSwap(strip, '.portrait-card', (fromIdx, toIdx) => {
+              if (answered) return;
               const tmp = currentOrder[fromIdx];
               currentOrder[fromIdx] = currentOrder[toIdx];
               currentOrder[toIdx] = tmp;
@@ -2174,18 +2364,18 @@
             });
 
             panel.querySelector('#btnVerifyAbcSort').addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelector('#btnVerifyAbcSort').disabled = true;
               const ok = currentOrder.every((w, i) => w === expectedOrder[i]);
               recordAnswer(ok, expectedOrder.join(' → '), currentOrder.join(' → '));
               showFeedback(ok, ok
                 ? `Fantastico! Ordine alfabetico perfetto: <strong>${expectedOrder.join(' → ')}</strong>!`
                 : `Quasi! Guarda le lettere iniziali: l'ordine giusto è <strong>${expectedOrder.join(' → ')}</strong>.`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
 
-            panel.querySelector('#btnNextAbcGroup').addEventListener('click', () => {
-              state.qIndex += 1;
-              hideFeedback();
-              renderCurrentStage();
-            });
+            panel.querySelector('#btnNextAbcGroup').addEventListener('click', advanceNextQuestion);
           }
 
           drawSortCards();
@@ -2196,17 +2386,21 @@
       function renderSatzarten(panel) {
         const mod = DATA.satzarten || {};
         if (state.subIndex === 0) {
-          const rules = mod.rules || [
+          const rawRules = mod.rules || [
             { type: 'Aussagesatz', punct: '.', punctName: 'Punkt', it: 'Frase affermativa' },
             { type: 'Fragesatz', punct: '?', punctName: 'Fragezeichen', it: 'Domanda' },
             { type: 'Aufforderungssatz', punct: '!', punctName: 'Ausrufezeichen', it: 'Comando / Esclamazione' }
           ];
-          const item = rules[state.qIndex % rules.length];
+          const rules = getExerciseDeck('satzarten:0', rawRules, (r) => r.id || r.type || r.name);
+          updateExamHud(rules.length);
+          if (state.qIndex >= rules.length) { renderRoundComplete(panel, rules.length); return; }
+          const item = rules[state.qIndex];
+          let answered = false;
           const rName = item.type || item.name;
           const rSign = item.punct || item.sign;
           const rSignName = item.punctName || item.signName || '';
           panel.innerHTML = `
-            <p class="ex-instruction">Quale segno va alla fine di un <strong>${rName}</strong> (${item.it || ''})?</p>
+            <p class="ex-instruction">Quale segno va alla fine di un <strong>${rName}</strong> (${item.it || ''})? (${state.qIndex + 1}/${rules.length})</p>
             <div class="choices-row">
               ${['.', '?', '!'].map((s) => `<button type="button" class="punct-btn" data-rule-sign="${s}">${s}</button>`).join('')}
             </div>
@@ -2214,25 +2408,27 @@
           `;
           panel.querySelectorAll('[data-rule-sign]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelectorAll('[data-rule-sign]').forEach((b) => { b.disabled = true; });
               const ok = btn.dataset.ruleSign === rSign;
               recordAnswer(ok, `${rName} (${rSign})`, btn.dataset.ruleSign);
               showFeedback(ok, ok
                 ? `Giusto! <strong>${rName}</strong> finisce con <strong>${rSign}</strong> (${rSignName})!`
                 : `No, <strong>${rName}</strong> usa <strong>${rSign}</strong> (${rSignName}).`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
           });
-          panel.querySelector('#btnNextRule').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextRule').addEventListener('click', advanceNextQuestion);
         } else if (state.subIndex === 1) {
-          const list = mod.sentences || [];
-          const item = list[state.qIndex % Math.max(1, list.length)];
-          if (!item) return;
+          const list = getExerciseDeck('satzarten:1', mod.sentences || [], (s) => s.id || s.fullText || s.text);
+          updateExamHud(list.length);
+          if (state.qIndex >= list.length) { renderRoundComplete(panel, list.length); return; }
+          const item = list[state.qIndex];
+          let answered = false;
           const stem = item.stem || item.textWithoutPunct || (item.text || '').replace(/[.?!]+$/, '');
           panel.innerHTML = `
-            <p class="ex-instruction">Scegli il segno di punteggiatura giusto! (${(state.qIndex % list.length) + 1}/${list.length})</p>
+            <p class="ex-instruction">Scegli il segno di punteggiatura giusto! (${state.qIndex + 1}/${list.length})</p>
             <div class="ex-word-big" style="font-size:1.55rem">${stem} <span style="color:#7c3aed">___</span></div>
             <button type="button" class="btn btn-audio" id="btnSpeakSatz">🔊 Ascolta la frase</button>
             <div class="choices-row">
@@ -2245,6 +2441,9 @@
           panel.querySelector('#btnSpeakSatz').addEventListener('click', () => playP3Audio(item.audioSlug || item.text, item.text || stem));
           panel.querySelectorAll('[data-p]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelectorAll('[data-p]').forEach((b) => { b.disabled = true; });
               const picked = btn.dataset.p;
               const expected = item.punctuation || item.sign;
               const ok = picked === expected;
@@ -2252,25 +2451,23 @@
               showFeedback(ok, ok
                 ? `Esatto! <strong>${stem}${expected}</strong> (${item.type || ''})!`
                 : `Riprova! È un <strong>${item.type || ''}</strong>, quindi ci vuole <strong>${expected}</strong>.`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
           });
-          panel.querySelector('#btnNextSatz').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextSatz').addEventListener('click', advanceNextQuestion);
         } else {
-          // Ex 3.3 Sentence Builder Drag & Drop
-          const builders = mod.builders || [];
-          const item = builders[state.qIndex % Math.max(1, builders.length)];
-          if (!item) return;
+          const builders = getExerciseDeck('satzarten:2', mod.builders || [], (b) => b.id || b.fullText);
+          updateExamHud(builders.length);
+          if (state.qIndex >= builders.length) { renderRoundComplete(panel, builders.length); return; }
+          const item = builders[state.qIndex];
           let tiles = [...(item.scrambled || item.tokens || [])];
+          let answered = false;
           state.selectedPunct = '.';
 
           function renderSentenceBuilder() {
             panel.innerHTML = `
               <p class="ex-instruction">
-                <strong>Costruttore di Frasi (${item.type || 'Satz'})</strong> (${(state.qIndex % builders.length) + 1}/${builders.length}):
+                <strong>Costruttore di Frasi (${item.type || 'Satz'})</strong> (${state.qIndex + 1}/${builders.length}):
                 Trascina (o tocca 2 tasselli) per riordinare le parole, scegli <strong>. ? !</strong> e premi <strong>Verifica</strong>!
               </p>
               <div class="sentence-builder-tray" id="sentenceTray">
@@ -2278,17 +2475,18 @@
               </div>
               <div class="choices-row" style="align-items:center">
                 <span style="font-weight:700;color:#475569">Segno finale:</span>
-                ${['.', '?', '!'].map((p) => `<button type="button" class="punct-btn ${state.selectedPunct === p ? 'active' : ''}" data-bp="${p}">${p}</button>`).join('')}
+                ${['.', '?', '!'].map((p) => `<button type="button" class="punct-btn ${state.selectedPunct === p ? 'active' : ''}" data-bp="${p}" ${answered ? 'disabled' : ''}>${p}</button>`).join('')}
               </div>
               <div class="choices-row">
                 <button type="button" class="btn btn-audio" id="btnSpeakBuilder">🔊 Ascolta modello</button>
-                <button type="button" class="btn btn-confirm" id="btnVerifySentence">✓ Sì, sono convinto! / Verifica</button>
+                <button type="button" class="btn btn-confirm" id="btnVerifySentence" ${answered ? 'disabled' : ''}>✓ Sì, sono convinto! / Verifica</button>
                 <button type="button" class="btn btn-primary" id="btnNextBuilder">Prossima frase →</button>
               </div>
             `;
 
             const tray = panel.querySelector('#sentenceTray');
             attachPointerSwap(tray, '.word-tile', (fromIdx, toIdx) => {
+              if (answered) return;
               const tmp = tiles[fromIdx];
               tiles[fromIdx] = tiles[toIdx];
               tiles[toIdx] = tmp;
@@ -2298,6 +2496,7 @@
 
             panel.querySelectorAll('[data-bp]').forEach((btn) => {
               btn.addEventListener('click', () => {
+                if (answered) return;
                 state.selectedPunct = btn.dataset.bp;
                 renderSentenceBuilder();
               });
@@ -2306,6 +2505,9 @@
             panel.querySelector('#btnSpeakBuilder').addEventListener('click', () => playP3Audio(item.audioSlug || item.fullText, item.fullText));
 
             panel.querySelector('#btnVerifySentence').addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelector('#btnVerifySentence').disabled = true;
               const built = `${tiles.join(' ')}${state.selectedPunct}`;
               const expected = item.fullText || `${(item.tokens || []).join(' ')}${item.punctuation}`;
               const ok = built.trim() === expected.trim();
@@ -2313,13 +2515,10 @@
               showFeedback(ok, ok
                 ? `Bravo architetto! Frase perfetta: <strong>${expected}</strong>!`
                 : `Quasi! La frase corretta è: <strong>${expected}</strong>.`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
 
-            panel.querySelector('#btnNextBuilder').addEventListener('click', () => {
-              state.qIndex += 1;
-              hideFeedback();
-              renderCurrentStage();
-            });
+            panel.querySelector('#btnNextBuilder').addEventListener('click', advanceNextQuestion);
           }
 
           renderSentenceBuilder();
@@ -2330,11 +2529,13 @@
       function renderArtikelCases(panel) {
         const mod = DATA.artikelCases || {};
         if (state.subIndex === 0) {
-          const nouns = mod.nouns || [];
-          const item = nouns[state.qIndex % Math.max(1, nouns.length)];
-          if (!item) return;
+          const nouns = getExerciseDeck('artikel-cases:0', mod.nouns || [], (n) => n.id || n.word);
+          updateExamHud(nouns.length);
+          if (state.qIndex >= nouns.length) { renderRoundComplete(panel, nouns.length); return; }
+          const item = nouns[state.qIndex];
+          let answered = false;
           panel.innerHTML = `
-            <p class="ex-instruction">Scegli l'articolo giusto (<strong>der</strong> blu · <strong>die</strong> rosa · <strong>das</strong> grigio neutro)! (${(state.qIndex % nouns.length) + 1}/${nouns.length})</p>
+            <p class="ex-instruction">Scegli l'articolo giusto (<strong>der</strong> blu · <strong>die</strong> rosa · <strong>das</strong> grigio neutro)! (${state.qIndex + 1}/${nouns.length})</p>
             <img class="ex-img" src="${item.img}" alt="${item.word || item.singular}" onerror="this.style.display='none'">
             <div class="ex-word-big">${item.word || item.singular}</div>
             <p style="color:#475569">${item.it || ''}</p>
@@ -2349,6 +2550,9 @@
           panel.querySelector('#btnSpeakNoun').addEventListener('click', () => playP3Audio(item.wordAudioSlug || item.word, item.word));
           panel.querySelectorAll('[data-art]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelectorAll('[data-art]').forEach((b) => { b.disabled = true; });
               const picked = btn.dataset.art;
               const expected = item.article;
               const ok = picked === expected;
@@ -2357,22 +2561,21 @@
               showFeedback(ok, ok
                 ? `Esatto! <strong>${expected} ${item.word}</strong> / <strong>${indef} ${item.word}</strong>!`
                 : `No, è <strong>${expected} ${item.word}</strong> (${indef} ${item.word}).`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
           });
-          panel.querySelector('#btnNextNoun').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextNoun').addEventListener('click', advanceNextQuestion);
         } else {
-          const list = mod.caseSentences || [];
-          const item = list[state.qIndex % Math.max(1, list.length)];
-          if (!item) return;
+          const list = getExerciseDeck('artikel-cases:1', mod.caseSentences || [], (c) => c.id || c.fullText);
+          updateExamHud(list.length);
+          if (state.qIndex >= list.length) { renderRoundComplete(panel, list.length); return; }
+          const item = list[state.qIndex];
           const opts = mod.caseOptions || ['ein', 'eine', 'einen', 'einem'];
           const answers = Array.isArray(item.answers) ? item.answers : [item.answer];
           const parts = Array.isArray(item.parts) ? item.parts : [item.template || item.sentence || '', ''];
           const filled = new Array(answers.length).fill(null);
           let activeBlank = 0;
+          let answered = false;
 
           function drawCaseSentence() {
             let htmlSentence = '';
@@ -2385,42 +2588,45 @@
               }
             });
             panel.innerHTML = `
-              <p class="ex-instruction">${item.emoji || '📖'} <strong>${item.character || 'Fiaba'}</strong> (${(state.qIndex % list.length) + 1}/${list.length}) — scegli <strong>ein / eine / einen / einem</strong>!</p>
+              <p class="ex-instruction">${item.emoji || '📖'} <strong>${item.character || 'Fiaba'}</strong> (${state.qIndex + 1}/${list.length}) — scegli <strong>ein / eine / einen / einem</strong>!</p>
               <div class="ex-word-big" style="font-size:1.38rem;max-width:720px;line-height:1.6">${htmlSentence}</div>
               <p style="color:#64748b;font-size:0.88rem">${item.it || ''}</p>
               <button type="button" class="btn btn-audio" id="btnSpeakCase">🔊 Ascolta la frase</button>
               <div class="choices-row">
-                ${opts.map((o) => `<button type="button" class="btn" data-case="${o}">${o}</button>`).join('')}
+                ${opts.map((o) => `<button type="button" class="btn" data-case="${o}" ${answered ? 'disabled' : ''}>${o}</button>`).join('')}
               </div>
               <button type="button" class="btn btn-primary" id="btnNextCase">Prossima fiaba →</button>
             `;
             panel.querySelector('#btnSpeakCase').addEventListener('click', () => playP3Audio(item.audioSlug || item.fullText, item.fullText));
             panel.querySelectorAll('[data-case]').forEach((btn) => {
               btn.addEventListener('click', () => {
-                if (activeBlank >= answers.length) return;
+                if (answered || activeBlank >= answers.length) return;
                 const picked = btn.dataset.case;
                 const expected = answers[activeBlank];
                 const ok = picked === expected;
-                recordAnswer(ok, expected, picked);
                 if (ok) {
                   filled[activeBlank] = picked;
                   activeBlank += 1;
-                  drawCaseSentence();
                   if (activeBlank >= answers.length) {
+                    answered = true;
+                    recordAnswer(true, item.fullText, answers.join(' / '));
+                    drawCaseSentence();
                     showFeedback(true, `Magico! <strong>${item.fullText}</strong>! (${item.hint || ''})`);
+                    scheduleAutoAdvance(advanceNextQuestion, 1100);
                   } else {
+                    drawCaseSentence();
                     showFeedback(true, `Esatto <strong>${picked}</strong>! Ora scegli il secondo articolo!`);
                   }
                 } else {
+                  if (state.mode === 'exam') answered = true;
+                  recordAnswer(false, expected, picked);
+                  if (answered) drawCaseSentence();
                   showFeedback(false, `Quasi! Qui ci vuole <strong>${expected}</strong> (${item.hint || ''}).`);
+                  if (state.mode === 'exam') scheduleAutoAdvance(advanceNextQuestion, 1100);
                 }
               });
             });
-            panel.querySelector('#btnNextCase').addEventListener('click', () => {
-              state.qIndex += 1;
-              hideFeedback();
-              renderCurrentStage();
-            });
+            panel.querySelector('#btnNextCase').addEventListener('click', advanceNextQuestion);
           }
           drawCaseSentence();
         }
@@ -2430,42 +2636,49 @@
       function renderAdjektive(panel) {
         const mod = DATA.adjektive || {};
         if (state.subIndex === 0) {
-          const words = mod.words || [];
-          const item = words[state.qIndex % Math.max(1, words.length)];
-          if (!item) return;
-          const distractors = words.filter((w) => w.word !== item.word).slice(0, 3).map((w) => w.word);
-          const choices = [item.word, ...distractors].sort((a, b) => a.localeCompare(b, 'de'));
+          const allWords = mod.words || [];
+          const words = getExerciseDeck('adjektive:0', allWords, (w) => w.id || w.word);
+          updateExamHud(words.length);
+          if (state.qIndex >= words.length) { renderRoundComplete(panel, words.length); return; }
+          const item = words[state.qIndex];
+          let answered = false;
+          const distractors = pickDistractors(allWords, item.word, 3, (w) => w.word);
+          const choices = buildUniqueDeck([item.word, ...distractors], (x) => x, { shuffle: true });
           panel.innerHTML = `
-            <p class="ex-instruction">Quale aggettivo descrive questa immagine? (${(state.qIndex % words.length) + 1}/${words.length})</p>
+            <p class="ex-instruction">Quale aggettivo descrive questa immagine? (${state.qIndex + 1}/${words.length})</p>
             <img class="ex-img" src="${item.img}" alt="${item.it || item.word}" onerror="this.style.display='none'">
             <p style="color:#475569;font-weight:600">Suggerimento: ${item.it || ''}</p>
-            <button type="button" class="btn btn-audio" id="btnSpeakAdj">🔊 Ascolta</button>
+            ${state.mode !== 'exam' ? '<button type="button" class="btn btn-audio" id="btnSpeakAdj">🔊 Ascolta</button>' : ''}
             <div class="choices-row">
               ${choices.map((c) => `<button type="button" class="btn" data-adj="${c}">${c}</button>`).join('')}
             </div>
             <button type="button" class="btn btn-primary" id="btnNextAdj">Prossimo aggettivo →</button>
           `;
-          panel.querySelector('#btnSpeakAdj').addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
+          const speakAdjBtn = panel.querySelector('#btnSpeakAdj');
+          if (speakAdjBtn) speakAdjBtn.addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
           panel.querySelectorAll('[data-adj]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelectorAll('[data-adj]').forEach((b) => { b.disabled = true; });
               const ok = btn.dataset.adj === item.word;
+              playP3Audio(item.audioSlug || item.word, item.word);
               recordAnswer(ok, item.word, btn.dataset.adj);
               showFeedback(ok, ok
                 ? `Bravo! <strong>${item.word}</strong> (${item.it || ''})!`
                 : `No, l'aggettivo giusto è <strong>${item.word}</strong> (${item.it || ''}).`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
           });
-          panel.querySelector('#btnNextAdj').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextAdj').addEventListener('click', advanceNextQuestion);
         } else if (state.subIndex === 1) {
-          const list = mod.nounPhrases || [];
-          const item = list[state.qIndex % Math.max(1, list.length)];
-          if (!item) return;
+          const list = getExerciseDeck('adjektive:1', mod.nounPhrases || [], (p) => p.id || p.template);
+          updateExamHud(list.length);
+          if (state.qIndex >= list.length) { renderRoundComplete(panel, list.length); return; }
+          const item = list[state.qIndex];
+          let answered = false;
           panel.innerHTML = `
-            <p class="ex-instruction">Completa la frase con l'aggettivo più adatto! (${(state.qIndex % list.length) + 1}/${list.length})</p>
+            <p class="ex-instruction">Completa la frase con l'aggettivo più adatto! (${state.qIndex + 1}/${list.length})</p>
             ${item.img ? `<img class="ex-img" src="${item.img}" alt="${item.fullText}" onerror="this.style.display='none'">` : ''}
             <div class="ex-word-big" style="font-size:1.55rem">${item.template}</div>
             <div class="choices-row">
@@ -2475,6 +2688,9 @@
           `;
           panel.querySelectorAll('[data-np]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelectorAll('[data-np]').forEach((b) => { b.disabled = true; });
               const picked = btn.dataset.np;
               const accepted = item.accepted || [item.best];
               const ok = accepted.includes(picked) || picked === item.best;
@@ -2482,26 +2698,27 @@
               showFeedback(ok, ok
                 ? `Perfetto! <strong>${item.template.replace('___', picked)}</strong>!`
                 : `Prova un aggettivo più adatto, come <strong>${item.best}</strong>!`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
           });
-          panel.querySelector('#btnNextNp').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextNp').addEventListener('click', advanceNextQuestion);
         } else {
           const pairs = mod.opposites || [];
+          updateExamHud(pairs.length);
+          if (state.memoryMatched.size >= pairs.length && pairs.length > 0) {
+            renderRoundComplete(panel, pairs.length);
+            return;
+          }
           const deck = [];
           pairs.forEach((p, idx) => {
             deck.push({ text: p.a || p.left, pairId: idx });
             deck.push({ text: p.b || p.right, pairId: idx });
           });
-          // Deterministic shuffle so board doesn't jump on re-render
           const ordered = deck.sort((x, y) => ((x.text.charCodeAt(0) * 13 + x.pairId) % 29) - ((y.text.charCodeAt(0) * 13 + y.pairId) % 29));
 
           function drawMemory() {
             panel.innerHTML = `
-              <p class="ex-instruction"><strong>Memory dei Contrari (Gegensätze):</strong> abbina tutte le ${pairs.length} coppie di opposti!</p>
+              <p class="ex-instruction"><strong>Memory dei Contrari (Gegensätze):</strong> abbina tutte le ${pairs.length} coppie di opposti! (${state.memoryMatched.size}/${pairs.length})</p>
               <div class="memory-grid">
                 ${ordered.map((c, idx) => {
                   const isMatched = state.memoryMatched.has(c.pairId);
@@ -2526,6 +2743,12 @@
                   if (ok) {
                     state.memoryMatched.add(card.pairId);
                     showFeedback(true, `Coppia trovata! <strong>${state.memorySelected.card.text} ↔ ${card.text}</strong>!`);
+                    if (state.memoryMatched.size >= pairs.length) {
+                      state.memorySelected = null;
+                      scheduleAutoAdvance(() => renderRoundComplete(panel, pairs.length), 1000);
+                      drawMemory();
+                      return;
+                    }
                   } else {
                     showFeedback(false, `<strong>${state.memorySelected.card.text}</strong> e <strong>${card.text}</strong> non sono contrari. Riprova!`);
                   }
@@ -2543,14 +2766,20 @@
       function renderRechtschreiben(panel) {
         const mod = DATA.rechtschreiben || {};
         if (state.subIndex === 0) {
-          const list = mod.stSpWords || [];
-          const item = list[state.qIndex % Math.max(1, list.length)];
-          if (!item) return;
+          const list = getExerciseDeck('rechtschreiben:0', mod.stSpWords || [], (w) => w.id || w.word);
+          updateExamHud(list.length);
+          if (state.qIndex >= list.length) { renderRoundComplete(panel, list.length); return; }
+          const item = list[state.qIndex];
+          let answered = false;
+          function formatHighlightedStSp(word) {
+            return String(word).replace(/(st|sp)/gi, '<mark style="background:#fde047;color:#0f172a;padding:0 4px;border-radius:6px">$1</mark>');
+          }
           panel.innerHTML = `
-            <p class="ex-instruction">Caccia a <strong>St/st</strong> e <strong>Sp/sp</strong>! Attenzione alle trappole! (${(state.qIndex % list.length) + 1}/${list.length})</p>
-            <img class="ex-img" src="${item.img}" alt="${item.word}" onerror="this.style.display='none'">
-            <div class="ex-word-big">${item.word}</div>
-            <button type="button" class="btn btn-audio" id="btnSpeakStSp">🔊 Ascolta</button>
+            <p class="ex-instruction">Ascolta bene e guarda l'immagine! Questa parola contiene <strong>St/st</strong>, <strong>Sp/sp</strong> o nessuno (trappola)? (${state.qIndex + 1}/${list.length})</p>
+            <img class="ex-img" src="${item.img}" alt="${item.it || 'Immagine'}" onerror="this.style.display='none'">
+            <p style="color:#475569;font-weight:600">${item.it || ''}</p>
+            <div class="ex-word-big" id="stSpWordReveal" style="display:none"></div>
+            <button type="button" class="btn btn-audio" id="btnSpeakStSp">🔊 Ascolta la parola</button>
             <div class="choices-row">
               <button type="button" class="btn" data-stsp="st">🔵 St / st</button>
               <button type="button" class="btn" data-stsp="sp">🟣 Sp / sp</button>
@@ -2558,29 +2787,35 @@
             </div>
             <button type="button" class="btn btn-primary" id="btnNextStSp">Prossima parola →</button>
           `;
+          playP3Audio(item.audioSlug || item.word, item.word);
           panel.querySelector('#btnSpeakStSp').addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
           panel.querySelectorAll('[data-stsp]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelectorAll('[data-stsp]').forEach((b) => { b.disabled = true; });
               const picked = btn.dataset.stsp;
               const ok = picked === item.category || (item.alsoHasSt && picked === 'st');
+              const revealEl = panel.querySelector('#stSpWordReveal');
+              if (revealEl) {
+                revealEl.innerHTML = formatHighlightedStSp(item.word);
+                revealEl.style.display = 'block';
+              }
               recordAnswer(ok, `${item.word} (${item.category})`, picked);
               showFeedback(ok, ok
                 ? `Occhio di falco! <strong>${item.word}</strong> appartiene a <strong>${picked.toUpperCase()}</strong>!`
                 : `Attenzione! <strong>${item.word}</strong> è in categoria <strong>${item.category.toUpperCase()}</strong>.`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
           });
-          panel.querySelector('#btnNextStSp').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextStSp').addEventListener('click', advanceNextQuestion);
         } else if (state.subIndex === 1) {
-          if (!state.ieDeck || state.ieDeck.length !== (mod.ieWords || []).length) {
-            state.ieDeck = shuffleIeWords(mod.ieWords || []);
-          }
-          const list = state.ieDeck;
-          const item = list[state.qIndex % Math.max(1, list.length)];
-          if (!item) return;
+          const list = getExerciseDeck('rechtschreiben:1', mod.ieWords || [], (w) => w.id || w.word, { customBuilder: shuffleIeWords });
+          state.ieDeck = list;
+          updateExamHud(list.length);
+          if (state.qIndex >= list.length) { renderRoundComplete(panel, list.length); return; }
+          const item = list[state.qIndex];
+          let answered = false;
           const beforePart = item.displayBefore !== undefined ? item.displayBefore : (item.stemBefore !== undefined ? item.stemBefore : '');
           const afterPart = item.displayAfter !== undefined ? item.displayAfter : (item.stemAfter !== undefined ? item.stemAfter : '');
           const masked = (item.displayBefore !== undefined || item.stemBefore !== undefined)
@@ -2589,8 +2824,8 @@
           const expected = item.answer || item.missing || 'ie';
           const hintHtml = item.ruleHint ? `<br><small style="opacity:0.9">💡 ${item.ruleHint}</small>` : '';
           panel.innerHTML = `
-            <p class="ex-instruction">Sfida 50/50! Si scrive con <strong>ie</strong> oppure solo con <strong>i</strong>? (${(state.qIndex % list.length) + 1}/${list.length})</p>
-            <img class="ex-img" src="${item.img}" alt="${item.word}" onerror="this.style.display='none'">
+            <p class="ex-instruction">Sfida 50/50! Si scrive con <strong>ie</strong> oppure solo con <strong>i</strong>? (${state.qIndex + 1}/${list.length})</p>
+            <img class="ex-img" src="${item.img}" alt="${item.it || 'Immagine'}" onerror="this.style.display='none'">
             <div class="ex-word-big">${masked}</div>
             <p style="color:#64748b">${item.it || ''}</p>
             <button type="button" class="btn btn-audio" id="btnSpeakIe">🔊 Ascolta lentamente</button>
@@ -2603,26 +2838,28 @@
           panel.querySelector('#btnSpeakIe').addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
           panel.querySelectorAll('[data-ie]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelectorAll('[data-ie]').forEach((b) => { b.disabled = true; });
               const ok = btn.dataset.ie === expected;
               recordAnswer(ok, `${item.word} (${expected})`, btn.dataset.ie);
               showFeedback(ok, ok
                 ? `Esatto! Si scrive <strong>${item.word}</strong> con <strong>${expected}</strong>!${hintHtml}`
                 : `Attenzione! Non sempre è ie — si scrive <strong>${item.word}</strong> (con <strong>${expected}</strong>)!${hintHtml}`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
           });
-          panel.querySelector('#btnNextIe').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextIe').addEventListener('click', advanceNextQuestion);
         } else {
-          const list = mod.endingWords || [];
-          const item = list[state.qIndex % Math.max(1, list.length)];
-          if (!item) return;
+          const list = getExerciseDeck('rechtschreiben:2', mod.endingWords || [], (w) => w.id || w.word);
+          updateExamHud(list.length);
+          if (state.qIndex >= list.length) { renderRoundComplete(panel, list.length); return; }
+          const item = list[state.qIndex];
+          let answered = false;
           const stem = item.stem || item.word.slice(0, -2);
           panel.innerHTML = `
-            <p class="ex-instruction">Quale finale completa la parola: <strong>-en</strong>, <strong>-er</strong> o <strong>-el</strong>? (${(state.qIndex % list.length) + 1}/${list.length})</p>
-            ${item.img ? `<img class="ex-img" src="${item.img}" alt="${item.word}" onerror="this.style.display='none'">` : `<div style="font-size:3.2rem">${item.emoji || '✏️'}</div>`}
+            <p class="ex-instruction">Quale finale completa la parola: <strong>-en</strong>, <strong>-er</strong> o <strong>-el</strong>? (${state.qIndex + 1}/${list.length})</p>
+            ${item.img ? `<img class="ex-img" src="${item.img}" alt="${item.it || 'Immagine'}" onerror="this.style.display='none'">` : `<div style="font-size:3.2rem">${item.emoji || '✏️'}</div>`}
             <div class="ex-word-big">${stem}<span style="color:#ea580c">___</span></div>
             <button type="button" class="btn btn-audio" id="btnSpeakEnd">🔊 Ascolta</button>
             <div class="choices-row">
@@ -2635,19 +2872,19 @@
           panel.querySelector('#btnSpeakEnd').addEventListener('click', () => playP3Audio(item.audioSlug || item.word, item.word));
           panel.querySelectorAll('[data-end]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelectorAll('[data-end]').forEach((b) => { b.disabled = true; });
               const expected = String(item.ending || '').replace(/^-/, '');
               const ok = btn.dataset.end === expected;
               recordAnswer(ok, item.word, `-${btn.dataset.end}`);
               showFeedback(ok, ok
                 ? `Perfetto! <strong>${item.word}</strong> finisce con <strong>-${expected}</strong>!`
                 : `Quasi! Si scrive <strong>${item.word}</strong> (-${expected}).`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
           });
-          panel.querySelector('#btnNextEnd').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextEnd').addEventListener('click', advanceNextQuestion);
         }
       }
 
@@ -2655,77 +2892,72 @@
       function renderLesetraining(panel) {
         const mod = DATA.lesetraining || {};
         if (state.subIndex === 0) {
-          const stmts = mod.secretStatements || [];
+          const stmts = getExerciseDeck('lesetraining:0', mod.secretStatements || [], (s) => s.id || s.text, { shuffle: false, keepFullLength: true });
+          updateExamHud(stmts.length);
           const secretWord = mod.secretWord || 'SCHNABELTIER';
           const letters = secretWord.split('');
-          const allUnlocked = state.cipherUnlocked.size >= stmts.length && stmts.length > 0;
-          const item = stmts[state.qIndex % Math.max(1, stmts.length)];
-          if (!item) return;
+
+          if (state.qIndex >= stmts.length) {
+            const winExtra = `
+              <img src="${mod.winImage || 'images/de/p3/schnabeltier-win.jpg'}" alt="Schnabeltier!" onerror="this.style.display='none'">
+              <p style="font-weight:700;color:#4c1d95">🎉 Parola segreta: <strong>${secretWord}</strong>!</p>
+            `;
+            renderRoundComplete(panel, stmts.length, winExtra);
+            return;
+          }
+
+          const item = stmts[state.qIndex];
+          let answered = false;
 
           panel.innerHTML = `
-            <p class="ex-instruction"><strong>Il Codice Segreto:</strong> rispondi <strong>Richtig ✓</strong> o <strong>Falsch ✗</strong> per sbloccare tutte le lettere segrete!</p>
+            <p class="ex-instruction"><strong>Il Codice Segreto:</strong> rispondi <strong>Richtig ✓</strong> o <strong>Falsch ✗</strong> (${state.qIndex + 1}/${stmts.length})!</p>
             <div class="cipher-rail" aria-label="Parola segreta">
               ${letters.map((ch, idx) => {
-                // Bottom-to-top decoding: statement index (stmts.length - 1 - idx) maps to letter idx
                 const stmtIdx = stmts.length - 1 - idx;
-                const unlocked = state.cipherUnlocked.has(stmtIdx) || allUnlocked;
+                const unlocked = state.cipherUnlocked.has(stmtIdx);
                 return `<span class="cipher-box ${unlocked ? 'unlocked' : ''}">${unlocked ? ch : '?'}</span>`;
               }).join('')}
             </div>
-            ${allUnlocked ? `
-              <div class="win-card">
-                <img src="${mod.winImage || 'images/de/p3/schnabeltier-win.jpg'}" alt="Schnabeltier!" onerror="this.style.display='none'">
-                <h3 style="color:#15803d">🎉 PAROLA SEGRETA SBLOCCATA: ${secretWord}!</h3>
-                <button type="button" class="btn btn-audio" id="btnSpeakWin">🔊 Ascolta: Schnabeltier!</button>
-              </div>
-            ` : `
-              <div class="ex-word-big" style="font-size:1.35rem;max-width:720px">${item.text}</div>
-              <button type="button" class="btn btn-audio" id="btnSpeakSecret">🔊 Ascolta la frase</button>
-              <div class="choices-row">
-                <button type="button" class="btn btn-tf-yes" data-tf="true">✓ Richtig (Vero)</button>
-                <button type="button" class="btn btn-tf-no" data-tf="false">✗ Falsch (Falso)</button>
-              </div>
-              <button type="button" class="btn btn-primary" id="btnNextSecret">Prossima affermazione (${(state.qIndex % stmts.length) + 1}/${stmts.length}) →</button>
-            `}
+            <div class="ex-word-big" style="font-size:1.35rem;max-width:720px">${item.text}</div>
+            <button type="button" class="btn btn-audio" id="btnSpeakSecret">🔊 Ascolta la frase</button>
+            <div class="choices-row">
+              <button type="button" class="btn btn-tf-yes" data-tf="true">✓ Richtig (Vero)</button>
+              <button type="button" class="btn btn-tf-no" data-tf="false">✗ Falsch (Falso)</button>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnNextSecret">Prossima affermazione (${state.qIndex + 1}/${stmts.length}) →</button>
           `;
-
-          if (allUnlocked) {
-            panel.querySelector('#btnSpeakWin').addEventListener('click', () => playP3Audio(mod.winAudioSlug || 'schnabeltier', 'Schnabeltier'));
-            return;
-          }
 
           panel.querySelector('#btnSpeakSecret').addEventListener('click', () => playP3Audio(item.audioSlug || item.text, item.text));
           panel.querySelectorAll('[data-tf]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelectorAll('[data-tf]').forEach((b) => { b.disabled = true; });
               const picked = btn.dataset.tf === 'true';
               const expected = Boolean(item.answer ?? item.isTrue);
               const ok = picked === expected;
-              const currIdx = state.qIndex % stmts.length;
               recordAnswer(ok, `${item.text} (${expected})`, String(picked));
               if (ok) {
-                state.cipherUnlocked.add(currIdx);
+                state.cipherUnlocked.add(state.qIndex);
                 const unlockedLetter = item.letter || (expected ? item.letterRichtig : item.letterFalsch) || '';
                 showFeedback(true, `Esatto! ${item.explanation || ''} Lettera sbloccata: <strong>${unlockedLetter}</strong>!`);
-                state.qIndex += 1;
-                renderCurrentStage();
               } else {
-                showFeedback(false, `No, leggi bene la frase e riprova!`);
+                showFeedback(false, `No! ${item.explanation || 'Leggi bene la frase!'}`);
               }
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
           });
-          panel.querySelector('#btnNextSecret').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextSecret').addEventListener('click', advanceNextQuestion);
         } else {
           const autumn = mod.autumnScene || { img: 'images/de/p3/autumn-scene.jpg', statements: [] };
-          const stmts = autumn.statements || [];
-          const item = stmts[state.qIndex % Math.max(1, stmts.length)];
-          if (!item) return;
+          const stmts = getExerciseDeck('lesetraining:1', autumn.statements || [], (s) => s.id || s.text);
+          updateExamHud(stmts.length);
+          if (state.qIndex >= stmts.length) { renderRoundComplete(panel, stmts.length); return; }
+          const item = stmts[state.qIndex];
+          let answered = false;
 
           panel.innerHTML = `
-            <p class="ex-instruction"><strong>Scena Autunnale:</strong> guarda bene l'immagine! Questa frase corrisponde al disegno? (${(state.qIndex % stmts.length) + 1}/${stmts.length})</p>
+            <p class="ex-instruction"><strong>Scena Autunnale:</strong> guarda bene l'immagine! Questa frase corrisponde al disegno? (${state.qIndex + 1}/${stmts.length})</p>
             <img class="autumn-hero-img" src="${autumn.img}" alt="Scena Autunnale" onerror="this.style.display='none'">
             <div class="ex-word-big" style="font-size:1.35rem;max-width:720px">${item.text}</div>
             <button type="button" class="btn btn-audio" id="btnSpeakAutumn">🔊 Ascolta la frase</button>
@@ -2738,6 +2970,9 @@
           panel.querySelector('#btnSpeakAutumn').addEventListener('click', () => playP3Audio(item.audioSlug || item.text, item.text));
           panel.querySelectorAll('[data-atf]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              panel.querySelectorAll('[data-atf]').forEach((b) => { b.disabled = true; });
               const picked = btn.dataset.atf === 'true';
               const expected = Boolean(item.answer ?? item.isTrue);
               const ok = picked === expected;
@@ -2745,20 +2980,24 @@
               showFeedback(ok, ok
                 ? `Occhio attentissimo! <strong>${expected ? 'Richtig ✓' : 'Falsch ✗'}</strong>!`
                 : `Guarda ancora l'immagine: questa frase è <strong>${expected ? 'Richtig ✓' : 'Falsch ✗'}</strong>.`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNextQuestion, 1100);
             });
           });
-          panel.querySelector('#btnNextAutumn').addEventListener('click', () => {
-            state.qIndex += 1;
-            hideFeedback();
-            renderCurrentStage();
-          });
+          panel.querySelector('#btnNextAutumn').addEventListener('click', advanceNextQuestion);
         }
       }
 
       // Mode Toggle (both Quest hero and Standalone bar)
       function setMode(nextMode) {
+        clearAutoAdvance();
         state.mode = nextMode;
-        if (nextMode === 'exam') state.exam = resetExamState();
+        state.qIndex = 0;
+        state.decks = {};
+        state.cipherUnlocked = new Set();
+        state.memorySelected = null;
+        state.memoryMatched = new Set();
+        state.exam = resetExamState();
+        hideFeedback();
         document.getElementById('btnModePlay').classList.toggle('active', nextMode === 'play');
         document.getElementById('btnModeExam').classList.toggle('active', nextMode === 'exam');
         const sp = document.getElementById('btnStandalonePlay');

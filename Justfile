@@ -28,3 +28,11 @@ tts-deploy: tts test
 # Serve locally on port 8000
 serve port="8000":
     python3 -m http.server {{port}}
+
+# Run full Playwright E2E playability & integration tests as Bot (ephemeral server + live Firestore + 10-run variability)
+integration-test *args:
+    UV_CACHE_DIR=/tmp/uv-cache UV_LINK_MODE=copy UV_INDEX_URL=https://pypi.org/simple uv run --with playwright python3 scripts/integration-test.py {{args}}
+
+# Run one random German P3 exam end-to-end with live 11-line narration + Firestore verification
+integration-test-random:
+    UV_CACHE_DIR=/tmp/uv-cache UV_LINK_MODE=copy UV_INDEX_URL=https://pypi.org/simple uv run --with playwright python3 scripts/integration-test.py --random
