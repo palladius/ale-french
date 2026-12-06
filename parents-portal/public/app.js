@@ -54,9 +54,23 @@ const EXAM_TITLES = {
   'deutsch-l4': { lang: 'de', title: 'Suoni (Laute)' },
   'deutsch-l5': { lang: 'de', title: 'Scrittura Tedesco' },
   'it-articles': { lang: 'it', title: 'Articoli Italiano' },
+  'it-articles-def': { lang: 'it', title: 'Articoli Determinativi' },
+  'it-articles-indef': { lang: 'it', title: 'Articoli Indeterminativi' },
   'it-articles-legacy': { lang: 'it', title: 'Italiano (Esame classico)' },
   'it-verbs': { lang: 'it', title: 'Verbi Italiano' },
+  'it-verbs-presente': { lang: 'it', title: 'Verbi al Presente' },
+  'it-verbs-passato-remoto': { lang: 'it', title: 'Passato Remoto' },
   'it-passato-remoto': { lang: 'it', title: 'Passato Remoto' },
+  'facile': { lang: 'fr', title: 'Quiz Francese (Facile)' },
+  'moyen': { lang: 'fr', title: 'Quiz Francese (Medio)' },
+  'difficile': { lang: 'fr', title: 'Quiz Francese (Difficile)' },
+  'fr-quiz-facile': { lang: 'fr', title: 'Quiz Francese (Facile)' },
+  'fr-quiz-moyen': { lang: 'fr', title: 'Quiz Francese (Medio)' },
+  'fr-quiz-difficile': { lang: 'fr', title: 'Quiz Francese (Difficile)' },
+  'i Numeri da 0 a 12': { lang: 'fr', title: 'Numeri 0–12 (Seby)' },
+  'i Colori e le Forme': { lang: 'fr', title: 'Colori & Forme (Seby)' },
+  'i Saluti': { lang: 'fr', title: 'Saluti (Seby)' },
+  'gli Oggetti di Scuola': { lang: 'fr', title: 'Oggetti Scuola (Seby)' },
   'verbs_typing': { lang: 'fr', title: 'Verbi (Scrittura)' },
   'verbs_choice': { lang: 'fr', title: 'Verbi (Scelta multipla)' },
   'cards_facile': { lang: 'fr', title: 'Flashcards (Facile)' },
@@ -67,6 +81,27 @@ const EXAM_TITLES = {
   'objets': { lang: 'fr', title: 'Oggetti Scuola (Seby)' },
   'salutations': { lang: 'fr', title: 'Saluti (Seby)' }
 };
+
+function resolveRowExamMeta(modeSlug, ex) {
+  const exact = EXAM_TITLES[modeSlug];
+  if (exact) {
+    // Enrich legacy Quiz Francese with word_set when available (e.g. "Quiz Francese (Medio · Verbi)")
+    const ws = ex?.word_set;
+    if (['facile', 'moyen', 'difficile', 'fr-quiz-facile', 'fr-quiz-moyen', 'fr-quiz-difficile'].includes(modeSlug) && ws && ws !== 'all') {
+      const wsLabel = ws === 'verbs' ? 'Verbi' : (ws === 'objects' ? 'Oggetti' : ws);
+      return { lang: 'fr', title: `${exact.title} · ${wsLabel}` };
+    }
+    return exact;
+  }
+  const low = String(modeSlug || '').toLowerCase();
+  let lang = String(ex?.language || '').toLowerCase();
+  if (!lang) {
+    if (low.startsWith('deutsch') || low.startsWith('de-')) lang = 'de';
+    else if (low.startsWith('it-') || low.includes('ital')) lang = 'it';
+    else lang = 'fr';
+  }
+  return { lang, title: modeSlug };
+}
 
 function flagSvg(code, cls = 'flag-sq') {
   if (code === 'fr') {
@@ -468,8 +503,8 @@ function renderHistory(scores) {
     const statusText = ratio === null ? 'N/D' : (ratio >= 0.85 ? 'Troppo banale' : (ratio >= 0.60 ? 'Calibrato' : 'Da richiedere'));
     const verLabel = (ex.exam_version || ex.app_version) ? `v${ex.exam_version || ex.app_version}` : 'v1';
     const modeSlug = ex.mode || ex.difficulty || (Number(s.score) === 1000 ? 'it-articles-legacy' : 'esame');
-    const meta = EXAM_TITLES[modeSlug] || { lang: ex.language || '', title: modeSlug };
-    const rowFlag = flagSvg(meta.lang || ex.language || '');
+    const meta = resolveRowExamMeta(modeSlug, ex);
+    const rowFlag = flagSvg(meta.lang || ex.language || 'fr');
     const dp = formatZurichParts(s.ended_at || s.started_at || s.created_at);
     const rowId = s.id || `row_${idx}`;
     const isOpen = expandedExamIds.has(rowId);

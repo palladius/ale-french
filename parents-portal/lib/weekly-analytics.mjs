@@ -71,9 +71,14 @@ export function inferLanguage(scoreObj) {
   if (mode.startsWith('deutsch') || mode.startsWith('de-') || mode.includes('german')) return 'de';
   if (mode.startsWith('it-') || mode.startsWith('ital') || mode.includes('passato')) return 'it';
   if (
+    mode.startsWith('fr-') ||
     mode.startsWith('verbs') ||
     mode.startsWith('cards') ||
     mode.includes('french') ||
+    mode.includes('numeri') ||
+    mode.includes('saluti') ||
+    mode.includes('colori') ||
+    mode.includes('oggetti') ||
     ['numbers', 'counting', 'spell', 'salutations', 'colors', 'objets', 'facile', 'moyen', 'difficile'].includes(mode)
   ) {
     return 'fr';
@@ -181,9 +186,23 @@ export function humanizeMode(modeKey) {
     'deutsch-l4': '🇩🇪 Suoni (Laute)',
     'deutsch-l5': '🇩🇪 Scrittura Tedesco',
     'it-articles': '🇮🇹 Articoli Italiano',
+    'it-articles-def': '🇮🇹 Articoli Determinativi',
+    'it-articles-indef': '🇮🇹 Articoli Indeterminativi',
     'it-articles-legacy': '🇮🇹 Italiano (Esame classico)',
     'it-verbs': '🇮🇹 Verbi Italiano',
+    'it-verbs-presente': '🇮🇹 Verbi al Presente',
+    'it-verbs-passato-remoto': '🇮🇹 Passato Remoto',
     'it-passato-remoto': '🇮🇹 Passato Remoto',
+    'facile': '🇫🇷 Quiz Francese (Facile)',
+    'moyen': '🇫🇷 Quiz Francese (Medio)',
+    'difficile': '🇫🇷 Quiz Francese (Difficile)',
+    'fr-quiz-facile': '🇫🇷 Quiz Francese (Facile)',
+    'fr-quiz-moyen': '🇫🇷 Quiz Francese (Medio)',
+    'fr-quiz-difficile': '🇫🇷 Quiz Francese (Difficile)',
+    'i Numeri da 0 a 12': '🇫🇷 Numeri 0–12 (Seby)',
+    'i Colori e le Forme': '🇫🇷 Colori & Forme (Seby)',
+    'i Saluti': '🇫🇷 Saluti (Seby)',
+    'gli Oggetti di Scuola': '🇫🇷 Oggetti Scuola (Seby)',
     'verbs_typing': '🇫🇷 Verbi (Scrittura)',
     'verbs_choice': '🇫🇷 Verbi (Scelta multipla)',
     'cards_facile': '🇫🇷 Flashcards (Facile)',

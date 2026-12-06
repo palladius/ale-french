@@ -2019,7 +2019,14 @@
         window.PuffinLogin.submitScore({
           appId: 'ale-french',
           score: pts,
-          extra: { mode: mode, player: user, difficulty: currentDifficulty }
+          extra: {
+            language: 'fr',
+            app_version: window.ALE_FRENCH_VERSION || '2.1.0',
+            exam_version: '2.1.0',
+            mode: mode,
+            player: user,
+            difficulty: currentDifficulty
+          }
         }).catch(err => console.debug('Puffin score sync:', err));
       }
     }

@@ -1627,8 +1627,11 @@
           ended_at: endedIso,
           duration_sec: durationSec,
           extra: {
+            language: 'fr',
+            app_version: window.ALE_FRENCH_VERSION || '2.1.0',
+            exam_version: '2.1.0',
             difficulty: currentQuizState.difficulty,
-            mode: currentQuizState.difficulty,
+            mode: `fr-quiz-${currentQuizState.difficulty}`,
             word_set: selectedWordSet || 'all',
             player: currentQuizState.player,
             correct: score,
