@@ -1,0 +1,2753 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "voiceName": "Aoede",
+  "lang": "it-IT",
+  "clips": {
+    "il-cavallo": {
+      "slug": "il-cavallo",
+      "text": "il cavallo",
+      "file": "audio/it/games/il-cavallo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:20.176Z",
+      "sha256": "d8556a2291138a83c9274f1f68ad85a1cce1fea95eb5d3f7106e5038582ed26f"
+    },
+    "la-farfalla": {
+      "slug": "la-farfalla",
+      "text": "la farfalla",
+      "file": "audio/it/games/la-farfalla.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:20.315Z",
+      "sha256": "3322c1a3c37d782b746723cd125abcc4748bfaa9358c9a6985f61a3283ff6845"
+    },
+    "il-gatto": {
+      "slug": "il-gatto",
+      "text": "il gatto",
+      "file": "audio/it/games/il-gatto.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:20.404Z",
+      "sha256": "9d7cdfcc697336ae01e81040971611453a19fe464810fe82bf034b3aa86b8f5d"
+    },
+    "la-stella": {
+      "slug": "la-stella",
+      "text": "la stella",
+      "file": "audio/it/games/la-stella.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:20.484Z",
+      "sha256": "b7d62dec415a42e771268f5985f7f367c7a3d2c11748f79acff6938145f6d19a"
+    },
+    "la-pioggia": {
+      "slug": "la-pioggia",
+      "text": "la pioggia",
+      "file": "audio/it/games/la-pioggia.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:20.567Z",
+      "sha256": "202fcbd83fc9590c69d9df9493e95278bc49c9f536f0aa53747742bfad9f2331"
+    },
+    "il-cappello": {
+      "slug": "il-cappello",
+      "text": "il cappello",
+      "file": "audio/it/games/il-cappello.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:20.629Z",
+      "sha256": "418f09263c6e8666684169cc32dc750a06f8357bb2369fd5c01556a06e1e6535"
+    },
+    "lunedi": {
+      "slug": "lunedi",
+      "text": "lunedì",
+      "file": "audio/it/games/lunedi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:21.433Z",
+      "sha256": "3b3fe939d98743ebe9235e3324a5b29da9147508830122ad0f588fb8ef9da3e3"
+    },
+    "giovedi": {
+      "slug": "giovedi",
+      "text": "giovedì",
+      "file": "audio/it/games/giovedi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:22.025Z",
+      "sha256": "80e79a05575382bfdc86268c7072861dabfd3f3b6b6dfe160b408570bbb20792"
+    },
+    "martedi": {
+      "slug": "martedi",
+      "text": "martedì",
+      "file": "audio/it/games/martedi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:22.149Z",
+      "sha256": "b91f3000f9bdda6792a0021b663ee3bfd9c45faa984d121d55078ba3e43fb327"
+    },
+    "venerdi": {
+      "slug": "venerdi",
+      "text": "venerdì",
+      "file": "audio/it/games/venerdi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:22.227Z",
+      "sha256": "d11eb631fba941861ce264ac0661a5f745e55b5d660562812efa841911784ca4"
+    },
+    "mercoledi": {
+      "slug": "mercoledi",
+      "text": "mercoledì",
+      "file": "audio/it/games/mercoledi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:22.289Z",
+      "sha256": "fa96e8711fcc5d5c0f6452fc4582dcb2e7355ce2a467a657bed05cf1ad887ea9"
+    },
+    "la-citta": {
+      "slug": "la-citta",
+      "text": "la città",
+      "file": "audio/it/games/la-citta.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:22.590Z",
+      "sha256": "917584f4aca55b593c0d006a95936fc63b2e36d3995377e53b290210b7649886"
+    },
+    "il-coniglio": {
+      "slug": "il-coniglio",
+      "text": "il coniglio",
+      "file": "audio/it/games/il-coniglio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:22.808Z",
+      "sha256": "0064944ab62bfb3f6e9a934e61d7f58d7401c9ca76006ca085b6907e7f8fa4a9"
+    },
+    "la-foglia": {
+      "slug": "la-foglia",
+      "text": "la foglia",
+      "file": "audio/it/games/la-foglia.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:22.935Z",
+      "sha256": "57c5a42290ba7b076cd83ca8b5f1ae5163bdd513ec7088130287adcd73404d9e"
+    },
+    "la-montagna": {
+      "slug": "la-montagna",
+      "text": "la montagna",
+      "file": "audio/it/games/la-montagna.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:23.034Z",
+      "sha256": "774a6987ad03ee5a9703a3569fae3b696e01c15e4a218c2deda05a563106b37d"
+    },
+    "il-pesce": {
+      "slug": "il-pesce",
+      "text": "il pesce",
+      "file": "audio/it/games/il-pesce.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:23.163Z",
+      "sha256": "60ae00fe31f07b8d4c666dcaa218296fe7b7c545413252634f8743d54eec1c5d"
+    },
+    "la-chiave": {
+      "slug": "la-chiave",
+      "text": "la chiave",
+      "file": "audio/it/games/la-chiave.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:23.694Z",
+      "sha256": "25398e56dafaa2ff01298e84a3e36cbf04cd4c354f9833562e3109b3bd55d13c"
+    },
+    "la-fragola": {
+      "slug": "la-fragola",
+      "text": "la fragola",
+      "file": "audio/it/games/la-fragola.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:24.348Z",
+      "sha256": "23918ba9d2d3bfeb8ce1435d20546c778c296ceec3434c7578a950282d856cf5"
+    },
+    "lo-scoiattolo": {
+      "slug": "lo-scoiattolo",
+      "text": "lo scoiattolo",
+      "file": "audio/it/games/lo-scoiattolo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:24.429Z",
+      "sha256": "e563204b11051a02ff6cf917d31812f87a064f2398ce477e93162890cb5d53e8"
+    },
+    "il-cucchiaio": {
+      "slug": "il-cucchiaio",
+      "text": "il cucchiaio",
+      "file": "audio/it/games/il-cucchiaio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:24.624Z",
+      "sha256": "99415bfee51d83008d75db5ccbc1b2f07f83b49f850119981dd41d295d41c583"
+    },
+    "il-formaggio": {
+      "slug": "il-formaggio",
+      "text": "il formaggio",
+      "file": "audio/it/games/il-formaggio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:24.690Z",
+      "sha256": "140dc4255ec20dfd8c4974c8c9f47d55c49a1d4901a85ef09612f25a859e7218"
+    },
+    "lo-zaino": {
+      "slug": "lo-zaino",
+      "text": "lo zaino",
+      "file": "audio/it/games/lo-zaino.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:24.879Z",
+      "sha256": "2e8163f1f93b24ec22769bbc0cd4be9200a2ebc359d5e583beb3cfcfff2d9aee"
+    },
+    "la-finestra": {
+      "slug": "la-finestra",
+      "text": "la finestra",
+      "file": "audio/it/games/la-finestra.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:25.167Z",
+      "sha256": "ad28f819722af39b3298de6c68f1b4bd7e2a86722442b9c6241a6fc70aa60943"
+    },
+    "farfalla": {
+      "slug": "farfalla",
+      "text": "farfalla",
+      "file": "audio/it/games/farfalla.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:25.271Z",
+      "sha256": "2142f29ff87935f0d41ecbfae5b99534bcd99f6d1b385447b60b664a596cb27d"
+    },
+    "il-quaderno": {
+      "slug": "il-quaderno",
+      "text": "il quaderno",
+      "file": "audio/it/games/il-quaderno.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:25.430Z",
+      "sha256": "f93b25c3c73f28f90d07991aa4562bef2e21f66f147d6ebf75b3487334cc78bb"
+    },
+    "girasole": {
+      "slug": "girasole",
+      "text": "girasole",
+      "file": "audio/it/games/girasole.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:25.517Z",
+      "sha256": "09b70c0ed7bfe743b8e04675d98a22f6782ac2d1ef7df470ab222e1548f4c16b"
+    },
+    "tartaruga": {
+      "slug": "tartaruga",
+      "text": "tartaruga",
+      "file": "audio/it/games/tartaruga.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:25.991Z",
+      "sha256": "9ce4bb159aa071a3f94b421ccd2dfbdb0697c04a684a6146ce7a8eeae2fe36cd"
+    },
+    "pomodoro": {
+      "slug": "pomodoro",
+      "text": "pomodoro",
+      "file": "audio/it/games/pomodoro.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:26.719Z",
+      "sha256": "1bc94b233bcc273c6322c7b3a92483c73241ce978a540ffb6eaa4a07f7be27da"
+    },
+    "cioccolata": {
+      "slug": "cioccolata",
+      "text": "cioccolata",
+      "file": "audio/it/games/cioccolata.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:26.865Z",
+      "sha256": "f21b0a759192d0fcbd3088b163c262dd7cf80c2c557910ac665ba1c86c4e3142"
+    },
+    "elefante": {
+      "slug": "elefante",
+      "text": "elefante",
+      "file": "audio/it/games/elefante.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:26.982Z",
+      "sha256": "af0bebb3844afc9fbd42ff3ee826feda19f83e925c59e33856c85d5a2709b25f"
+    },
+    "bicicletta": {
+      "slug": "bicicletta",
+      "text": "bicicletta",
+      "file": "audio/it/games/bicicletta.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:27.117Z",
+      "sha256": "449e32ef7b3435f4ad841bba3d44e8101ca32ab75d6a6fcbe2f6ef13caa9126b"
+    },
+    "fragola": {
+      "slug": "fragola",
+      "text": "fragola",
+      "file": "audio/it/games/fragola.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:27.213Z",
+      "sha256": "8370490ecf89985ecaa115e2b5bc2bd8638703f276dc12a7210486d0aa6881d8"
+    },
+    "coniglio": {
+      "slug": "coniglio",
+      "text": "coniglio",
+      "file": "audio/it/games/coniglio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:27.273Z",
+      "sha256": "8399e492ae16eff2ba8e56ac6ab4aadb0d0fbabf03e82d9ffaa5585e8f4d7549"
+    },
+    "arcobaleno": {
+      "slug": "arcobaleno",
+      "text": "arcobaleno",
+      "file": "audio/it/games/arcobaleno.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:27.404Z",
+      "sha256": "9ee06923b54c6144bf9ddb72f43ed781ed61b0023b27e74ec62d7448084f780f"
+    },
+    "cappello": {
+      "slug": "cappello",
+      "text": "cappello",
+      "file": "audio/it/games/cappello.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:27.538Z",
+      "sha256": "862677be537858551aae372a0aa5105fcbad66f81a230673b88c03458da465c9"
+    },
+    "cavallo": {
+      "slug": "cavallo",
+      "text": "cavallo",
+      "file": "audio/it/games/cavallo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:27.660Z",
+      "sha256": "84a1b0ad888581176b30c24808bd4edd88b17fc631bdc4e58a1b7428d7731c45"
+    },
+    "delfino": {
+      "slug": "delfino",
+      "text": "delfino",
+      "file": "audio/it/games/delfino.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:28.310Z",
+      "sha256": "ce01d834fd99dfa72bd4eedef5fe5d1a081a8828585e98bfedbaab0a75d47974"
+    },
+    "montagna": {
+      "slug": "montagna",
+      "text": "montagna",
+      "file": "audio/it/games/montagna.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:28.966Z",
+      "sha256": "3e7c9753b81c95610f9269c25f1e45ab00c387a4379725983625c83c7732e899"
+    },
+    "quaderno": {
+      "slug": "quaderno",
+      "text": "quaderno",
+      "file": "audio/it/games/quaderno.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:29.120Z",
+      "sha256": "bcb9a6279a69a4a83c4e93f03b250e3fd90318635d06843f7930f735c15a80c3"
+    },
+    "matita": {
+      "slug": "matita",
+      "text": "matita",
+      "file": "audio/it/games/matita.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:29.174Z",
+      "sha256": "65cf09ae3e83c7736a9e8325333378d4675e815b478d5992ad4704b9dea310f3"
+    },
+    "ombrello": {
+      "slug": "ombrello",
+      "text": "ombrello",
+      "file": "audio/it/games/ombrello.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:29.231Z",
+      "sha256": "1f6530854ad053a2bd224350f50da710b725c556701e375c3364b654dac34381"
+    },
+    "finestra": {
+      "slug": "finestra",
+      "text": "finestra",
+      "file": "audio/it/games/finestra.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:29.416Z",
+      "sha256": "b4484c4469cdecad0cc555550f23637c9d5e08f33a8fdc4a00e3872fb2a27595"
+    },
+    "gelato": {
+      "slug": "gelato",
+      "text": "gelato",
+      "file": "audio/it/games/gelato.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:29.494Z",
+      "sha256": "e58f2561d675bc514f2f42bf696a42db6f78f847532cc6f53d5ddb2fc17c6224"
+    },
+    "freddo": {
+      "slug": "freddo",
+      "text": "freddo",
+      "file": "audio/it/games/freddo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:29.751Z",
+      "sha256": "3d9c31d34fdabd0961e54d8e937eeb75b6c91083b7732dbad544c2b9bd040c4a"
+    },
+    "dinosauro": {
+      "slug": "dinosauro",
+      "text": "dinosauro",
+      "file": "audio/it/games/dinosauro.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:29.839Z",
+      "sha256": "bfd1cac28c8e870d2d4bef3b9a1babfb15cf5d5f8c426a0318db458222aac3a2"
+    },
+    "caldo": {
+      "slug": "caldo",
+      "text": "caldo",
+      "file": "audio/it/games/caldo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:29.922Z",
+      "sha256": "ba5b14323b86ac4f9e86bfc3c12e23ed2f2bfa4cd57102a7c8b62e0dcf3cb903"
+    },
+    "piccolo": {
+      "slug": "piccolo",
+      "text": "piccolo",
+      "file": "audio/it/games/piccolo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:31.142Z",
+      "sha256": "d4d2cb7a3cf0d8705d18ccfa034446967c357391c1d0d387e2365c96b1a6a236"
+    },
+    "grande": {
+      "slug": "grande",
+      "text": "grande",
+      "file": "audio/it/games/grande.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:31.259Z",
+      "sha256": "115d42437da2f3ec2249ec2e90194ced51cf036601269ec151581282d37c163f"
+    },
+    "veloce": {
+      "slug": "veloce",
+      "text": "veloce",
+      "file": "audio/it/games/veloce.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:31.828Z",
+      "sha256": "da941f7400781cd5edce61aa5532f641c678af9cdf2c8c7ec104262ad5dcd76e"
+    },
+    "alto": {
+      "slug": "alto",
+      "text": "alto",
+      "file": "audio/it/games/alto.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:31.966Z",
+      "sha256": "2a0c637bf0d91500131002445b42d96b8f501e2b6896fcfa97315a54ff8ab788"
+    },
+    "basso": {
+      "slug": "basso",
+      "text": "basso",
+      "file": "audio/it/games/basso.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:32.046Z",
+      "sha256": "e7acd7d83ffa90206b1d1c9b205ee83752f3c47f29737009fd6f36b76b730b8e"
+    },
+    "triste": {
+      "slug": "triste",
+      "text": "triste",
+      "file": "audio/it/games/triste.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:32.119Z",
+      "sha256": "c3c231a65970ba07570bbce966f1923ea9a8c0220992bd01a29a243614bb65a3"
+    },
+    "pulito": {
+      "slug": "pulito",
+      "text": "pulito",
+      "file": "audio/it/games/pulito.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:32.192Z",
+      "sha256": "5f23c6121105bc07db44937ceaa9d23d50c8abbe429f908bea7f2b3e42c40b33"
+    },
+    "felice": {
+      "slug": "felice",
+      "text": "felice",
+      "file": "audio/it/games/felice.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:32.273Z",
+      "sha256": "c0f40ac6e27975bc2f23c12d495a620bd1f4e4b1a08a832e17b4109032bf853c"
+    },
+    "sporco": {
+      "slug": "sporco",
+      "text": "sporco",
+      "file": "audio/it/games/sporco.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:32.379Z",
+      "sha256": "5da79987b21130b64f1cf058dc495274063dd4644a37966d017c1bcdfd3766dc"
+    },
+    "lento": {
+      "slug": "lento",
+      "text": "lento",
+      "file": "audio/it/games/lento.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:32.492Z",
+      "sha256": "2c9c63cb594a158bc6118b17ee3587dc1fc2f2408a6140cd8bf45c0adb75cf02"
+    },
+    "leggero": {
+      "slug": "leggero",
+      "text": "leggero",
+      "file": "audio/it/games/leggero.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:33.214Z",
+      "sha256": "10965be993c5b16bcbe29f52e030af8c19eaf734eb8a71397815690f47aa8dcf"
+    },
+    "pesante": {
+      "slug": "pesante",
+      "text": "pesante",
+      "file": "audio/it/games/pesante.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:33.335Z",
+      "sha256": "baf1a4cb30824aea01e2cb8a06bea2441a1b85513fa9de4b0225e683849d4730"
+    },
+    "ricco": {
+      "slug": "ricco",
+      "text": "ricco",
+      "file": "audio/it/games/ricco.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:33.791Z",
+      "sha256": "ea83d97fe0dd5498fe474b7b19440a7588480f3bfa0accb7c806512d76815331"
+    },
+    "giovane": {
+      "slug": "giovane",
+      "text": "giovane",
+      "file": "audio/it/games/giovane.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:33.968Z",
+      "sha256": "1ebe93529f5eb6d7e356221eb6367db1b63f3154c259ad1b40bda6d579f1b1fa"
+    },
+    "povero": {
+      "slug": "povero",
+      "text": "povero",
+      "file": "audio/it/games/povero.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:34.042Z",
+      "sha256": "968e683a5e86d863b56a732e1bb1a5f760e9640c2bb7f55d188bbe95d163cb61"
+    },
+    "chiaro": {
+      "slug": "chiaro",
+      "text": "chiaro",
+      "file": "audio/it/games/chiaro.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:34.200Z",
+      "sha256": "3dbcd3e4a0e498e831e13365dc12bccd10151a6c6b9b33fa166fa642a62ac576"
+    },
+    "vecchio": {
+      "slug": "vecchio",
+      "text": "vecchio",
+      "file": "audio/it/games/vecchio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:34.406Z",
+      "sha256": "9f514fff9bf5dbedac713ee1a89af724a8ae56a9d4022afa49dc33c85113656d"
+    },
+    "pieno": {
+      "slug": "pieno",
+      "text": "pieno",
+      "file": "audio/it/games/pieno.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:34.517Z",
+      "sha256": "a9b4511fb4d05b5ee7680606ad9fcab84c6a1ea77a701c8e9acfd71d4d6666a0"
+    },
+    "scuro": {
+      "slug": "scuro",
+      "text": "scuro",
+      "file": "audio/it/games/scuro.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:34.612Z",
+      "sha256": "2a78ae34d98da19d863df568e2b7631b48a90b9edfe9ac477dfe46a3808eed5f"
+    },
+    "vuoto": {
+      "slug": "vuoto",
+      "text": "vuoto",
+      "file": "audio/it/games/vuoto.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:34.718Z",
+      "sha256": "f8d5c03f75523b47e402ee09cac7c784e9c60a0dda90d680bd78ee912df6c719"
+    },
+    "aperto": {
+      "slug": "aperto",
+      "text": "aperto",
+      "file": "audio/it/games/aperto.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:35.463Z",
+      "sha256": "c7a6bec21079c27c9dd33fb76a1495ac53102a9d96f571ceb6d4414bf7f1adf7"
+    },
+    "chiuso": {
+      "slug": "chiuso",
+      "text": "chiuso",
+      "file": "audio/it/games/chiuso.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:35.659Z",
+      "sha256": "8aa4fd84cc2dac03bc20ad6c6e9e81befde410c324dbb64e94bd1dcf79e3e806"
+    },
+    "duro": {
+      "slug": "duro",
+      "text": "duro",
+      "file": "audio/it/games/duro.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:35.811Z",
+      "sha256": "4301690a464b615abf26450e55cf5854ec35ab95076b5d8a6d638d9baa0ba321"
+    },
+    "morbido": {
+      "slug": "morbido",
+      "text": "morbido",
+      "file": "audio/it/games/morbido.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:36.203Z",
+      "sha256": "3b446d93facd803c4affd6058773d149d156223a2882033eb4c38ce22e07865a"
+    },
+    "amaro": {
+      "slug": "amaro",
+      "text": "amaro",
+      "file": "audio/it/games/amaro.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:36.317Z",
+      "sha256": "1ba4bbc4642917dd292659f06e1db3f61ade3a5d9ed12df2bb5af019829b7401"
+    },
+    "dolce": {
+      "slug": "dolce",
+      "text": "dolce",
+      "file": "audio/it/games/dolce.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:36.433Z",
+      "sha256": "3785c4ac5eb09cbb5a352d0252f7b4bd976cba876ef08bfa23ba1a91a032b09f"
+    },
+    "usato": {
+      "slug": "usato",
+      "text": "usato",
+      "file": "audio/it/games/usato.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:36.595Z",
+      "sha256": "7cad9922140b101dd1cde235923d9c4111501826d8154eac4af4d29bf308a877"
+    },
+    "nuovo": {
+      "slug": "nuovo",
+      "text": "nuovo",
+      "file": "audio/it/games/nuovo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:36.711Z",
+      "sha256": "700eca3c63c8f18a51588addcffa8c60dda365bde5b837e529f549064be2de66"
+    },
+    "lungo": {
+      "slug": "lungo",
+      "text": "lungo",
+      "file": "audio/it/games/lungo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:36.829Z",
+      "sha256": "cd3e2bab16f44a3b72667cef4e23746e2529b5bd83243e0aa4bc831e5e8262d0"
+    },
+    "corto": {
+      "slug": "corto",
+      "text": "corto",
+      "file": "audio/it/games/corto.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:37.069Z",
+      "sha256": "806109a3c0074b134916e8d2ae3e96f2813d08b6eff62979d27b22648572b4de"
+    },
+    "bagnato": {
+      "slug": "bagnato",
+      "text": "bagnato",
+      "file": "audio/it/games/bagnato.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:37.645Z",
+      "sha256": "763091c9025018e5a4c682481691911854262b4670d918554685d34ab8f4ec35"
+    },
+    "asciutto": {
+      "slug": "asciutto",
+      "text": "asciutto",
+      "file": "audio/it/games/asciutto.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:37.873Z",
+      "sha256": "100080464e5ca87f4c55882f5fb0d9c08e723109ba31dfa28af1ca98a2cd3c7f"
+    },
+    "forte": {
+      "slug": "forte",
+      "text": "forte",
+      "file": "audio/it/games/forte.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:37.990Z",
+      "sha256": "7f58051bae28beab056856e9f7fe7f94121a2e055dbe46b226ad7e6b7fb9de85"
+    },
+    "vicino": {
+      "slug": "vicino",
+      "text": "vicino",
+      "file": "audio/it/games/vicino.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:38.320Z",
+      "sha256": "a1d4c5b40ef2b9e1911aab76b75ac6fb7e7d0bbf1e4d3b944d8a7517a3fdb745"
+    },
+    "lontano": {
+      "slug": "lontano",
+      "text": "lontano",
+      "file": "audio/it/games/lontano.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:38.605Z",
+      "sha256": "6eb5f78868b434747efe38cb6af02e6ac7b73ebb886575d79826c8108a1cffe1"
+    },
+    "debole": {
+      "slug": "debole",
+      "text": "debole",
+      "file": "audio/it/games/debole.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:38.724Z",
+      "sha256": "0dcabf9f632a8811b4e805920347943fbff6ee0b3e8edc6ac9887dbfc7ecc7ef"
+    },
+    "rumoroso": {
+      "slug": "rumoroso",
+      "text": "rumoroso",
+      "file": "audio/it/games/rumoroso.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:38.994Z",
+      "sha256": "d59a5c7e16e8c61479d9237dda53d8a7d6d2545e377037d822d675cfac04f427"
+    },
+    "silenzioso": {
+      "slug": "silenzioso",
+      "text": "silenzioso",
+      "file": "audio/it/games/silenzioso.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:39.079Z",
+      "sha256": "4e9bc48b875cdf2ee77147e8467e15bdd5212857542af760888dcb660fa44e06"
+    },
+    "le-giraffe-vivono-nella-savana": {
+      "slug": "le-giraffe-vivono-nella-savana",
+      "text": "Le giraffe vivono nella savana.",
+      "file": "audio/it/games/le-giraffe-vivono-nella-savana.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:39.984Z",
+      "sha256": "197cb74e140ebc8ae5aab697dd4abd99e20b5fadfa20564b02ac62f59129f605"
+    },
+    "alessandro-studia-il-tedesco-ogni-mattina": {
+      "slug": "alessandro-studia-il-tedesco-ogni-mattina",
+      "text": "Alessandro studia il tedesco ogni mattina.",
+      "file": "audio/it/games/alessandro-studia-il-tedesco-ogni-mattina.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:40.285Z",
+      "sha256": "b2cbddb227f517ed4407a660ac45c840926ab9069876708c6e2978abb20d91aa"
+    },
+    "oggi-mangiamo-la-pasta-al-pomodoro": {
+      "slug": "oggi-mangiamo-la-pasta-al-pomodoro",
+      "text": "Oggi mangiamo la pasta al pomodoro.",
+      "file": "audio/it/games/oggi-mangiamo-la-pasta-al-pomodoro.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:40.614Z",
+      "sha256": "d97cf108178bd96ca0a8c7134c8f4fcdd3da0a7945864d6c09dd00bb8d2e3c94"
+    },
+    "il-gatto-dorme-sul-divano-morbido": {
+      "slug": "il-gatto-dorme-sul-divano-morbido",
+      "text": "Il gatto dorme sul divano morbido.",
+      "file": "audio/it/games/il-gatto-dorme-sul-divano-morbido.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:40.904Z",
+      "sha256": "2459ed90797840eff273a7a5921ed4f08246a426612d6a0d9fabffe2086df949"
+    },
+    "il-lago-di-zurigo-e-calmo-e-azzurro": {
+      "slug": "il-lago-di-zurigo-e-calmo-e-azzurro",
+      "text": "Il lago di Zurigo è calmo e azzurro.",
+      "file": "audio/it/games/il-lago-di-zurigo-e-calmo-e-azzurro.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:41.066Z",
+      "sha256": "7525c201e6494a8546492109ec61fc21a451a057c80c9db4e3578271ff69b014"
+    },
+    "mi-aiuti-a-preparare-lo-zaino": {
+      "slug": "mi-aiuti-a-preparare-lo-zaino",
+      "text": "Mi aiuti a preparare lo zaino?",
+      "file": "audio/it/games/mi-aiuti-a-preparare-lo-zaino.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:41.504Z",
+      "sha256": "1cb0aa4f6268481b8612642875dec484cad733bcb1533291b3f2883a23192880"
+    },
+    "la-tartaruga-cammina-lentamente-nel-prato": {
+      "slug": "la-tartaruga-cammina-lentamente-nel-prato",
+      "text": "La tartaruga cammina lentamente nel prato.",
+      "file": "audio/it/games/la-tartaruga-cammina-lentamente-nel-prato.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:41.784Z",
+      "sha256": "6ffce51ead9c61b4f8c410d6812a6424f36d882cb06f4e4d9cd6a781955d6bdc"
+    },
+    "sebastian-disegna-un-drago-verde": {
+      "slug": "sebastian-disegna-un-drago-verde",
+      "text": "Sebastian disegna un drago verde.",
+      "file": "audio/it/games/sebastian-disegna-un-drago-verde.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:41.933Z",
+      "sha256": "bb300b7d157ac42111a1650d728e616bd05e4405bf73d7e7c51c85c5c396f163"
+    },
+    "quando-andiamo-al-parco-in-bicicletta": {
+      "slug": "quando-andiamo-al-parco-in-bicicletta",
+      "text": "Quando andiamo al parco in bicicletta?",
+      "file": "audio/it/games/quando-andiamo-al-parco-in-bicicletta.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:42.079Z",
+      "sha256": "0358b822ac1a8299224b5659c56688ee87d0507f756962ea999662b91b702f26"
+    },
+    "dove-hai-nascosto-la-chiave-d-oro": {
+      "slug": "dove-hai-nascosto-la-chiave-d-oro",
+      "text": "Dove hai nascosto la chiave d'oro?",
+      "file": "audio/it/games/dove-hai-nascosto-la-chiave-d-oro.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:42.231Z",
+      "sha256": "1c9ce73eea1d4f08865fda6be00b5c147ba1b528361942e4a29d27ff703dfdda"
+    },
+    "vuoi-una-fetta-di-torta-alle-mele": {
+      "slug": "vuoi-una-fetta-di-torta-alle-mele",
+      "text": "Vuoi una fetta di torta alle mele?",
+      "file": "audio/it/games/vuoi-una-fetta-di-torta-alle-mele.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:42.714Z",
+      "sha256": "230923b561974433f01083e9193ac0d11cd85c2536db78e52a226e66b0d3fae1"
+    },
+    "quante-sillabe-ha-la-parola-farfalla": {
+      "slug": "quante-sillabe-ha-la-parola-farfalla",
+      "text": "Quante sillabe ha la parola farfalla?",
+      "file": "audio/it/games/quante-sillabe-ha-la-parola-farfalla.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:43.108Z",
+      "sha256": "750b6dd47fb355a45b2a44ff8e22e26aa56071d7b1f9b4ab1f75096880e5dd85"
+    },
+    "hai-visto-il-riccio-dietro-la-zucca": {
+      "slug": "hai-visto-il-riccio-dietro-la-zucca",
+      "text": "Hai visto il riccio dietro la zucca?",
+      "file": "audio/it/games/hai-visto-il-riccio-dietro-la-zucca.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:43.232Z",
+      "sha256": "6c9c477e5811ec7e67cc236bc631c6c8befe9fc0cc344f0653ceb7fe1f687c31"
+    },
+    "qual-e-il-tuo-animale-preferito": {
+      "slug": "qual-e-il-tuo-animale-preferito",
+      "text": "Qual è il tuo animale preferito?",
+      "file": "audio/it/games/qual-e-il-tuo-animale-preferito.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:43.745Z",
+      "sha256": "4216962e9c6afd97d7cca756b39f268edcbde68d26c935d9696fba9c9a119f6d"
+    },
+    "metti-subito-in-ordine-la-tua-cameretta": {
+      "slug": "metti-subito-in-ordine-la-tua-cameretta",
+      "text": "Metti subito in ordine la tua cameretta!",
+      "file": "audio/it/games/metti-subito-in-ordine-la-tua-cameretta.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:43.987Z",
+      "sha256": "050cdabb457098c91783be9bf342df1ab83be2a47c2d43931bfade5b4cfb8335"
+    },
+    "che-bellissimo-arcobaleno-nel-cielo": {
+      "slug": "che-bellissimo-arcobaleno-nel-cielo",
+      "text": "Che bellissimo arcobaleno nel cielo!",
+      "file": "audio/it/games/che-bellissimo-arcobaleno-nel-cielo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:44.291Z",
+      "sha256": "bd3d1149bc44c3f87e2b93b11078aefb1f3f707fa98549ed7e8728f4faa01299"
+    },
+    "attento-al-drago-dietro-la-porta": {
+      "slug": "attento-al-drago-dietro-la-porta",
+      "text": "Attento al drago dietro la porta!",
+      "file": "audio/it/games/attento-al-drago-dietro-la-porta.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:44.401Z",
+      "sha256": "3786abfa6cd1343906c32e398e159f61d1d639e95ee32f4eec22f6a446470f46"
+    },
+    "corri-veloce-prima-che-piova": {
+      "slug": "corri-veloce-prima-che-piova",
+      "text": "Corri veloce prima che piova!",
+      "file": "audio/it/games/corri-veloce-prima-che-piova.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:44.498Z",
+      "sha256": "df6585cee84711bf45b2b8224fc2e6b0b263479493e910bed8d96268ddfe299b"
+    },
+    "fermati-subito-al-semaforo-rosso": {
+      "slug": "fermati-subito-al-semaforo-rosso",
+      "text": "Fermati subito al semaforo rosso!",
+      "file": "audio/it/games/fermati-subito-al-semaforo-rosso.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:44.710Z",
+      "sha256": "7d16afcf3206232fd8802ac6bb77f5aac6107de60dc3a836e4595cb4c0f8827d"
+    },
+    "evviva-abbiamo-vinto-la-medaglia-d-oro": {
+      "slug": "evviva-abbiamo-vinto-la-medaglia-d-oro",
+      "text": "Evviva, abbiamo vinto la medaglia d'oro!",
+      "file": "audio/it/games/evviva-abbiamo-vinto-la-medaglia-d-oro.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:44.979Z",
+      "sha256": "320dc9c985123defd73101dfa12a3b52c75e18b2b2ecb2514247590347d2d8ab"
+    },
+    "zaino": {
+      "slug": "zaino",
+      "text": "zaino",
+      "file": "audio/it/games/zaino.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:45.283Z",
+      "sha256": "67ef4f67fc67a4f2fcb2f1c38469f2923806a2a0dee119b347f54be93cea04c6"
+    },
+    "che-buona-questa-cioccolata-calda": {
+      "slug": "che-buona-questa-cioccolata-calda",
+      "text": "Che buona questa cioccolata calda!",
+      "file": "audio/it/games/che-buona-questa-cioccolata-calda.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:45.407Z",
+      "sha256": "91ad8a0ba217165bb80d2110b763710e8d64d91e04720dd4b0b5f8d9e07ba804"
+    },
+    "squali": {
+      "slug": "squali",
+      "text": "squali",
+      "file": "audio/it/games/squali.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:45.622Z",
+      "sha256": "7f2cc72477daa95b21559ba6845dfa5f0f0ce768ef6f51498f9baae207338d09"
+    },
+    "drago": {
+      "slug": "drago",
+      "text": "drago",
+      "file": "audio/it/games/drago.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:45.859Z",
+      "sha256": "2d85f5ae4a7893d949fa3dccb0128a2d8933f0acbdc245ece3adbbab5bc7e01a"
+    },
+    "gufo": {
+      "slug": "gufo",
+      "text": "gufo",
+      "file": "audio/it/games/gufo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:46.180Z",
+      "sha256": "38f0345c0ed85230f31b262472a78df0c6d67692096725ff68ab462fd6f8c408"
+    },
+    "stella": {
+      "slug": "stella",
+      "text": "stella",
+      "file": "audio/it/games/stella.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:46.384Z",
+      "sha256": "c4b99c59a164524e7a6b99fa7c7657bfc2da633999c9fd81b872a4224da8dbb8"
+    },
+    "albero": {
+      "slug": "albero",
+      "text": "albero",
+      "file": "audio/it/games/albero.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:46.477Z",
+      "sha256": "ec7e19016188d99f3c9f1edc433c2963d3273d3f299f249ba50854cd08e4987a"
+    },
+    "sole": {
+      "slug": "sole",
+      "text": "sole",
+      "file": "audio/it/games/sole.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:46.574Z",
+      "sha256": "ca39d4908077cb4802e07bddcd1675adcd37eed537c2605c061b3b559877ad60"
+    },
+    "mare": {
+      "slug": "mare",
+      "text": "mare",
+      "file": "audio/it/games/mare.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:46.939Z",
+      "sha256": "0df327222dc9284c2ae2b93d165195694302282a9d40a62980165d300ee77bd5"
+    },
+    "libro": {
+      "slug": "libro",
+      "text": "libro",
+      "file": "audio/it/games/libro.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:47.085Z",
+      "sha256": "b641c58fe99340074b173b1f37fe46f0036d9f2b0111d2c763ee95fe33d751a7"
+    },
+    "nuvola": {
+      "slug": "nuvola",
+      "text": "nuvola",
+      "file": "audio/it/games/nuvola.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:47.504Z",
+      "sha256": "4d505d6181d3ffe51f490d2ede717c7ae288402e42139b77e96d1de1b769a371"
+    },
+    "castello": {
+      "slug": "castello",
+      "text": "castello",
+      "file": "audio/it/games/castello.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:47.618Z",
+      "sha256": "227e13d2e168a756c00b80ee3e7d25653aec4af2cf32bf695558d33c712ace1c"
+    },
+    "sabato": {
+      "slug": "sabato",
+      "text": "sabato",
+      "file": "audio/it/games/sabato.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:47.722Z",
+      "sha256": "2261505c763dede868abd1c973b24c43ea4d765e9040d405450727179289ab7d"
+    },
+    "domenica": {
+      "slug": "domenica",
+      "text": "domenica",
+      "file": "audio/it/games/domenica.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:48.069Z",
+      "sha256": "d61a96e3bd8e2a40f4f54666f8daa1b2e0e96b3d18bdcc07441e1d37e351376c"
+    },
+    "gennaio": {
+      "slug": "gennaio",
+      "text": "gennaio",
+      "file": "audio/it/games/gennaio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:48.272Z",
+      "sha256": "84a26919b39a757828f6614e77ead7a8c9a09f317f6bb4c1932494efc474e473"
+    },
+    "marzo": {
+      "slug": "marzo",
+      "text": "marzo",
+      "file": "audio/it/games/marzo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:48.412Z",
+      "sha256": "e2e5b13fb279ea898ad5bddfb39fa3791711ff85df983653870130e40677bec5"
+    },
+    "febbraio": {
+      "slug": "febbraio",
+      "text": "febbraio",
+      "file": "audio/it/games/febbraio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:48.525Z",
+      "sha256": "a0bc649d2acec5ade17e7442dc33e31c180d36300e069cba014ea4e5abb09e59"
+    },
+    "aprile": {
+      "slug": "aprile",
+      "text": "aprile",
+      "file": "audio/it/games/aprile.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:48.681Z",
+      "sha256": "ec7ee029b10842b08370df2f884dde897dbfe518688cb5a3dc9841ab2b8c8bb9"
+    },
+    "maggio": {
+      "slug": "maggio",
+      "text": "maggio",
+      "file": "audio/it/games/maggio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:48.879Z",
+      "sha256": "086474b0a85687c7b008526fc411edb865e9639c2e57200982226941c5625a9a"
+    },
+    "giugno": {
+      "slug": "giugno",
+      "text": "giugno",
+      "file": "audio/it/games/giugno.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:49.433Z",
+      "sha256": "9827b171e4ac5465e6c9c59ec186caf58fbc7026db9eed932919746cf5d4a04a"
+    },
+    "luglio": {
+      "slug": "luglio",
+      "text": "luglio",
+      "file": "audio/it/games/luglio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:49.631Z",
+      "sha256": "f66860aa81389688fb2ef52ab1bf5e6ef6ddc3f7ef9dc69beb43cdcf12dce90c"
+    },
+    "settembre": {
+      "slug": "settembre",
+      "text": "settembre",
+      "file": "audio/it/games/settembre.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:49.735Z",
+      "sha256": "d64ef25e84e62f807720e91c32939041281f78e4f4a46b29c9bae35cddbf3f6e"
+    },
+    "agosto": {
+      "slug": "agosto",
+      "text": "agosto",
+      "file": "audio/it/games/agosto.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:49.931Z",
+      "sha256": "8b28569303b2e1ca106b43475e6f89c4da78ce8a0353a8926f1b4ee5e6a2d7e5"
+    },
+    "ottobre": {
+      "slug": "ottobre",
+      "text": "ottobre",
+      "file": "audio/it/games/ottobre.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:50.310Z",
+      "sha256": "51b4d99304047a5eff1339682183e9e126b30713e93a54cdcace8297bce590ce"
+    },
+    "dicembre": {
+      "slug": "dicembre",
+      "text": "dicembre",
+      "file": "audio/it/games/dicembre.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:50.419Z",
+      "sha256": "61f636832f671d7ddbdd3bf6024989bea85f6f7f0f8534ebc2f37965c424346c"
+    },
+    "squalo": {
+      "slug": "squalo",
+      "text": "squalo",
+      "file": "audio/it/games/squalo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:50.516Z",
+      "sha256": "a2d43df86a701ae810c7abd1e90198bdf16365abd41c3d83f916860294bf5b1c"
+    },
+    "novembre": {
+      "slug": "novembre",
+      "text": "novembre",
+      "file": "audio/it/games/novembre.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:50.596Z",
+      "sha256": "c3ad35b05aaa586fdf1bcd053b7cdd92ae8c8197f038f81336e7d82710c497e2"
+    },
+    "lo-squalo": {
+      "slug": "lo-squalo",
+      "text": "lo squalo",
+      "file": "audio/it/games/lo-squalo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:50.957Z",
+      "sha256": "2aa72ed11f117b5678755b93e5ad6c9aed64b53c196d67d47c165e9f543838f6"
+    },
+    "uno-squalo": {
+      "slug": "uno-squalo",
+      "text": "uno squalo",
+      "file": "audio/it/games/uno-squalo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:51.057Z",
+      "sha256": "21a1639e025b1f6858a7c6ba73c18cb12a832845955b1aaeca2aa9fa626e0197"
+    },
+    "scuolabus": {
+      "slug": "scuolabus",
+      "text": "scuolabus",
+      "file": "audio/it/games/scuolabus.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:51.779Z",
+      "sha256": "d3e1aa4848820711e6ca4088b1eb014bc1f310d1066b9d0061bfb3b9af77d0e2"
+    },
+    "gli-squali": {
+      "slug": "gli-squali",
+      "text": "gli squali",
+      "file": "audio/it/games/gli-squali.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:51.886Z",
+      "sha256": "f242874533469cb4bdccb192e76e7159d6fa38c9a89a5589d7d6ede423324022"
+    },
+    "lo-scuolabus": {
+      "slug": "lo-scuolabus",
+      "text": "lo scuolabus",
+      "file": "audio/it/games/lo-scuolabus.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:52.065Z",
+      "sha256": "9a22c43d0906244e924892b77aa22a9bf766fab29151530ca2e3d80389d7bdae"
+    },
+    "spazzolino": {
+      "slug": "spazzolino",
+      "text": "spazzolino",
+      "file": "audio/it/games/spazzolino.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:52.465Z",
+      "sha256": "e207fa35d2b41825995b759167e2c2fba228307786181cb35bcf447a2c9cd045"
+    },
+    "lo-spazzolino": {
+      "slug": "lo-spazzolino",
+      "text": "lo spazzolino",
+      "file": "audio/it/games/lo-spazzolino.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:52.574Z",
+      "sha256": "0a54ed8fb1fdb8615806d4857c991d9fe5ca13a99be9553be8c886dcd4854da1"
+    },
+    "spazzolini": {
+      "slug": "spazzolini",
+      "text": "spazzolini",
+      "file": "audio/it/games/spazzolini.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:52.694Z",
+      "sha256": "5f35ac4d133490e3e3754d527eee9d1b4b54d709716aa3986dde80a9209c4ae4"
+    },
+    "uno-scuolabus": {
+      "slug": "uno-scuolabus",
+      "text": "uno scuolabus",
+      "file": "audio/it/games/uno-scuolabus.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:52.821Z",
+      "sha256": "f136cdc3b937cc69f6a6f88b215662079d70378ea1612396e30d95b78d92e04e"
+    },
+    "gli-scuolabus": {
+      "slug": "gli-scuolabus",
+      "text": "gli scuolabus",
+      "file": "audio/it/games/gli-scuolabus.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:52.924Z",
+      "sha256": "ee104bc9a05ab192368f3a20bfb5da1d5a62d562e98e15a1e059f7e0a9baa055"
+    },
+    "uno-spazzolino": {
+      "slug": "uno-spazzolino",
+      "text": "uno spazzolino",
+      "file": "audio/it/games/uno-spazzolino.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:53.348Z",
+      "sha256": "d707aaa7ca50b238547b58768f92bc4a537c6ce56a01f0f015340a6b71fbc5e2"
+    },
+    "gli-spazzolini": {
+      "slug": "gli-spazzolini",
+      "text": "gli spazzolini",
+      "file": "audio/it/games/gli-spazzolini.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:53.507Z",
+      "sha256": "424a9a50f81cdfd8a4a22ed1ec385d521419bbf9d36c84e11dbabeeee3682131"
+    },
+    "scarabeo": {
+      "slug": "scarabeo",
+      "text": "scarabeo",
+      "file": "audio/it/games/scarabeo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:54.069Z",
+      "sha256": "86305734431a3b1edfd5c084e6ff30deefc049cb3901ace0e4ec89a8850c9bbd"
+    },
+    "scarabei": {
+      "slug": "scarabei",
+      "text": "scarabei",
+      "file": "audio/it/games/scarabei.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:54.199Z",
+      "sha256": "7915789f4609351fff703f6e84a68b46f64b3eb9f43209387db79f7327a572be"
+    },
+    "lo-scarabeo": {
+      "slug": "lo-scarabeo",
+      "text": "lo scarabeo",
+      "file": "audio/it/games/lo-scarabeo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:54.404Z",
+      "sha256": "1982beb8b702d2b3c45108c31033d1e8382b398ca2e56e1522eebd825fcd47d8"
+    },
+    "uno-scarabeo": {
+      "slug": "uno-scarabeo",
+      "text": "uno scarabeo",
+      "file": "audio/it/games/uno-scarabeo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:54.948Z",
+      "sha256": "4b170d08c2a5089712efd9484e067021bbd3de92c44d1be60fb7a7ff1d608297"
+    },
+    "gli-scarabei": {
+      "slug": "gli-scarabei",
+      "text": "gli scarabei",
+      "file": "audio/it/games/gli-scarabei.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:55.156Z",
+      "sha256": "25a04a2eb531275dc67e35bb7a3faac6c306f13e150f20e5b1664676ca5fbae3"
+    },
+    "scaffale": {
+      "slug": "scaffale",
+      "text": "scaffale",
+      "file": "audio/it/games/scaffale.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:55.269Z",
+      "sha256": "7c9eddfdd10967b753b245e0ede904ad2a91923f2cf303bfc7ed52b32d563c1b"
+    },
+    "scaffali": {
+      "slug": "scaffali",
+      "text": "scaffali",
+      "file": "audio/it/games/scaffali.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:55.356Z",
+      "sha256": "1dc7223daf7e7cd0e44cb77bb6ae099238022f7954b35cc9bfc039a5a1a08469"
+    },
+    "lo-scaffale": {
+      "slug": "lo-scaffale",
+      "text": "lo scaffale",
+      "file": "audio/it/games/lo-scaffale.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:55.457Z",
+      "sha256": "9d1092558515006cac3c6dd078871f2ce3241f93e84bb1d0b8024c4a46360122"
+    },
+    "uno-scaffale": {
+      "slug": "uno-scaffale",
+      "text": "uno scaffale",
+      "file": "audio/it/games/uno-scaffale.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:55.726Z",
+      "sha256": "7668328bd21f56d684587b196edd90351b9fb6d2f56dffc45dd6b0581b4b4c87"
+    },
+    "gli-scaffali": {
+      "slug": "gli-scaffali",
+      "text": "gli scaffali",
+      "file": "audio/it/games/gli-scaffali.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:55.811Z",
+      "sha256": "0328e412a8886aab812b7ddb2f02d92814778bb12f466caead26dbdc5214c184"
+    },
+    "soli": {
+      "slug": "soli",
+      "text": "soli",
+      "file": "audio/it/games/soli.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:56.092Z",
+      "sha256": "e2548d3fcbe5b5feca118d4177beed48ea2d1a5c36f618747ac449761b15aa89"
+    },
+    "il-sole": {
+      "slug": "il-sole",
+      "text": "il sole",
+      "file": "audio/it/games/il-sole.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:56.334Z",
+      "sha256": "830dd39fbdfc0c194a6edbef2832c04bff24d7a012d51522e7ee14093531114a"
+    },
+    "un-sole": {
+      "slug": "un-sole",
+      "text": "un sole",
+      "file": "audio/it/games/un-sole.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:56.559Z",
+      "sha256": "e74ed1533cbfad87f9bc65ffab3ac7dbaea59069e174c7e571171bc37e87e33a"
+    },
+    "i-soli": {
+      "slug": "i-soli",
+      "text": "i soli",
+      "file": "audio/it/games/i-soli.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:57.040Z",
+      "sha256": "1ead4bef5842e3c4997481713303f850c52b86dcf88e2f555a5ea488d35dc5a2"
+    },
+    "semaforo": {
+      "slug": "semaforo",
+      "text": "semaforo",
+      "file": "audio/it/games/semaforo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:57.379Z",
+      "sha256": "ca659864d4d26e3e18f2e5054ef60675318c0a9464c70e48dbd68922c3406ae6"
+    },
+    "semafori": {
+      "slug": "semafori",
+      "text": "semafori",
+      "file": "audio/it/games/semafori.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:57.648Z",
+      "sha256": "d17bda00eaa75b22e8598cb47d2c1a7a0cdd312d0bb0b15960cfe726ef497dc6"
+    },
+    "un-semaforo": {
+      "slug": "un-semaforo",
+      "text": "un semaforo",
+      "file": "audio/it/games/un-semaforo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:57.753Z",
+      "sha256": "55df52719af0fc760aef842d38b5a9b978b8350bb439f1d1d780f79b5641a3c3"
+    },
+    "il-semaforo": {
+      "slug": "il-semaforo",
+      "text": "il semaforo",
+      "file": "audio/it/games/il-semaforo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:57.855Z",
+      "sha256": "2f27338d44d3f12812e4202522b1b478bb64e849db4c659c50ff744b456cb201"
+    },
+    "salmoni": {
+      "slug": "salmoni",
+      "text": "salmoni",
+      "file": "audio/it/games/salmoni.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:57.960Z",
+      "sha256": "328971772ded98cf6a5963ea20e18ed408f3675cf690471030d81927f5f2e232"
+    },
+    "salmone": {
+      "slug": "salmone",
+      "text": "salmone",
+      "file": "audio/it/games/salmone.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:58.074Z",
+      "sha256": "2cdeed5cc424210a20d5b47bb60ab3be7ea282df6923c495f8cc323490f02c7f"
+    },
+    "i-semafori": {
+      "slug": "i-semafori",
+      "text": "i semafori",
+      "file": "audio/it/games/i-semafori.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:58.163Z",
+      "sha256": "328e4965417bb04aeba59d5d58b21ba4b1f899ab152dfc3baa35a3124523ca08"
+    },
+    "il-salmone": {
+      "slug": "il-salmone",
+      "text": "il salmone",
+      "file": "audio/it/games/il-salmone.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:58.717Z",
+      "sha256": "284b39d09bc0c3b455eb5b2a61794aea3535731e5a7365fc12cc90b44fff87ae"
+    },
+    "un-salmone": {
+      "slug": "un-salmone",
+      "text": "un salmone",
+      "file": "audio/it/games/un-salmone.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:58.963Z",
+      "sha256": "4854c857e916156f102a2aa52d1958428fde2d089ce22bbebab359e1e2b6b7e8"
+    },
+    "i-salmoni": {
+      "slug": "i-salmoni",
+      "text": "i salmoni",
+      "file": "audio/it/games/i-salmoni.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:59.336Z",
+      "sha256": "028199dde18372ec06040ef6ad76429766c32caefca7457108325123fd4ee557"
+    },
+    "sabati": {
+      "slug": "sabati",
+      "text": "sabati",
+      "file": "audio/it/games/sabati.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:59.541Z",
+      "sha256": "83d2ffd90d133849025c6fd929de75b02949f290f048cd9ae10e6f15b1392ad6"
+    },
+    "il-sabato": {
+      "slug": "il-sabato",
+      "text": "il sabato",
+      "file": "audio/it/games/il-sabato.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:19:59.953Z",
+      "sha256": "3df2ff895c40d2ac42c2de38b26428f5bc8c90419b42bec0710d4ae9cd51de54"
+    },
+    "un-sabato": {
+      "slug": "un-sabato",
+      "text": "un sabato",
+      "file": "audio/it/games/un-sabato.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:00.053Z",
+      "sha256": "4412afe36cd4f1c163c119749a3560a82b0f919394a681b0877cd82173741331"
+    },
+    "stelle": {
+      "slug": "stelle",
+      "text": "stelle",
+      "file": "audio/it/games/stelle.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:00.130Z",
+      "sha256": "27f4994f2ab6a3c8abc09fde1f96438d969914963710d5dd037d2ec3b737723a"
+    },
+    "i-sabati": {
+      "slug": "i-sabati",
+      "text": "i sabati",
+      "file": "audio/it/games/i-sabati.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:00.208Z",
+      "sha256": "e6e8b739e8b4db9de001b87e689745b057d41e360a291ddd17d52382e166c402"
+    },
+    "le-stelle": {
+      "slug": "le-stelle",
+      "text": "le stelle",
+      "file": "audio/it/games/le-stelle.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:00.315Z",
+      "sha256": "e3b5ed6825e07b530a83235f1a30124b3aa7f60d98da71b86326945abbaf8388"
+    },
+    "una-stella": {
+      "slug": "una-stella",
+      "text": "una stella",
+      "file": "audio/it/games/una-stella.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:00.506Z",
+      "sha256": "af211ebaf457abe9e534c82728f887e5558accf5c392b4d568244844d72bdee1"
+    },
+    "scimmie": {
+      "slug": "scimmie",
+      "text": "scimmie",
+      "file": "audio/it/games/scimmie.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:01.035Z",
+      "sha256": "9c37d4bf86fa0859816762ca61301e6a094d59589f37388adfdf8f713cb3dfae"
+    },
+    "scimmia": {
+      "slug": "scimmia",
+      "text": "scimmia",
+      "file": "audio/it/games/scimmia.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:01.155Z",
+      "sha256": "4ef82398cdf495261bbf22091d11298d04950d4a4398de51972214f6c0262b26"
+    },
+    "una-scimmia": {
+      "slug": "una-scimmia",
+      "text": "una scimmia",
+      "file": "audio/it/games/una-scimmia.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:01.573Z",
+      "sha256": "53cfc2af32de7eb3a33af736d9a0ff73fb7d1af082701a67ff5a79026f538a78"
+    },
+    "la-scimmia": {
+      "slug": "la-scimmia",
+      "text": "la scimmia",
+      "file": "audio/it/games/la-scimmia.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:01.663Z",
+      "sha256": "f1f874619ad6c74f2488d39c6426157e8ff378ac602d193e436cd5bd51bb6eff"
+    },
+    "le-scimmie": {
+      "slug": "le-scimmie",
+      "text": "le scimmie",
+      "file": "audio/it/games/le-scimmie.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:01.960Z",
+      "sha256": "5f1e762659ff699613b1c73754e44418ad7d9634a5e68406b86540b3cb7b82a7"
+    },
+    "stagione": {
+      "slug": "stagione",
+      "text": "stagione",
+      "file": "audio/it/games/stagione.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:02.088Z",
+      "sha256": "ed4eb0d7edcce0ae6dbd1df8911e7a13bad9c04afa3c97018e602ca67f80fa55"
+    },
+    "stagioni": {
+      "slug": "stagioni",
+      "text": "stagioni",
+      "file": "audio/it/games/stagioni.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:02.165Z",
+      "sha256": "7bab56f4b2e37c5bacb841aad3a817932bfa3550f7c413b1a5cf3f8f564007fa"
+    },
+    "la-stagione": {
+      "slug": "la-stagione",
+      "text": "la stagione",
+      "file": "audio/it/games/la-stagione.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:02.437Z",
+      "sha256": "e16d48d8357ab1a52ab1813197f93a33ee7bff2363e0d6f2513d60883eff38d0"
+    },
+    "una-stagione": {
+      "slug": "una-stagione",
+      "text": "una stagione",
+      "file": "audio/it/games/una-stagione.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:02.549Z",
+      "sha256": "09bd3f391f2252f154f4582c227f11aa4e5adda74254da4cfab9864b3e5b450c"
+    },
+    "le-stagioni": {
+      "slug": "le-stagioni",
+      "text": "le stagioni",
+      "file": "audio/it/games/le-stagioni.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:02.968Z",
+      "sha256": "daf3ac894e36f2acee2fe352a8e3957598d49fac172e781a845ac5818f8b68b4"
+    },
+    "uno-zaino": {
+      "slug": "uno-zaino",
+      "text": "uno zaino",
+      "file": "audio/it/games/uno-zaino.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:03.233Z",
+      "sha256": "c85f81e4ff0f7c6f1b4d6e47325f82c49dafd390856465585f6f0a14d0960a08"
+    },
+    "zaini": {
+      "slug": "zaini",
+      "text": "zaini",
+      "file": "audio/it/games/zaini.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:03.325Z",
+      "sha256": "1a68820259470be12676ec17a7073c4a31a25d66bb25bb87630d8c6991d43760"
+    },
+    "zio": {
+      "slug": "zio",
+      "text": "zio",
+      "file": "audio/it/games/zio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:03.888Z",
+      "sha256": "a687c3cb665c3e7a01038902da335ee1ac0cae08290b3092bee8891c95e6f5be"
+    },
+    "zii": {
+      "slug": "zii",
+      "text": "zii",
+      "file": "audio/it/games/zii.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:03.965Z",
+      "sha256": "22fe729829b41034ad4935b9fd2b822473e631d14eb069d4dd23b6899de76cad"
+    },
+    "gli-zaini": {
+      "slug": "gli-zaini",
+      "text": "gli zaini",
+      "file": "audio/it/games/gli-zaini.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:04.051Z",
+      "sha256": "e8a7be58ab0f7bf5460a2a675495baaef7c46694f3c4d0e5f361e3f37c1b906d"
+    },
+    "uno-zio": {
+      "slug": "uno-zio",
+      "text": "uno zio",
+      "file": "audio/it/games/uno-zio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:04.311Z",
+      "sha256": "7bff2fa601fd9463af951df6444b620fbc77a8930ec612ebe50b81ab2b03bcee"
+    },
+    "lo-zio": {
+      "slug": "lo-zio",
+      "text": "lo zio",
+      "file": "audio/it/games/lo-zio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:04.440Z",
+      "sha256": "c1462e19c7f93de1ac1430ab93ea4248db1a2071b788cd64b4c07dbaa76a1dd7"
+    },
+    "gli-zii": {
+      "slug": "gli-zii",
+      "text": "gli zii",
+      "file": "audio/it/games/gli-zii.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:04.590Z",
+      "sha256": "5372dedf79f75e24922bf29842cd3a8f7e11cda87e829a264d2e8457b5c5c608"
+    },
+    "yak": {
+      "slug": "yak",
+      "text": "yak",
+      "file": "audio/it/games/yak.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:04.755Z",
+      "sha256": "c31a8aadd687cb997d7ea74df0d4253c178c9f41aa2cfa92d2d7172b3745df9c"
+    },
+    "lo-yak": {
+      "slug": "lo-yak",
+      "text": "lo yak",
+      "file": "audio/it/games/lo-yak.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:05.066Z",
+      "sha256": "6929850e352fab89e45889e2f7193a2a45737d05acb95a5aaf071ec61c21de2d"
+    },
+    "uno-yak": {
+      "slug": "uno-yak",
+      "text": "uno yak",
+      "file": "audio/it/games/uno-yak.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:05.594Z",
+      "sha256": "f25523b3d47d1c339e941e77557594bb9420a50fbe3f55e9a4a811c3d25c95cb"
+    },
+    "gli-yak": {
+      "slug": "gli-yak",
+      "text": "gli yak",
+      "file": "audio/it/games/gli-yak.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:05.703Z",
+      "sha256": "4cf8da8057af3b8d0dcbba0191c8aa54b79852d189d87c9393c660c7f6e53d61"
+    },
+    "l-albero": {
+      "slug": "l-albero",
+      "text": "l'albero",
+      "file": "audio/it/games/l-albero.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:05.854Z",
+      "sha256": "802b01904c7acf6adaf2efb13ae1192fb32603bda1b3a92a6d76a3afa44969cc"
+    },
+    "alberi": {
+      "slug": "alberi",
+      "text": "alberi",
+      "file": "audio/it/games/alberi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:06.051Z",
+      "sha256": "49d2ef1cd1f07d1b761a479fa97a9ca8fb485a0c89e8a6aec0433ace63bf29f7"
+    },
+    "un-albero": {
+      "slug": "un-albero",
+      "text": "un albero",
+      "file": "audio/it/games/un-albero.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:06.267Z",
+      "sha256": "c754541a92692073ca4d09194db5ba2522cddcb976439bc0b2d87dfecfbd94a3"
+    },
+    "gli-alberi": {
+      "slug": "gli-alberi",
+      "text": "gli alberi",
+      "file": "audio/it/games/gli-alberi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:06.550Z",
+      "sha256": "9c9e0872eef21ff96cf0d72adb325b69d50b9016f438ac7826abfad5767b8fdd"
+    },
+    "armadio": {
+      "slug": "armadio",
+      "text": "armadio",
+      "file": "audio/it/games/armadio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:06.740Z",
+      "sha256": "8fa5395911fe69aea74900d4a2d6f968aca6d39ee4e107845eb9257595459955"
+    },
+    "armadi": {
+      "slug": "armadi",
+      "text": "armadi",
+      "file": "audio/it/games/armadi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:06.878Z",
+      "sha256": "9fc9a408b2808f3691ed5dfbb9df3419bb096ea81574015187fdd51368ee55d7"
+    },
+    "l-armadio": {
+      "slug": "l-armadio",
+      "text": "l'armadio",
+      "file": "audio/it/games/l-armadio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:07.228Z",
+      "sha256": "216f51cfcb97b802e0a606cf6d498ca168bb5d81a092c6e63fcecbf54f2a5561"
+    },
+    "un-armadio": {
+      "slug": "un-armadio",
+      "text": "un armadio",
+      "file": "audio/it/games/un-armadio.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:07.592Z",
+      "sha256": "da9c86ecde6f8efc2dc7e76cd22ab261137053626c8d00d410f1767d821e8e16"
+    },
+    "orso": {
+      "slug": "orso",
+      "text": "orso",
+      "file": "audio/it/games/orso.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:07.822Z",
+      "sha256": "9ddb34641483f81f85060b4ba37b0f933debf050da075a2291a6303d66a0d78e"
+    },
+    "orsi": {
+      "slug": "orsi",
+      "text": "orsi",
+      "file": "audio/it/games/orsi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:08.067Z",
+      "sha256": "74417223a325292cd0c1798642f666dc4a721eb07649e8dc244b95daef55eb64"
+    },
+    "gli-armadi": {
+      "slug": "gli-armadi",
+      "text": "gli armadi",
+      "file": "audio/it/games/gli-armadi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:08.179Z",
+      "sha256": "234696b2da955ac9b7eec02df4d5d680eac9d70894d65e0333b86b16e505c520"
+    },
+    "l-orso": {
+      "slug": "l-orso",
+      "text": "l'orso",
+      "file": "audio/it/games/l-orso.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:08.528Z",
+      "sha256": "a22cf0551ba94677620d033b444fae903ce32ef48c68c142c830e41c108fb145"
+    },
+    "l-elefante": {
+      "slug": "l-elefante",
+      "text": "l'elefante",
+      "file": "audio/it/games/l-elefante.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:08.800Z",
+      "sha256": "9728d60983aea9bf305aef2ce6ebdceb0039307b56a63b0ea816a254e1791470"
+    },
+    "un-orso": {
+      "slug": "un-orso",
+      "text": "un orso",
+      "file": "audio/it/games/un-orso.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:08.888Z",
+      "sha256": "8c14dc3451c978b80b5890240bf3834a58f9d52216192145a5a295e27da66b10"
+    },
+    "gli-orsi": {
+      "slug": "gli-orsi",
+      "text": "gli orsi",
+      "file": "audio/it/games/gli-orsi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:08.993Z",
+      "sha256": "2c001c64efe518549c87b95512bf5da4b177ca43f85d0109613a322994f45377"
+    },
+    "elefanti": {
+      "slug": "elefanti",
+      "text": "elefanti",
+      "file": "audio/it/games/elefanti.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:09.351Z",
+      "sha256": "5ca9f01022ee8264fe6e69e2574c3bc031d16946189c01d45c19b408fdfd7736"
+    },
+    "un-elefante": {
+      "slug": "un-elefante",
+      "text": "un elefante",
+      "file": "audio/it/games/un-elefante.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:09.740Z",
+      "sha256": "5a67337f7d3b03de0d4799e922ed78c63c708b3e07c17ad5d6c379f13a30906e"
+    },
+    "uccello": {
+      "slug": "uccello",
+      "text": "uccello",
+      "file": "audio/it/games/uccello.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:09.840Z",
+      "sha256": "ae6baf8987042a3fe2c1e94b9fd406625773b96769589dceb7c7fb96fffa4fcc"
+    },
+    "l-uccello": {
+      "slug": "l-uccello",
+      "text": "l'uccello",
+      "file": "audio/it/games/l-uccello.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:10.129Z",
+      "sha256": "877b33f3cda9c2d7f8021d1edecda4862fe9f661cb75e0e0dce1f5e8b7a5612a"
+    },
+    "uccelli": {
+      "slug": "uccelli",
+      "text": "uccelli",
+      "file": "audio/it/games/uccelli.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:10.308Z",
+      "sha256": "4236fb1523f3eafe1f89c25f649a7defe166ff6d8b2fe92a57ced9d27e729453"
+    },
+    "gli-elefanti": {
+      "slug": "gli-elefanti",
+      "text": "gli elefanti",
+      "file": "audio/it/games/gli-elefanti.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:10.423Z",
+      "sha256": "c81fe0d76fa0a2e6971254795851920aaf6043519c3e743ff1544e87469f6f04"
+    },
+    "un-uccello": {
+      "slug": "un-uccello",
+      "text": "un uccello",
+      "file": "audio/it/games/un-uccello.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:10.821Z",
+      "sha256": "0e8d2b51c253087135d77136e1db1bd1000c262af45cbed0bb684321376e90a0"
+    },
+    "aereo": {
+      "slug": "aereo",
+      "text": "aereo",
+      "file": "audio/it/games/aereo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:11.098Z",
+      "sha256": "baeb549b98baa6aa765170a6897de89238406df953996c01ce1503f084803b66"
+    },
+    "gli-uccelli": {
+      "slug": "gli-uccelli",
+      "text": "gli uccelli",
+      "file": "audio/it/games/gli-uccelli.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:11.229Z",
+      "sha256": "7b461777a3856df8753d02e5f78d6a04d6b087b1e73f69ef7e8a2dc5a317075a"
+    },
+    "aerei": {
+      "slug": "aerei",
+      "text": "aerei",
+      "file": "audio/it/games/aerei.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:11.307Z",
+      "sha256": "02383a7dcde7909b5079c8b893a2d0cd651379c9494c1eff0800713c145f760f"
+    },
+    "l-aereo": {
+      "slug": "l-aereo",
+      "text": "l'aereo",
+      "file": "audio/it/games/l-aereo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:11.471Z",
+      "sha256": "ff5436a282819676061580e570579fbe829e223146147dfb6676bf569eeff69c"
+    },
+    "un-aereo": {
+      "slug": "un-aereo",
+      "text": "un aereo",
+      "file": "audio/it/games/un-aereo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:12.042Z",
+      "sha256": "a23d38a8ed0a6c7b34116d3e0fa73c632e8faaf6017e8431589e1e29549755c8"
+    },
+    "ospedale": {
+      "slug": "ospedale",
+      "text": "ospedale",
+      "file": "audio/it/games/ospedale.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:12.250Z",
+      "sha256": "ec68de86fe9dcdeb8987ab20cfdcb608e18877eb0d1275cd8a32f4a8c85ede3c"
+    },
+    "gli-aerei": {
+      "slug": "gli-aerei",
+      "text": "gli aerei",
+      "file": "audio/it/games/gli-aerei.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:12.419Z",
+      "sha256": "91ea3a5172b9e4677ff9c2c300c5502b9093300889cd205f7cd2d5b358299060"
+    },
+    "ospedali": {
+      "slug": "ospedali",
+      "text": "ospedali",
+      "file": "audio/it/games/ospedali.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:12.501Z",
+      "sha256": "bb64ff43dedd5a1991534fd6e5703b34c6a200d31af0eb680f5e660617a9ddc1"
+    },
+    "l-ospedale": {
+      "slug": "l-ospedale",
+      "text": "l'ospedale",
+      "file": "audio/it/games/l-ospedale.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:12.834Z",
+      "sha256": "2ec8e08afa4be0982b74af80f95c0790cf3dd572c5cb763ad0e2da522ff4314d"
+    },
+    "un-ospedale": {
+      "slug": "un-ospedale",
+      "text": "un ospedale",
+      "file": "audio/it/games/un-ospedale.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:12.993Z",
+      "sha256": "b39252ea4af270c077767fd48951af406b98598f024db380cddc114a0c77d395"
+    },
+    "api": {
+      "slug": "api",
+      "text": "api",
+      "file": "audio/it/games/api.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:13.299Z",
+      "sha256": "e42535de343e1612764590637506b380e4e9840ff3b7383551191cdb1a91e592"
+    },
+    "ape": {
+      "slug": "ape",
+      "text": "ape",
+      "file": "audio/it/games/ape.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:13.452Z",
+      "sha256": "6f31f1fb59dc3f4941bf83483212b8290ee00a208d2ef284bd7a92e937bdf85c"
+    },
+    "gli-ospedali": {
+      "slug": "gli-ospedali",
+      "text": "gli ospedali",
+      "file": "audio/it/games/gli-ospedali.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:13.551Z",
+      "sha256": "add5f208bf551bf0ef02f19a3a57ff57295ac9026d20cd2d4f70277a97e033ec"
+    },
+    "l-ape": {
+      "slug": "l-ape",
+      "text": "l'ape",
+      "file": "audio/it/games/l-ape.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:13.642Z",
+      "sha256": "1944ca3e4a599f6d7b53ff986d84767e27e5fee3b4a955b843f48c673b2deeed"
+    },
+    "un-ape": {
+      "slug": "un-ape",
+      "text": "un'ape",
+      "file": "audio/it/games/un-ape.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:14.346Z",
+      "sha256": "09cfec5eec3275bec9eaba99deea659a2b5ba21901cc6a03d0e46a5e726e5724"
+    },
+    "le-api": {
+      "slug": "le-api",
+      "text": "le api",
+      "file": "audio/it/games/le-api.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:14.430Z",
+      "sha256": "525e79162b595fd11074c3d05661869d59ece8522e1e5a8e1130c0d984c72c07"
+    },
+    "anatra": {
+      "slug": "anatra",
+      "text": "anatra",
+      "file": "audio/it/games/anatra.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:14.563Z",
+      "sha256": "adf4ec392861f4b0a1c24032ab452c547bc1b5a787e2ba64fd3791efabb3935c"
+    },
+    "anatre": {
+      "slug": "anatre",
+      "text": "anatre",
+      "file": "audio/it/games/anatre.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:14.652Z",
+      "sha256": "b002b5b980c5bc4e9421b02e3659b268d19226b4f9584ada2ff050bdb4dc8bab"
+    },
+    "l-anatra": {
+      "slug": "l-anatra",
+      "text": "l'anatra",
+      "file": "audio/it/games/l-anatra.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:15.020Z",
+      "sha256": "a55b52e7887122eec83ff4b0974c3992827242d5314ad4c37067e32edbff4d5b"
+    },
+    "un-anatra": {
+      "slug": "un-anatra",
+      "text": "un'anatra",
+      "file": "audio/it/games/un-anatra.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:15.565Z",
+      "sha256": "baf37e6242a6cd6ed0d0e99d9a9271e103a32a954978dc1630e548bb12ea97c9"
+    },
+    "oca": {
+      "slug": "oca",
+      "text": "oca",
+      "file": "audio/it/games/oca.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:15.642Z",
+      "sha256": "05efd4f67573432cf34b21fbb1feacd6c0b1254fe8d477d61422a06369a04e98"
+    },
+    "oche": {
+      "slug": "oche",
+      "text": "oche",
+      "file": "audio/it/games/oche.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:15.724Z",
+      "sha256": "34110b993c5a78f41e246ea7c6226ddfa33a2425ba9ce3bed9258184920184f6"
+    },
+    "le-anatre": {
+      "slug": "le-anatre",
+      "text": "le anatre",
+      "file": "audio/it/games/le-anatre.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:15.808Z",
+      "sha256": "47747740160df38cd6cb19d8284710ca11d2dcf4c42871dda1ee43f6919a554a"
+    },
+    "l-oca": {
+      "slug": "l-oca",
+      "text": "l'oca",
+      "file": "audio/it/games/l-oca.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:15.880Z",
+      "sha256": "3c0eb1a6dd2028a126201baf748992684ce0669227f0e3deeff534dbe3d4163b"
+    },
+    "un-oca": {
+      "slug": "un-oca",
+      "text": "un'oca",
+      "file": "audio/it/games/un-oca.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:16.471Z",
+      "sha256": "b85867e24908b9c7baa710ecd31fde6c8017af981f056b302f0f90b0f523ba8a"
+    },
+    "le-oche": {
+      "slug": "le-oche",
+      "text": "le oche",
+      "file": "audio/it/games/le-oche.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:16.677Z",
+      "sha256": "543e6a61fd5ad51f6c4018e4689ec4a1edc2b3eac333387b33a8209a7e41beaf"
+    },
+    "auto": {
+      "slug": "auto",
+      "text": "auto",
+      "file": "audio/it/games/auto.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:16.755Z",
+      "sha256": "7390d9cb52cc1fd60353103b14868fe8e154f72375debfb8b9d1ebc17ba3c47c"
+    },
+    "l-auto": {
+      "slug": "l-auto",
+      "text": "l'auto",
+      "file": "audio/it/games/l-auto.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:16.846Z",
+      "sha256": "0eb47e41c7c024b9ddd21f6643da2372cc50a706e05248a468be95c768e9f852"
+    },
+    "un-auto": {
+      "slug": "un-auto",
+      "text": "un'auto",
+      "file": "audio/it/games/un-auto.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:17.072Z",
+      "sha256": "76f4bfa4a1bee6680f3b23701559a720a367e2b36d24d3e5232b8fb75ffbb454"
+    },
+    "acqua": {
+      "slug": "acqua",
+      "text": "acqua",
+      "file": "audio/it/games/acqua.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:17.656Z",
+      "sha256": "da3e16874e486598dbe35ed64a6a39ebbdbdcbf977b458348e34cc4d83e9b411"
+    },
+    "acque": {
+      "slug": "acque",
+      "text": "acque",
+      "file": "audio/it/games/acque.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:17.763Z",
+      "sha256": "07a87089b0e89452bca08cc024e4c79256e1f800f2716197f3c5961f47108f93"
+    },
+    "un-acqua": {
+      "slug": "un-acqua",
+      "text": "un'acqua",
+      "file": "audio/it/games/un-acqua.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:17.859Z",
+      "sha256": "bb9755390c064964beae2afadb617ed873cf80516c40a7a116875fb6d3bd1bdd"
+    },
+    "le-auto": {
+      "slug": "le-auto",
+      "text": "le auto",
+      "file": "audio/it/games/le-auto.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:17.968Z",
+      "sha256": "e7d7021d3d9a6a25942e59d6fd8bbf2f9136031fc940fe8e6bf405465c7ad621"
+    },
+    "l-acqua": {
+      "slug": "l-acqua",
+      "text": "l'acqua",
+      "file": "audio/it/games/l-acqua.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:18.099Z",
+      "sha256": "439201fc7a26892b46c375155b8a1a05dcf6fc1f0dceadfcb0ed2c919f0b7daf"
+    },
+    "zebra": {
+      "slug": "zebra",
+      "text": "zebra",
+      "file": "audio/it/games/zebra.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:18.810Z",
+      "sha256": "0dc1c6be3293aae159964b995b819a83c424297c3b279e196b0388ea25d2bca3"
+    },
+    "zebre": {
+      "slug": "zebre",
+      "text": "zebre",
+      "file": "audio/it/games/zebre.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:18.924Z",
+      "sha256": "68ad525cb25fa53f571da7bed0a64bd69b511abe6f5f9cceb2f95fc326d11846"
+    },
+    "le-acque": {
+      "slug": "le-acque",
+      "text": "le acque",
+      "file": "audio/it/games/le-acque.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:19.030Z",
+      "sha256": "dc8f076fceb2d77c742d260599adb47f61de3d6b5c534ee2f77e7be6d9b1d297"
+    },
+    "la-zebra": {
+      "slug": "la-zebra",
+      "text": "la zebra",
+      "file": "audio/it/games/la-zebra.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:19.125Z",
+      "sha256": "709de6891538abf160292aecfba9fa541815a5f3919788736b5baf2f90592d0b"
+    },
+    "una-zebra": {
+      "slug": "una-zebra",
+      "text": "una zebra",
+      "file": "audio/it/games/una-zebra.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:19.417Z",
+      "sha256": "6b48c7d6005f2df2b9a27ceca9ef2992fcb13bcf00f1e1a777c2648c0633c5c5"
+    },
+    "le-zebre": {
+      "slug": "le-zebre",
+      "text": "le zebre",
+      "file": "audio/it/games/le-zebre.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:19.878Z",
+      "sha256": "88b16e0801de9ac72d5c374d1f7e23cbc3e1753f9442dfd05f8911789ec4a95c"
+    },
+    "zucche": {
+      "slug": "zucche",
+      "text": "zucche",
+      "file": "audio/it/games/zucche.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:19.951Z",
+      "sha256": "a8d85443fdbc51e8941fbb4d4f3a67f6688d5528e4aa429711810baa851a0646"
+    },
+    "zucca": {
+      "slug": "zucca",
+      "text": "zucca",
+      "file": "audio/it/games/zucca.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:20.027Z",
+      "sha256": "6014d70b5b9e88626a086b39a7a2fbc4885bf97ec2704b61146a565fdf879118"
+    },
+    "la-zucca": {
+      "slug": "la-zucca",
+      "text": "la zucca",
+      "file": "audio/it/games/la-zucca.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:20.282Z",
+      "sha256": "7d945a986007a293019b6a2b578eb1cf9a83c41b8aa7fc430306329275b2db99"
+    },
+    "una-zucca": {
+      "slug": "una-zucca",
+      "text": "una zucca",
+      "file": "audio/it/games/una-zucca.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:20.363Z",
+      "sha256": "8d6091325b7adf4e049835775c39740f76d36cf50874e8ebfa8e39284af2179a"
+    },
+    "le-zucche": {
+      "slug": "le-zucche",
+      "text": "le zucche",
+      "file": "audio/it/games/le-zucche.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:20.972Z",
+      "sha256": "068c281c6ba2379607738936c480ecb494090e2ff514d7b9bbd53514be4df8b5"
+    },
+    "zie": {
+      "slug": "zie",
+      "text": "zie",
+      "file": "audio/it/games/zie.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:21.054Z",
+      "sha256": "a395de36594406047a1414c44e8e652934fed8a40cdefb9c11fa5c217f4e204b"
+    },
+    "zia": {
+      "slug": "zia",
+      "text": "zia",
+      "file": "audio/it/games/zia.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:21.137Z",
+      "sha256": "d27e9f5341ab8e2cf267781aafac5fb96af90791fb9a08a821cd7e7455b0a3f4"
+    },
+    "una-zia": {
+      "slug": "una-zia",
+      "text": "una zia",
+      "file": "audio/it/games/una-zia.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:21.609Z",
+      "sha256": "766bdc4363dc6f6ab09178137f0878f50f4ef3fcf2cb061db1177b55840991f0"
+    },
+    "la-zia": {
+      "slug": "la-zia",
+      "text": "la zia",
+      "file": "audio/it/games/la-zia.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:21.691Z",
+      "sha256": "798f6ff1d9990cb8a523e3c8fc09a7f37ec387978211762705a7840bb9ad1920"
+    },
+    "draghi": {
+      "slug": "draghi",
+      "text": "draghi",
+      "file": "audio/it/games/draghi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:21.835Z",
+      "sha256": "f82d57496dd916e2bc14699b77f152725d9113827e60d601033ea4f020ced6d5"
+    },
+    "il-drago": {
+      "slug": "il-drago",
+      "text": "il drago",
+      "file": "audio/it/games/il-drago.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:22.142Z",
+      "sha256": "b9ea1a712f250c3aec6e367d1ca94e816ab74d9110d39e8ad0e66035a4a5c572"
+    },
+    "le-zie": {
+      "slug": "le-zie",
+      "text": "le zie",
+      "file": "audio/it/games/le-zie.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:22.237Z",
+      "sha256": "cb2bf09fe65cb7ec8b69b5d662f92f7288202239e95dc889053d6d902171639a"
+    },
+    "i-draghi": {
+      "slug": "i-draghi",
+      "text": "i draghi",
+      "file": "audio/it/games/i-draghi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:22.525Z",
+      "sha256": "000bbc913e1a8512cde9a558ac5e84f5bf9cc6a20a4db3061871a3223e559e70"
+    },
+    "un-drago": {
+      "slug": "un-drago",
+      "text": "un drago",
+      "file": "audio/it/games/un-drago.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:22.626Z",
+      "sha256": "42f3ca171ed6cf26a5bddf0d18ca4ca7b110dde1f936b4d31488d1e778efa3e8"
+    },
+    "gufi": {
+      "slug": "gufi",
+      "text": "gufi",
+      "file": "audio/it/games/gufi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:23.149Z",
+      "sha256": "40411351727460d1a98651a6676a05e0aee8f3d75019984a3e7b58c7b869513f"
+    },
+    "il-gufo": {
+      "slug": "il-gufo",
+      "text": "il gufo",
+      "file": "audio/it/games/il-gufo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:23.230Z",
+      "sha256": "9d05d17052b2375eb41fae99b8982347afd9c4eeec85ee65c562732678177223"
+    },
+    "un-gufo": {
+      "slug": "un-gufo",
+      "text": "un gufo",
+      "file": "audio/it/games/un-gufo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:23.313Z",
+      "sha256": "d28d202e42de6093b9f4c56d41d740b8be5f7ddd5220f9041127013ae90bdf14"
+    },
+    "i-gufi": {
+      "slug": "i-gufi",
+      "text": "i gufi",
+      "file": "audio/it/games/i-gufi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:23.728Z",
+      "sha256": "6f0dfbabd40cec02fb7a42d9d642df950c93fbd08408db4014bfc8ab3a8a7608"
+    },
+    "cavalli": {
+      "slug": "cavalli",
+      "text": "cavalli",
+      "file": "audio/it/games/cavalli.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:23.816Z",
+      "sha256": "60cb6d59695dcf5bab4311253c63e394300fbc9cabd67803d336a7cfc5a20e2b"
+    },
+    "un-cavallo": {
+      "slug": "un-cavallo",
+      "text": "un cavallo",
+      "file": "audio/it/games/un-cavallo.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:24.239Z",
+      "sha256": "1ea1a9a0ebb95dba7ab4cf2309006f5a1c1f0c73ac0dda9be13022e8a5b434ea"
+    },
+    "matite": {
+      "slug": "matite",
+      "text": "matite",
+      "file": "audio/it/games/matite.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:24.381Z",
+      "sha256": "e819643311c0bb28ef30d360fb71316acfbefabcb0978daf1d1c24c1b3c457c0"
+    },
+    "i-cavalli": {
+      "slug": "i-cavalli",
+      "text": "i cavalli",
+      "file": "audio/it/games/i-cavalli.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:24.558Z",
+      "sha256": "1406cd52eba06ce136a3c624707cf5925999bc60a75373724edbe19c4efb35d3"
+    },
+    "la-matita": {
+      "slug": "la-matita",
+      "text": "la matita",
+      "file": "audio/it/games/la-matita.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:24.985Z",
+      "sha256": "aef01b1f9a0439a857d5af512783ee9db9bb888a0e119e73a3371130c45d8ba5"
+    },
+    "una-matita": {
+      "slug": "una-matita",
+      "text": "una matita",
+      "file": "audio/it/games/una-matita.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:25.395Z",
+      "sha256": "5d3d1893a504dd479bb165e0f126910087fdf21c87021c07f6d3be54a571008d"
+    },
+    "le-matite": {
+      "slug": "le-matite",
+      "text": "le matite",
+      "file": "audio/it/games/le-matite.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:25.492Z",
+      "sha256": "9c0d2ca16f6c4357a6aa5dbba84fe482c59460f370a413f98ea7c0a194d305f3"
+    },
+    "tartarughe": {
+      "slug": "tartarughe",
+      "text": "tartarughe",
+      "file": "audio/it/games/tartarughe.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:25.755Z",
+      "sha256": "b1fb5b1f6edacd1b4de9dc1e15578797d1355779fee5ddbee97d6fc71aeebba4"
+    },
+    "la-tartaruga": {
+      "slug": "la-tartaruga",
+      "text": "la tartaruga",
+      "file": "audio/it/games/la-tartaruga.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:25.943Z",
+      "sha256": "efed83cc2af02afcffc73b7deb9595d859912d619a8069c11572a6fa448d2174"
+    },
+    "una-tartaruga": {
+      "slug": "una-tartaruga",
+      "text": "una tartaruga",
+      "file": "audio/it/games/una-tartaruga.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:26.095Z",
+      "sha256": "787e402d36bd6e81fc4a3ee58b005d5368306d85ef28021a6540a0074586af25"
+    },
+    "le-tartarughe": {
+      "slug": "le-tartarughe",
+      "text": "le tartarughe",
+      "file": "audio/it/games/le-tartarughe.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:26.200Z",
+      "sha256": "4bd4dd50b4bf54d399f5e97e3f2c08546b98ff5e2c8c1e4401fbc779cb29dd6d"
+    },
+    "essere": {
+      "slug": "essere",
+      "text": "essere",
+      "file": "audio/it/games/essere.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:26.331Z",
+      "sha256": "d3ae958893268e5af08c6bde48802d359a34b8d366d7be7671d64fc9d7a078da"
+    },
+    "avere": {
+      "slug": "avere",
+      "text": "avere",
+      "file": "audio/it/games/avere.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:26.492Z",
+      "sha256": "c82df75d2970b90f5328746a4e579cb18274bfe9a211d684e38a5078d8ff6567"
+    },
+    "fare": {
+      "slug": "fare",
+      "text": "fare",
+      "file": "audio/it/games/fare.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:26.650Z",
+      "sha256": "b3bc7f16bea5533620308aa36b7a30bc6283ff786c0e9962b39e7b6ee214a9ed"
+    },
+    "dire": {
+      "slug": "dire",
+      "text": "dire",
+      "file": "audio/it/games/dire.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:27.047Z",
+      "sha256": "011e670a62fd5503e3ece43e508079b653bd5f01159d2c812e68fa9591e75067"
+    },
+    "andare": {
+      "slug": "andare",
+      "text": "andare",
+      "file": "audio/it/games/andare.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:27.342Z",
+      "sha256": "cf412a386caacd8280a4965419bdbc0ceaf17fa1f698cdb8ab20eeba5f934669"
+    },
+    "venire": {
+      "slug": "venire",
+      "text": "venire",
+      "file": "audio/it/games/venire.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:27.920Z",
+      "sha256": "df9ae1fa5d035e2790334d9951403d2be71ac8811c2403bff4d20aaa7533366b"
+    },
+    "potere": {
+      "slug": "potere",
+      "text": "potere",
+      "file": "audio/it/games/potere.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:28.027Z",
+      "sha256": "5eba74f9949dc3093d8d31494227de2b397befc9213afd4d7c3ee296b60966d8"
+    },
+    "uscire": {
+      "slug": "uscire",
+      "text": "uscire",
+      "file": "audio/it/games/uscire.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:28.115Z",
+      "sha256": "9c38cb1ad3f526729831abd7678a81bd358751e1e1e18113212dbb5d649a345c"
+    },
+    "bere": {
+      "slug": "bere",
+      "text": "bere",
+      "file": "audio/it/games/bere.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:28.207Z",
+      "sha256": "62e167bba380732b6a17e4d400baee333adf7b41c643f0fa38089e93e95c48d6"
+    },
+    "scrivere": {
+      "slug": "scrivere",
+      "text": "scrivere",
+      "file": "audio/it/games/scrivere.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:28.490Z",
+      "sha256": "6272c398499fb95db2006c95c732c2e5537c6cbc541b2f2023c45b16b27b3861"
+    },
+    "volere": {
+      "slug": "volere",
+      "text": "volere",
+      "file": "audio/it/games/volere.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:28.569Z",
+      "sha256": "b7307cf1d1a670060669889dc9b878b8ca492759ef3900fe9c274d602d9d803e"
+    },
+    "leggere": {
+      "slug": "leggere",
+      "text": "leggere",
+      "file": "audio/it/games/leggere.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:28.675Z",
+      "sha256": "a03da76df927ee01baa553fe7013c611a9cd80d5be9ab8530c28dfd86b897069"
+    },
+    "guardare": {
+      "slug": "guardare",
+      "text": "guardare",
+      "file": "audio/it/games/guardare.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:28.777Z",
+      "sha256": "4e443d5799eee7d7dab9e07213d2b75840eec602b7232499b3418e1ca6efcd0a"
+    },
+    "ascoltare": {
+      "slug": "ascoltare",
+      "text": "ascoltare",
+      "file": "audio/it/games/ascoltare.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:29.303Z",
+      "sha256": "77fcfddbc5cefb280c3b7e8cba2bd28894ae6624dc1155705a06a3005435c55f"
+    },
+    "cantare": {
+      "slug": "cantare",
+      "text": "cantare",
+      "file": "audio/it/games/cantare.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:29.415Z",
+      "sha256": "2347e8a7237dcdc3b78a23f7cf3d8899f1b595cf4c22b026464456c86da218c3"
+    },
+    "mangiare": {
+      "slug": "mangiare",
+      "text": "mangiare",
+      "file": "audio/it/games/mangiare.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:29.732Z",
+      "sha256": "f00457c1d7cf7b5d722d639e2c54eab681dae23d3e9e70493d9f172424faafe6"
+    },
+    "dormire": {
+      "slug": "dormire",
+      "text": "dormire",
+      "file": "audio/it/games/dormire.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:30.031Z",
+      "sha256": "ac925e77e265ca1bdb4fbd6edfba3d5b31cc8c35830e2c9fa4d8dc28fe8dd850"
+    },
+    "camminare": {
+      "slug": "camminare",
+      "text": "camminare",
+      "file": "audio/it/games/camminare.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T20:20:30.127Z",
+      "sha256": "306493247e406e6b17b07761f945e11519a7f2e79895777f91ca52e625739a2a"
+    }
+  },
+  "updatedAt": "2026-12-06T20:21:31.084Z"
+}

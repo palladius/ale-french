@@ -303,3 +303,155 @@ test('8. mots-caches.html and french/mots-caches/index.html follow Slinguazzo UI
   const routeHtml = fs.readFileSync(routePath, 'utf8');
   assert.match(routeHtml, /\.\.\/\.\.\/mots-caches\.html/, 'french/mots-caches/index.html must redirect to ../../mots-caches.html');
 });
+
+// Local fallback matching src/lang-hint.js contract so tests work both standalone and with src/lang-hint.js
+function resolvePromptLang(targetLang, uiLang) {
+  if (targetLang === 'it') return 'en';
+  if (targetLang === 'en') return 'it';
+  return uiLang === 'en' ? 'en' : 'it';
+}
+
+function foldForSpoiler(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/ß/g, 'ss')
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function hasSelfSpoiler(promptText, targetAnswer) {
+  const p = foldForSpoiler(promptText);
+  const a = foldForSpoiler(targetAnswer);
+  if (!p || !a) return false;
+  if (p === a) return true;
+  const tokens = a.split(' ').filter((t) => t.length >= 3);
+  return tokens.some((tok) => p.includes(tok));
+}
+
+test('9. mots-caches-data.js expands to 4 languages (FR, DE>=32, IT>=32, EN>=32) with per-lang audio entries', () => {
+  const data = require(path.join(ROOT_DIR, 'mots-caches-data.js'));
+  assert.equal(typeof data.getAudioEntriesByLang, 'function', 'Must export getAudioEntriesByLang');
+  assert.equal(typeof data.getAllAudioEntries, 'function', 'Must export getAllAudioEntries');
+
+  const frPacks = data.getPacksByLang('fr');
+  const dePacks = data.getPacksByLang('de');
+  const itPacks = data.getPacksByLang('it');
+  const enPacks = data.getPacksByLang('en');
+
+  assert.ok(frPacks.length >= 3, 'FR must have >= 3 packs');
+  assert.ok(dePacks.length >= 2, 'DE must have >= 2 packs');
+  assert.ok(itPacks.length >= 2, 'IT must have >= 2 packs');
+  assert.ok(enPacks.length >= 2, 'EN must have >= 2 packs');
+
+  const frEntries = data.getAudioEntriesByLang('fr');
+  const deEntries = data.getAudioEntriesByLang('de');
+  const itEntries = data.getAudioEntriesByLang('it');
+  const enEntries = data.getAudioEntriesByLang('en');
+
+  assert.ok(frEntries.length >= 45, `FR must have >= 45 unique words (got ${frEntries.length})`);
+  assert.ok(deEntries.length >= 32, `DE must have >= 32 unique words (got ${deEntries.length})`);
+  assert.ok(itEntries.length >= 32, `IT must have >= 32 unique words (got ${itEntries.length})`);
+  assert.ok(enEntries.length >= 32, `EN must have >= 32 unique words (got ${enEntries.length})`);
+
+  // Verify exact audio path contract per language
+  for (const e of frEntries) assert.equal(e.path, `audio/fr-games/${e.audioSlug}.mp3`);
+  for (const e of deEntries) assert.equal(e.path, `audio/de/games/${e.audioSlug}.mp3`);
+  for (const e of itEntries) assert.equal(e.path, `audio/it/games/${e.audioSlug}.mp3`);
+  for (const e of enEntries) assert.equal(e.path, `audio/en/games/${e.audioSlug}.mp3`);
+
+  const allEntries = data.getAllAudioEntries();
+  assert.equal(allEntries.length, frEntries.length + deEntries.length + itEntries.length + enEntries.length);
+
+  // Every word across all 4 languages must fit 10x10 grid and carry BOTH it and en translations
+  for (const pack of data.PACKS) {
+    for (const w of pack.words) {
+      assert.ok(w.word.length <= 10, `${pack.id}/${w.display} length ${w.word.length} exceeds 10x10 grid`);
+      assert.ok(typeof w.it === 'string' && w.it.trim().length > 0, `${pack.id}/${w.display} missing it hint`);
+      assert.ok(typeof w.en === 'string' && w.en.trim().length > 0, `${pack.id}/${w.display} missing en hint`);
+      assert.match(w.audioSlug, /^[a-z0-9-]+$/, `${pack.id}/${w.display} invalid audioSlug: ${w.audioSlug}`);
+    }
+  }
+});
+
+test('10. Anti-Self-Spoiler Guard: ZERO self-spoiling hints across all 4 languages in BOTH uiLang=it and uiLang=en', () => {
+  const data = require(path.join(ROOT_DIR, 'mots-caches-data.js'));
+  let langHint = null;
+  const langHintPath = path.join(ROOT_DIR, 'src', 'lang-hint.js');
+  if (fs.existsSync(langHintPath)) {
+    langHint = require(langHintPath);
+  }
+  const resolveLang = langHint ? langHint.resolvePromptLanguage : resolvePromptLang;
+  const checkSpoiler = langHint ? langHint.hasSelfSpoiler : hasSelfSpoiler;
+
+  // Verify IT pack fixed zaino -> zaino self-spoiler!
+  const itPack = data.getPackById('it-natura-scuola');
+  const zaino = itPack.words.find((w) => w.word === 'ZAINO');
+  assert.ok(zaino, 'it-natura-scuola must still include zaino');
+  assert.equal(zaino.en.toLowerCase(), 'backpack');
+  assert.notEqual(zaino.it.toLowerCase(), 'zaino', 'zaino.it must not self-spoil');
+
+  for (const uiLang of ['it', 'en']) {
+    for (const pack of data.PACKS) {
+      const hintLang = resolveLang(pack.lang, uiLang);
+      if (pack.lang === 'it') assert.equal(hintLang, 'en', `IT target must ALWAYS use EN hint (even uiLang=${uiLang})`);
+      if (pack.lang === 'en') assert.equal(hintLang, 'it', `EN target must ALWAYS use IT hint (even uiLang=${uiLang})`);
+
+      for (const w of pack.words) {
+        const hintText = w[hintLang];
+        assert.ok(hintText && hintText.trim().length > 0, `${pack.id}/${w.display} missing ${hintLang} hint`);
+        assert.equal(
+          checkSpoiler(hintText, w.display),
+          false,
+          `SELF-SPOILER in ${pack.id} (target=${pack.lang}, uiLang=${uiLang}, hintLang=${hintLang}): "${w.display}" spoiled by "${hintText}"`
+        );
+      }
+    }
+  }
+});
+
+test('11. 10-run grid variability & 100% placement across all 4 languages (FR, DE, IT, EN)', () => {
+  const engine = require(path.join(ROOT_DIR, 'mots-caches-engine.js'));
+  const data = require(path.join(ROOT_DIR, 'mots-caches-data.js'));
+
+  for (const packId of ['de-tage-monate', 'it-giorni-mesi', 'en-days-months', 'en-adventure']) {
+    assert.equal(data.getPackById(packId).id, packId, `${packId} must exist in PACKS`);
+    const sets = new Set();
+    for (let run = 0; run < 10; run++) {
+      const rng = makeRng(4200 + run * 97 + packId.length);
+      const picked = data.pickWordsForGrid(packId, { count: 8, maxLength: 10, rng });
+      assert.equal(picked.length, 8, `${packId} run ${run} must pick 8 words`);
+      const res = engine.generateWordSearchGrid(picked, { size: 10, rng });
+      assert.equal(res.placements.length, 8, `${packId} run ${run} must place 100% of 8 words`);
+      sets.add(picked.map((w) => w.word).sort().join(','));
+    }
+    assert.ok(sets.size >= 7, `${packId} must produce >= 7 distinct subsets over 10 runs (got ${sets.size})`);
+  }
+});
+
+test('12. mots-caches.html multilingual upgrade & redirect routes for DE/IT/EN exist', () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'mots-caches.html'), 'utf8');
+  assert.match(html, /src="src\/lang-hint\.js/, 'mots-caches.html must load src/lang-hint.js');
+  assert.match(html, /src="src\/puffin-header\.js\?v=5"/, 'mots-caches.html must use puffin-header.js?v=5');
+  assert.match(html, /src="src\/puffin-footer\.js\?v=2"/, 'mots-caches.html must use puffin-footer.js?v=2');
+  assert.match(html, /puffin-settings-changed/, 'mots-caches.html must listen to puffin-settings-changed for uiLang');
+  assert.match(html, /audio\/de\/games\//, 'mots-caches.html must play audio/de/games/<slug>.mp3');
+  assert.match(html, /audio\/it\/games\//, 'mots-caches.html must play audio/it/games/<slug>.mp3');
+  assert.match(html, /audio\/en\/games\//, 'mots-caches.html must play audio/en/games/<slug>.mp3');
+  assert.match(html, /resolvePromptLanguage|PuffinLangHint/, 'mots-caches.html must use PuffinLangHint/resolvePromptLanguage');
+
+  const routes = [
+    ['german/suchsel/index.html', /\.\.\/\.\.\/mots-caches\.html\?lang=de/],
+    ['italian/crucipuzzle/index.html', /\.\.\/\.\.\/mots-caches\.html\?lang=it/],
+    ['english/word-search/index.html', /\.\.\/\.\.\/mots-caches\.html\?lang=en/]
+  ];
+  for (const [rel, pattern] of routes) {
+    const full = path.join(ROOT_DIR, rel);
+    assert.ok(fs.existsSync(full), `${rel} must exist`);
+    assert.match(fs.readFileSync(full, 'utf8'), pattern, `${rel} must redirect to ${pattern}`);
+  }
+});

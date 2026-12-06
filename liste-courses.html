@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="profile-switcher.css">
   <script type="module" src="src/puffin-login.js?v=4"></script>
   <script src="src/device-mode.js?v=1"></script>
+  <script src="src/lang-hint.js?v=1"></script>
   <script src="src/puffin-header.js?v=5"></script>
   <script src="src/puffin-footer.js"></script>
   <style>
@@ -335,11 +336,11 @@
   </style>
 </head>
 <body>
-  <puffin-header mode="subpage" lang="fr" page="liste-courses.html"></puffin-header>
+  <puffin-header mode="subpage" page="liste-courses.html"></puffin-header>
 
   <main>
     <div class="top-bar">
-      <a href="index.html?lang=fr" class="back-pill">← Torna agli Esercizi FR</a>
+      <a href="index.html?lang=fr" class="back-pill" id="btnBackHub">← Torna agli Esercizi FR</a>
       <div class="mode-switch" role="group" aria-label="Modalità gioco o esame">
         <button type="button" class="mode-btn active" id="btnModePlay">🎮 Scopri &amp; Gioca</button>
         <button type="button" class="mode-btn" id="btnModeExam">🏆 Esame Medaglia</button>
@@ -372,18 +373,43 @@
   <script src="liste-courses-data.js"></script>
   <script>
     (function () {
-      const DATA = window.LISTE_COURSES_DATA || { CATEGORIES: [], WORDS: [] };
+      const DATA = window.LISTE_COURSES_DATA || { CATEGORIES: [], WORDS: [], LANG_CONFIGS: {} };
+      const HINT = window.PuffinLangHint || {
+        getPromptHint: (item, targetLang, uiLang) => {
+          const k = targetLang === 'it' ? 'en' : (targetLang === 'en' ? 'it' : (uiLang === 'en' ? 'en' : 'it'));
+          return { lang: k, text: item[k] || item.it || '' };
+        }
+      };
       const EXAM_LEN = 10;
-      const ACCENTS = ['é', 'è', 'ê', 'à', 'â', 'ç', 'ô', 'û'];
       const qs = new URLSearchParams(window.location.search);
+      const rawLang = (qs.get('lang') || 'fr').toLowerCase();
+      const lang = ['fr', 'de', 'it', 'en'].includes(rawLang) ? rawLang : 'fr';
+      const langCfg = (DATA.LANG_CONFIGS && DATA.LANG_CONFIGS[lang]) || {
+        lang: 'fr',
+        backHref: 'index.html?lang=fr',
+        accents: ['é', 'è', 'ê', 'à', 'â', 'ç', 'ô', 'û'],
+        examMode: 'french-liste-courses',
+        categories: DATA.CATEGORIES || []
+      };
+      const ACCENTS = langCfg.accents || ['é', 'è', 'ê', 'à', 'â', 'ç', 'ô', 'û'];
 
       const state = {
+        lang,
         mode: qs.get('mode') === 'exam' ? 'exam' : 'play',
         category: qs.get('cat') || 'all',
         qIndex: 0,
         deck: null,
         exam: resetExamState()
       };
+
+      function getUiLang() {
+        try {
+          if (typeof window.getPuffinSettings === 'function') {
+            return window.getPuffinSettings().uiLang === 'en' ? 'en' : 'it';
+          }
+        } catch (_) {}
+        return 'it';
+      }
 
       let autoAdvanceTimer = null;
       let activeKeydown = null;
@@ -435,7 +461,7 @@
       }
 
       function getActivePool() {
-        const all = DATA.WORDS || [];
+        const all = typeof DATA.getWordsByLang === 'function' ? DATA.getWordsByLang(state.lang) : (DATA.WORDS || []);
         if (state.category === 'all') return all;
         const filtered = all.filter((w) => w.category === state.category);
         return filtered.length >= 4 ? filtered : all;
@@ -470,18 +496,24 @@
       function playFrGameAudio(item) {
         if (!item) return;
         const path = typeof DATA.getAudioPath === 'function'
-          ? DATA.getAudioPath(item.audioSlug || item.full)
+          ? DATA.getAudioPath(item.audioSlug || item.full, state.lang)
           : `audio/fr-games/${item.audioSlug}.mp3`;
+        const bcp = state.lang === 'de' ? 'de-DE' : (state.lang === 'it' ? 'it-IT' : (state.lang === 'en' ? 'en-GB' : 'fr-FR'));
         try {
           if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
           const a = new Audio(path);
           currentAudio = a;
           a.play().catch(() => {
-            if (typeof window.playFrenchAudio === 'function') window.playFrenchAudio(item.full);
+            if (state.lang === 'fr' && typeof window.playFrenchAudio === 'function') {
+              window.playFrenchAudio(item.full);
+            } else if ('speechSynthesis' in window) {
+              const u = new SpeechSynthesisUtterance(item.full);
+              u.lang = bcp;
+              window.speechSynthesis.cancel();
+              window.speechSynthesis.speak(u);
+            }
           });
-        } catch (_) {
-          if (typeof window.playFrenchAudio === 'function') window.playFrenchAudio(item.full);
-        }
+        } catch (_) {}
       }
 
       function showFeedback(ok, msg) {
@@ -542,14 +574,14 @@
             const res = window.PuffinLogin.submitScore({
               appId: 'ale-french',
               score: state.exam.points,
-              mode: 'french-liste-courses',
+              mode: langCfg.examMode || 'french-liste-courses',
               started_at: state.exam.startedAt,
               ended_at: endedIso,
               duration_sec: durationSec,
               extra: {
                 play_id: state.exam.playId,
                 is_bot: isBot,
-                language: 'fr',
+                language: state.lang,
                 category: state.category,
                 app_version: window.ALE_FRENCH_VERSION || '2.1.0',
                 correct: state.exam.correct,
@@ -613,10 +645,18 @@
 
       function renderCatTabs() {
         const tabsEl = document.getElementById('catTabs');
-        const items = [{ id: 'all', label: '✨ Tutte (Mix 40)' }, ...(DATA.CATEGORIES || [])];
+        const cats = typeof DATA.getCategoriesByLang === 'function' ? DATA.getCategoriesByLang(state.lang) : (DATA.CATEGORIES || []);
+        const totalPool = typeof DATA.getWordsByLang === 'function' ? DATA.getWordsByLang(state.lang).length : 40;
+        const allLabel = getUiLang() === 'en' ? `✨ All (Mix ${totalPool})` : `✨ Tutte (Mix ${totalPool})`;
+        const items = [{ id: 'all', label: allLabel }, ...cats];
         tabsEl.innerHTML = items.map((c) => `
           <button type="button" class="cat-btn ${state.category === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>
         `).join('');
+        const backBtn = document.getElementById('btnBackHub');
+        if (backBtn) {
+          backBtn.href = langCfg.backHref || `index.html?lang=${state.lang}`;
+          backBtn.textContent = getUiLang() === 'en' ? `← Back to ${state.lang.toUpperCase()} Hub` : `← Torna agli Esercizi ${state.lang.toUpperCase()}`;
+        }
         tabsEl.querySelectorAll('[data-cat]').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.category = btn.dataset.cat;
@@ -667,20 +707,22 @@
           return `<span class="slot-fixed">${ch}</span>`;
         }).join('');
 
+        const hintObj = HINT.getPromptHint(item, state.lang, getUiLang());
+        const isEnUi = getUiLang() === 'en';
         container.innerHTML = `
           <p style="font-size:0.95rem;color:#475569;font-weight:600">
-            Completa le lettere mancanti con la tastiera! (${state.qIndex + 1}/${deck.length})
+            ${isEnUi ? 'Type the missing letters!' : 'Completa le lettere mancanti con la tastiera!'} (${state.qIndex + 1}/${deck.length})
           </p>
           <div class="item-emoji">${item.emoji}</div>
-          <div class="item-it" id="itemPromptIt">${item.it}</div>
-          ${state.mode !== 'exam' ? '<button type="button" class="btn btn-audio" id="btnSpeakWord">🔊 Ascolta in francese</button>' : ''}
+          <div class="item-it" id="itemPromptIt">${hintObj.text}</div>
+          ${state.mode !== 'exam' ? `<button type="button" class="btn btn-audio" id="btnSpeakWord">🔊 ${isEnUi ? 'Listen' : 'Ascolta'}</button>` : ''}
           <div class="word-slots-row" id="wordSlotsRow">${slotsHtml}</div>
-          <div class="accent-bar" aria-label="Accenti francesi">
+          <div class="accent-bar" aria-label="Accenti">
             ${ACCENTS.map((acc) => `<button type="button" class="accent-key" data-acc="${acc}">${acc}</button>`).join('')}
           </div>
           <div class="actions-row">
-            <button type="button" class="btn btn-confirm" id="btnVerify">✓ Verifica</button>
-            <button type="button" class="btn btn-primary" id="btnNext">Prossima →</button>
+            <button type="button" class="btn btn-confirm" id="btnVerify">✓ ${isEnUi ? 'Check' : 'Verifica'}</button>
+            <button type="button" class="btn btn-primary" id="btnNext">${isEnUi ? 'Next →' : 'Prossima →'}</button>
           </div>
         `;
 
@@ -824,13 +866,14 @@
         state.exam = resetExamState();
         hideFeedback();
         try {
-          window.history.replaceState(null, '', `liste-courses.html?mode=${encodeURIComponent(nextMode)}&cat=${encodeURIComponent(state.category)}`);
+          window.history.replaceState(null, '', `liste-courses.html?lang=${encodeURIComponent(state.lang)}&mode=${encodeURIComponent(nextMode)}&cat=${encodeURIComponent(state.category)}`);
         } catch (_) {}
         render();
       }
 
       document.getElementById('btnModePlay').addEventListener('click', () => setMode('play'));
       document.getElementById('btnModeExam').addEventListener('click', () => setMode('exam'));
+      window.addEventListener('puffin-settings-changed', () => render());
 
       render();
     })();

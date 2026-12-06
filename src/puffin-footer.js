@@ -4,10 +4,12 @@
   const GITHUB_REPO_URL = 'https://github.com/palladius/ale-french';
 
   function detectFooterLang(pathname, search, explicitLang) {
-    if (explicitLang && ['fr', 'de', 'it', 'en'].includes(explicitLang)) return explicitLang;
     const p = String(pathname || '');
     const qs = new URLSearchParams(String(search || ''));
     const qLang = qs.get('lang');
+    const isMultiLangPage = p.endsWith('mots-caches.html') || p.endsWith('liste-courses.html') || p.endsWith('p3-cross.html');
+    if (isMultiLangPage && qLang && ['fr', 'de', 'it', 'en'].includes(qLang)) return qLang;
+    if (explicitLang && ['fr', 'de', 'it', 'en'].includes(explicitLang)) return explicitLang;
     const isHome = p === '/' || p.endsWith('/index.html') || p === 'index.html' || p.endsWith('/ale-french') || p.endsWith('/ale-french/');
     if (isHome) {
       if (qLang === 'de') return 'de';

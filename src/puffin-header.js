@@ -17,10 +17,12 @@
   };
 
   function detectLangFromLocation(pathname, search, explicitLang) {
-    if (explicitLang && ['fr', 'de', 'it', 'en'].includes(explicitLang)) return explicitLang;
     const p = String(pathname || '');
     const qs = new URLSearchParams(String(search || ''));
     const qLang = qs.get('lang');
+    const isMultiLangPage = p.endsWith('mots-caches.html') || p.endsWith('liste-courses.html') || p.endsWith('p3-cross.html');
+    if (isMultiLangPage && qLang && ['fr', 'de', 'it', 'en'].includes(qLang)) return qLang;
+    if (explicitLang && ['fr', 'de', 'it', 'en'].includes(explicitLang)) return explicitLang;
     const isHome = p === '/' || p.endsWith('/index.html') || p === 'index.html' || p.endsWith('/ale-french') || p.endsWith('/ale-french/');
     if (isHome) {
       if (qLang === 'de') return 'de';
@@ -192,18 +194,39 @@
         { label: 'Spazio Seby (A1)', href: null }
       ];
     }
+    const langLabelMap = { fr: 'Français', de: 'Deutsch', it: 'Italiano', en: 'English' };
     if (p === 'mots-caches.html') {
+      const lg = ['fr', 'de', 'it', 'en'].includes(qs.get('lang')) ? qs.get('lang') : 'fr';
+      const titleMap = { fr: 'Mots Cachés', de: 'Suchsel', it: 'Crucipuzzle', en: 'Word Search' };
       return [
-        { label: 'Slinguazzo', href: 'index.html?lang=fr' },
-        { label: 'Français', href: 'index.html?lang=fr' },
-        { label: 'Mots Cachés', href: null }
+        { label: 'Slinguazzo', href: `index.html?lang=${lg}` },
+        { label: langLabelMap[lg], href: `index.html?lang=${lg}` },
+        { label: titleMap[lg], href: null }
       ];
     }
     if (p === 'liste-courses.html') {
+      const lg = ['fr', 'de', 'it', 'en'].includes(qs.get('lang')) ? qs.get('lang') : 'fr';
+      const titleMap = { fr: 'La Liste des Courses', de: 'Lückenwörter', it: 'Parole coi Buchi', en: 'Spelling Gaps' };
       return [
-        { label: 'Slinguazzo', href: 'index.html?lang=fr' },
-        { label: 'Français', href: 'index.html?lang=fr' },
-        { label: 'La Liste des Courses', href: null }
+        { label: 'Slinguazzo', href: `index.html?lang=${lg}` },
+        { label: langLabelMap[lg], href: `index.html?lang=${lg}` },
+        { label: titleMap[lg], href: null }
+      ];
+    }
+    if (p === 'p3-cross.html') {
+      const lg = ['it', 'fr', 'en'].includes(qs.get('lang')) ? qs.get('lang') : 'it';
+      const rawTab = (qs.get('tab') || (lg === 'en' ? 'contrari' : 'sillabe')).toLowerCase();
+      const tabAliases = {
+        sillabe: 'sillabe', syllabes: 'sillabe', syllables: 'sillabe',
+        contrari: 'contrari', contraires: 'contrari', opposites: 'contrari',
+        punteggiatura: 'punteggiatura', sentences: 'punteggiatura', punctuation: 'punteggiatura', ponctuation: 'punteggiatura'
+      };
+      const tab = tabAliases[rawTab] || rawTab;
+      const tabLabel = tab === 'contrari' ? 'Contrari / Opposites' : (tab === 'punteggiatura' ? 'Punteggiatura (. ? !)' : 'Sillabe / Syllabes');
+      return [
+        { label: 'Slinguazzo', href: `index.html?lang=${lg}` },
+        { label: langLabelMap[lg], href: `index.html?lang=${lg}` },
+        { label: tabLabel, href: null }
       ];
     }
     if (p === 'german.html') {

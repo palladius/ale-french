@@ -7,11 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css?v=4">
+  <link rel="stylesheet" href="profile-switcher.css?v=5">
   <script type="module" src="src/puffin-login.js?v=4"></script>
   <script src="src/device-mode.js?v=1"></script>
+  <script src="src/lang-hint.js?v=1"></script>
   <script src="src/puffin-header.js?v=5"></script>
-  <script src="src/puffin-footer.js?v=1"></script>
+  <script src="src/puffin-footer.js?v=2"></script>
   <style>
     :root {
       --bg-top: #eef6ff;
@@ -64,6 +65,18 @@
       justify-content: space-between;
       gap: 8px;
       box-shadow: 0 10px 22px -12px rgba(29, 78, 216, 0.45);
+    }
+
+    .mc-hero.lang-de {
+      background: linear-gradient(135deg, #b45309 0%, #ea580c 55%, #dc2626 100%);
+    }
+
+    .mc-hero.lang-it {
+      background: linear-gradient(135deg, #15803d 0%, #059669 55%, #0d9488 100%);
+    }
+
+    .mc-hero.lang-en {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #dc2626 100%);
     }
 
     .mc-hero-left {
@@ -119,9 +132,9 @@
       background: transparent;
       color: #e2e8f0;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.16s ease;
@@ -184,7 +197,7 @@
     }
 
     .pack-lang-tag {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       padding: 1px 6px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.08);
@@ -237,9 +250,9 @@
       background: #ffffff;
       color: #1e293b;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
@@ -276,8 +289,8 @@
       background: linear-gradient(90deg, #1e1b4b, #312e81);
       color: #ffffff;
       border-radius: 16px;
-      padding: 10px 18px;
-      font-size: 0.92rem;
+      padding: 9px 18px;
+      font-size: 0.9rem;
       font-weight: 600;
       box-shadow: 0 8px 20px -10px rgba(30, 27, 75, 0.55);
     }
@@ -293,7 +306,7 @@
     .mc-workspace {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 310px;
-      gap: 20px;
+      gap: 18px;
       align-items: start;
     }
 
@@ -335,10 +348,10 @@
       color: #1e40af;
       padding: 4px 14px;
       border-radius: 999px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 700;
       letter-spacing: 0.14em;
-      min-height: 34px;
+      min-height: 32px;
       transition: all 0.15s;
     }
 
@@ -348,13 +361,14 @@
       color: #64748b;
       letter-spacing: 0.01em;
       font-weight: 500;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     .mc-selection-preview.match {
       background: #dcfce7;
       border-color: #4ade80;
       color: #166534;
+      letter-spacing: 0.01em;
     }
 
     .mc-selection-preview.miss {
@@ -369,7 +383,7 @@
       color: #166534;
       padding: 4px 12px;
       border-radius: 999px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -405,7 +419,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(1.05rem, 3.1vw, 1.55rem);
+      font-size: clamp(1.02rem, 2.8vw, 1.48rem);
       font-weight: 700;
       color: #0f172a;
       border-right: 1px solid #cbd5e1;
@@ -458,12 +472,12 @@
     .mc-sidebar {
       background: var(--surface);
       border: 2.5px solid var(--border);
-      border-radius: 24px;
-      padding: 18px;
+      border-radius: 22px;
+      padding: 16px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .mc-sidebar-head {
@@ -472,11 +486,11 @@
       justify-content: space-between;
       gap: 8px;
       border-bottom: 2px dashed #e2e8f0;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
     }
 
     .mc-sidebar-head h2 {
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       font-weight: 700;
       color: var(--sage);
       display: flex;
@@ -487,7 +501,7 @@
     .mc-word-list {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 8px;
+      gap: 7px;
     }
 
     @media (max-width: 860px) {
@@ -500,7 +514,7 @@
       border: 2px solid #f1f5f9;
       background: #fff7f8;
       border-radius: 14px;
-      padding: 9px 12px;
+      padding: 8px 11px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -524,7 +538,7 @@
     }
 
     .mc-word-emoji {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       flex-shrink: 0;
     }
 
@@ -535,15 +549,15 @@
     }
 
     .mc-word-label {
-      font-size: 1.04rem;
+      font-size: 1.02rem;
       font-weight: 700;
       color: var(--coral);
       line-height: 1.15;
       overflow-wrap: anywhere;
     }
 
-    .mc-word-it {
-      font-size: 0.76rem;
+    .mc-word-hint {
+      font-size: 0.75rem;
       color: #64748b;
       font-weight: 500;
     }
@@ -553,7 +567,7 @@
       align-items: center;
       gap: 5px;
       flex-shrink: 0;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .mc-word-item.found {
@@ -587,7 +601,7 @@
       background: linear-gradient(135deg, #fefce8 0%, #dcfce7 55%, #dbeafe 100%);
       border: 3px solid #22c55e;
       border-radius: 26px;
-      padding: 26px 24px;
+      padding: 24px 22px;
       text-align: center;
       box-shadow: 0 18px 36px -14px rgba(22, 163, 74, 0.35);
       animation: popIn 0.28s ease-out;
@@ -597,7 +611,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     @keyframes popIn {
@@ -606,7 +620,7 @@
     }
 
     .mc-victory h2 {
-      font-size: 1.85rem;
+      font-size: 1.75rem;
       color: #14532d;
     }
 
@@ -624,7 +638,7 @@
       padding: 6px 14px;
       font-weight: 700;
       color: #1e293b;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
     }
 
     .mc-victory-actions {
@@ -640,22 +654,22 @@
   <puffin-header mode="subpage" lang="fr" page="mots-caches.html"></puffin-header>
 
   <main>
-    <section class="mc-hero" aria-label="Intestazione Mots cachés">
+    <section class="mc-hero" id="mcHero" aria-label="Word search banner">
       <div class="mc-hero-left">
         <span class="mc-hero-pill" id="mcPackBadge">📅 Compiti Ale · 8 direzioni</span>
-        <h1>🔍 Jeu: Mots cachés</h1>
+        <h1 id="mcHeroTitle">🔍 Jeu: Mots cachés</h1>
         <p id="mcHeroSubtitle">Trascina il dito o il mouse in orizzontale, verticale o diagonale per cerchiare le parole nascoste!</p>
       </div>
-      <div class="mode-switch" role="group" aria-label="Modalità di gioco">
+      <div class="mode-switch" role="group" aria-label="Game mode">
         <button type="button" class="mode-btn active" id="btnModePlay">🎨 Scopri &amp; Gioca</button>
         <button type="button" class="mode-btn" id="btnModeExam">🏆 Esame Medaglia</button>
       </div>
     </section>
 
-    <section class="mc-controls" aria-label="Tema e impostazioni griglia">
+    <section class="mc-controls" aria-label="Theme and grid settings">
       <div class="pack-pills" id="packPills"></div>
       <div class="mc-actions">
-        <div class="size-switch" role="group" aria-label="Dimensione griglia">
+        <div class="size-switch" role="group" aria-label="Grid size">
           <button type="button" class="size-btn active" id="btnSize10" data-size="10">10×10</button>
           <button type="button" class="size-btn" id="btnSize8" data-size="8">8×8 Facile</button>
         </div>
@@ -677,7 +691,7 @@
       <div class="mc-victory-stats" id="victoryStats"></div>
       <div class="mc-victory-actions">
         <button type="button" class="btn btn-primary" id="btnPlayAgain">🎲 Gioca un'altra Griglia</button>
-        <a href="index.html?lang=fr" class="btn">🏠 Torna alla Home</a>
+        <a href="index.html?lang=fr" class="btn" id="btnVictoryHome">🏠 Torna alla Home</a>
       </div>
     </section>
 
@@ -689,12 +703,12 @@
         </div>
         <div class="mc-grid-wrap" id="mcGridWrap">
           <svg class="mc-overlay-svg" id="mcOverlaySvg" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <div class="mc-grid" id="mcGrid" role="grid" aria-label="Griglia Mots cachés"></div>
+          <div class="mc-grid" id="mcGrid" role="grid" aria-label="Word Search Grid"></div>
         </div>
-        <p class="mc-touch-tip">↔️ Orizzontale · ↕️ Verticale · ↗️↘️ Diagonale (anche al contrario!)</p>
+        <p class="mc-touch-tip" id="mcTouchTip">↔️ Orizzontale · ↕️ Verticale · ↗️↘️ Diagonale (anche al contrario!)</p>
       </div>
 
-      <aside class="mc-sidebar" aria-label="Parole da trovare">
+      <aside class="mc-sidebar" aria-label="Target words">
         <div class="mc-sidebar-head">
           <h2 id="sidebarTitle">📝 Parole da trovare</h2>
           <span id="sidebarCount" style="font-size:0.84rem;font-weight:700;color:#64748b">0/8</span>
@@ -715,6 +729,27 @@
     (function () {
       const DATA = window.MOTS_CACHES_DATA;
       const ENGINE = window.MOTS_CACHES_ENGINE;
+      const LANG_HINT = window.PuffinLangHint || {
+        resolvePromptLanguage(targetLang, uiLang) {
+          if (targetLang === 'it') return 'en';
+          if (targetLang === 'en') return 'it';
+          return uiLang === 'en' ? 'en' : 'it';
+        },
+        getPromptHint(item, targetLang, uiLang) {
+          const lang = this.resolvePromptLanguage(targetLang, uiLang);
+          return { lang, text: (item && item[lang]) || '' };
+        }
+      };
+
+      const VALID_LANGS = ['fr', 'de', 'it', 'en'];
+
+      // Explicit audio path mapping per language (matches shared audio contract)
+      const AUDIO_BASE_BY_LANG = {
+        fr: 'audio/fr-games/',
+        de: 'audio/de/games/',
+        it: 'audio/it/games/',
+        en: 'audio/en/games/'
+      };
 
       // Ale's iconic blue pen first, followed by vivid semi-transparent highlighters
       const PEN_PALETTE = [
@@ -728,13 +763,125 @@
         { fill: 'rgba(20, 184, 166, 0.30)', stroke: '#0f766e' }
       ];
 
+      const UI_COPY = {
+        it: {
+          modePlay: '🎨 Scopri & Gioca',
+          modeExam: '🏆 Esame Medaglia',
+          sizeEasy: '8×8 Facile',
+          hintBtn: '💡 Indizio',
+          newGrid: '🎲 Nuova Griglia',
+          playAgain: '🎲 Gioca un\'altra Griglia',
+          homeBtn: '🏠 Torna alla Home',
+          idleTip: '👆 Trascina su una parola (o tocca inizio → fine)',
+          touchTip: '↔️ Orizzontale · ↕️ Verticale · ↗️↘️ Diagonale (anche al contrario!)',
+          foundOf: (f, t) => `${f} / ${t} trovate`,
+          hudScore: (p) => `⭐ Punti: ${p}`,
+          hudProgress: (f, t) => `Parole trovate: ${f} / ${t}`,
+          hudExam: '🎯 Modalità Esame Medaglia',
+          hudHints: (n) => `💡 Indizi usati: ${n}`,
+          tapSecond: (ch) => `📍 Inizio: ${ch} — tocca l'ultima lettera!`,
+          hintMsg: (word, r, c) => `💡 "${word}" inizia nella riga ${r}, colonna ${c}!`,
+          retryMsg: (w) => `❌ ${w} — riprova!`,
+          bravoMsg: (w, h) => h ? `✅ Bravo! ${w} (${h})` : `✅ Bravo! ${w}`,
+          dirTag: '8 direzioni',
+          wordsLabel: (t) => `✅ ${t} / ${t} parole`,
+          pointsLabel: (p) => `⭐ ${p} punti`,
+          medals: ['🥇 Oro', '🥈 Argento', '🥉 Bronzo'],
+          victoryTitle: {
+            fr: '🏆 Grille Completata!',
+            de: '🏆 Suchsel Gelöst!',
+            it: '🏆 Crucipuzzle Completato!',
+            en: '🏆 Word Search Complete!'
+          },
+          victoryExam: (title, medal) => `Bravo! Hai completato l'esame (${title}) con medaglia ${medal}!`,
+          victoryPlay: (total, title) => `Fantastico! Hai trovato tutte le ${total} parole di ${title}!`,
+          heroTitle: {
+            fr: '🔍 Jeu: Mots cachés',
+            de: '🔍 Suchsel — Parole Nascoste',
+            it: '🔍 Crucipuzzle Italiano',
+            en: '🔍 Word Search — Inglese'
+          }
+        },
+        en: {
+          modePlay: '🎨 Explore & Play',
+          modeExam: '🏆 Medal Exam',
+          sizeEasy: '8×8 Easy',
+          hintBtn: '💡 Hint',
+          newGrid: '🎲 New Grid',
+          playAgain: '🎲 Play Another Grid',
+          homeBtn: '🏠 Back to Home',
+          idleTip: '👆 Drag across a word (or tap start → end)',
+          touchTip: '↔️ Horizontal · ↕️ Vertical · ↗️↘️ Diagonal (forwards or backwards!)',
+          foundOf: (f, t) => `${f} / ${t} found`,
+          hudScore: (p) => `⭐ Points: ${p}`,
+          hudProgress: (f, t) => `Words found: ${f} / ${t}`,
+          hudExam: '🎯 Medal Exam Mode',
+          hudHints: (n) => `💡 Hints used: ${n}`,
+          tapSecond: (ch) => `📍 Start: ${ch} — now tap the last letter!`,
+          hintMsg: (word, r, c) => `💡 "${word}" starts on row ${r}, column ${c}!`,
+          retryMsg: (w) => `❌ ${w} — try again!`,
+          bravoMsg: (w, h) => h ? `✅ Awesome! ${w} (${h})` : `✅ Awesome! ${w}`,
+          dirTag: '8 directions',
+          wordsLabel: (t) => `✅ ${t} / ${t} words`,
+          pointsLabel: (p) => `⭐ ${p} pts`,
+          medals: ['🥇 Gold', '🥈 Silver', '🥉 Bronze'],
+          victoryTitle: {
+            fr: '🏆 Grille Completata!',
+            de: '🏆 Suchsel Complete!',
+            it: '🏆 Puzzle Complete!',
+            en: '🏆 Word Search Complete!'
+          },
+          victoryExam: (title, medal) => `Great job! You completed the exam (${title}) with a ${medal} medal!`,
+          victoryPlay: (total, title) => `Awesome! You found all ${total} words in ${title}!`,
+          heroTitle: {
+            fr: '🔍 Jeu: Mots cachés',
+            de: '🔍 Suchsel — German Word Search',
+            it: '🔍 Italian Word Search (Crucipuzzle)',
+            en: '🔍 English Word Search'
+          }
+        }
+      };
+
+      function readUiLang() {
+        try {
+          if (typeof window.getPuffinSettings === 'function') {
+            const s = window.getPuffinSettings();
+            if (s && (s.uiLang === 'en' || s.uiLang === 'it')) return s.uiLang;
+          }
+          const raw = localStorage.getItem('puffin_settings_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.uiLang === 'en') return 'en';
+          }
+        } catch (_) {}
+        return 'it';
+      }
+
+      function resolveInitialSelection() {
+        const qs = new URLSearchParams(window.location.search);
+        const paramPack = qs.get('pack');
+        const paramLang = (qs.get('lang') || '').toLowerCase();
+
+        if (paramPack) {
+          const foundPack = DATA.PACKS.find((p) => p.id === paramPack);
+          if (foundPack) {
+            return { lang: foundPack.lang, packId: foundPack.id };
+          }
+        }
+        const lang = VALID_LANGS.includes(paramLang) ? paramLang : 'fr';
+        const langPacks = DATA.getPacksByLang(lang);
+        return { lang, packId: (langPacks[0] || DATA.PACKS[0]).id };
+      }
+
       const qs = new URLSearchParams(window.location.search);
-      const initialPack = qs.get('pack') || 'fr-jours-mois';
+      const initSel = resolveInitialSelection();
       const initialSize = qs.get('size') === '8' ? 8 : 10;
       const initialMode = qs.get('mode') === 'exam' ? 'exam' : 'play';
 
       const state = {
-        packId: DATA.getPackById(initialPack).id,
+        lang: initSel.lang,
+        packId: initSel.packId,
+        uiLang: readUiLang(),
         size: initialSize,
         mode: initialMode,
         grid: [],
@@ -758,6 +905,10 @@
 
       let currentAudioEl = null;
 
+      function getCopy() {
+        return UI_COPY[state.uiLang === 'en' ? 'en' : 'it'];
+      }
+
       function makeFreshExamState() {
         return {
           playId: `play_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -768,9 +919,40 @@
         };
       }
 
+      function syncChromeLang(lang) {
+        document.documentElement.lang = lang;
+        const hero = document.getElementById('mcHero');
+        if (hero) {
+          hero.classList.remove('lang-fr', 'lang-de', 'lang-it', 'lang-en');
+          hero.classList.add(`lang-${lang}`);
+        }
+        const homeBtn = document.getElementById('btnVictoryHome');
+        if (homeBtn) homeBtn.setAttribute('href', `index.html?lang=${lang}`);
+
+        // Dynamically re-mount <puffin-header> when language changes (zero white headers!)
+        const curHeader = document.querySelector('puffin-header');
+        if (curHeader && curHeader.getAttribute('lang') !== lang) {
+          const fresh = document.createElement('puffin-header');
+          fresh.setAttribute('mode', 'subpage');
+          fresh.setAttribute('lang', lang);
+          fresh.setAttribute('page', 'mots-caches.html');
+          curHeader.replaceWith(fresh);
+        }
+
+        // Update <puffin-footer> dynamically
+        const curFooter = document.querySelector('puffin-footer');
+        if (curFooter) {
+          curFooter.setAttribute('lang', lang);
+          if (typeof curFooter.renderLang === 'function') {
+            curFooter.renderLang(lang);
+          }
+        }
+      }
+
       function syncUrl() {
         try {
           const next = new URL(window.location.href);
+          next.searchParams.set('lang', state.lang);
           next.searchParams.set('pack', state.packId);
           next.searchParams.set('size', String(state.size));
           next.searchParams.set('mode', state.mode);
@@ -778,25 +960,38 @@
         } catch (_) {}
       }
 
+      function resolveWordHint(placement) {
+        const pack = DATA.getPackById(state.packId);
+        return LANG_HINT.getPromptHint(placement, pack.lang, state.uiLang);
+      }
+
       function updateDebugSnapshot() {
         const pack = DATA.getPackById(state.packId);
+        const promptLang = LANG_HINT.resolvePromptLanguage(pack.lang, state.uiLang);
         window.__MOTS_CACHES_DEBUG = {
           packId: state.packId,
           lang: pack.lang,
+          uiLang: state.uiLang,
+          promptLang,
           mode: state.mode,
           size: state.size,
           playId: state.exam.playId,
           grid: state.grid.map((row) => row.slice()),
-          placements: state.placements.map((p) => ({
-            word: p.word,
-            display: p.display,
-            normalized: p.normalized,
-            direction: p.direction,
-            start: p.start,
-            end: p.end,
-            cells: p.cells.map((c) => ({ r: c.r, c: c.c })),
-            audioSlug: p.audioSlug
-          })),
+          placements: state.placements.map((p) => {
+            const h = resolveWordHint(p);
+            return {
+              word: p.word,
+              display: p.display,
+              normalized: p.normalized,
+              direction: p.direction,
+              start: p.start,
+              end: p.end,
+              cells: p.cells.map((c) => ({ r: c.r, c: c.c })),
+              audioSlug: p.audioSlug,
+              hintLang: h.lang,
+              hintText: h.text
+            };
+          }),
           found: Array.from(state.found),
           remaining: state.placements.filter((p) => !state.found.has(p.normalized)).map((p) => p.normalized),
           lastAudioUrl: state.lastAudioUrl
@@ -830,8 +1025,8 @@
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          const langCode = lang === 'de' ? 'de-DE' : (lang === 'it' ? 'it-IT' : 'fr-FR');
-          u.lang = langCode;
+          const langMap = { fr: 'fr-FR', de: 'de-DE', it: 'it-IT', en: 'en-GB' };
+          u.lang = langMap[lang] || 'fr-FR';
           u.rate = 0.85;
           const voices = window.speechSynthesis.getVoices() || [];
           const match = voices.find((v) => String(v.lang || '').toLowerCase().startsWith(lang));
@@ -845,9 +1040,10 @@
         const pack = DATA.getPackById(state.packId);
         const text = wordObj.display || wordObj.word || '';
         const slug = wordObj.audioSlug || DATA.phraseToSlug(text);
+        const base = AUDIO_BASE_BY_LANG[pack.lang] || AUDIO_BASE_BY_LANG.fr;
 
-        if (pack.lang === 'fr' && slug) {
-          const url = `audio/fr-games/${slug}.mp3`;
+        if (slug) {
+          const url = `${base}${slug}.mp3`;
           state.lastAudioUrl = url;
           updateDebugSnapshot();
           try {
@@ -858,37 +1054,61 @@
             const audio = new Audio(url);
             currentAudioEl = audio;
             audio.play().catch(() => {
-              speakFallback(text, 'fr');
+              if (pack.lang === 'de' && typeof window.playGermanAudio === 'function') {
+                try { window.playGermanAudio(text); return; } catch (_) {}
+              }
+              speakFallback(text, pack.lang);
             });
             return;
           } catch (_) {
-            speakFallback(text, 'fr');
+            speakFallback(text, pack.lang);
             return;
           }
-        }
-
-        if (pack.lang === 'de' && typeof window.playGermanAudio === 'function') {
-          try {
-            window.playGermanAudio(text);
-            return;
-          } catch (_) {}
         }
         speakFallback(text, pack.lang);
       }
 
+      function applyStaticChromeCopy() {
+        const copy = getCopy();
+        const pack = DATA.getPackById(state.packId);
+        const packTitle = state.uiLang === 'en' ? (pack.titleEn || pack.title) : pack.title;
+        const packSub = state.uiLang === 'en' ? (pack.subtitleEn || pack.subtitle) : pack.subtitle;
+        const packBadge = state.uiLang === 'en' ? (pack.badgeEn || pack.badge) : pack.badge;
+
+        document.title = `${copy.heroTitle[pack.lang] || copy.heroTitle.fr} — Slinguazzo`;
+        document.getElementById('mcHeroTitle').textContent = copy.heroTitle[pack.lang] || copy.heroTitle.fr;
+        document.getElementById('mcPackBadge').textContent = `${pack.emoji} ${packBadge} · ${copy.dirTag}`;
+        document.getElementById('mcHeroSubtitle').textContent = packSub;
+        document.getElementById('sidebarTitle').textContent = `${pack.emoji} ${packTitle}`;
+        document.getElementById('btnModePlay').textContent = copy.modePlay;
+        document.getElementById('btnModeExam').textContent = copy.modeExam;
+        document.getElementById('btnSize8').textContent = copy.sizeEasy;
+        document.getElementById('btnHint').textContent = copy.hintBtn;
+        document.getElementById('btnNewGrid').textContent = copy.newGrid;
+        document.getElementById('btnPlayAgain').textContent = copy.playAgain;
+        document.getElementById('btnVictoryHome').textContent = copy.homeBtn;
+        document.getElementById('mcTouchTip').textContent = copy.touchTip;
+      }
+
       function renderPackPills() {
         const container = document.getElementById('packPills');
-        container.innerHTML = DATA.PACKS.map((p) => `
-          <button type="button" class="pack-pill ${p.id === state.packId ? 'active' : ''}" data-pack="${p.id}">
-            <span>${p.emoji}</span>
-            <span>${p.title}</span>
-            <span class="pack-lang-tag">${p.lang}</span>
-          </button>
-        `).join('');
+        const langPacks = DATA.getPacksByLang(state.lang);
+        container.innerHTML = langPacks.map((p) => {
+          const title = state.uiLang === 'en' ? (p.titleEn || p.title) : p.title;
+          return `
+            <button type="button" class="pack-pill ${p.id === state.packId ? 'active' : ''}" data-pack="${p.id}">
+              <span>${p.emoji}</span>
+              <span>${title}</span>
+              <span class="pack-lang-tag">${p.lang}</span>
+            </button>
+          `;
+        }).join('');
 
         container.querySelectorAll('.pack-pill').forEach((btn) => {
           btn.addEventListener('click', () => {
-            state.packId = btn.dataset.pack;
+            const chosen = DATA.getPackById(btn.dataset.pack);
+            state.packId = chosen.id;
+            state.lang = chosen.lang;
             startNewGame();
           });
         });
@@ -908,9 +1128,10 @@
       }
 
       function updateHud() {
+        const copy = getCopy();
         const total = state.placements.length;
         const foundCount = state.found.size;
-        document.getElementById('mcProgressPill').textContent = `${foundCount} / ${total} trovate`;
+        document.getElementById('mcProgressPill').textContent = copy.foundOf(foundCount, total);
         document.getElementById('sidebarCount').textContent = `${foundCount}/${total}`;
 
         const hud = document.getElementById('examHud');
@@ -920,12 +1141,12 @@
         }
         hud.style.display = 'flex';
         const elapsedSec = Math.max(0, Math.floor((Date.now() - state.startedAtMs) / 1000));
-        document.getElementById('examHudScore').textContent = `⭐ Punti: ${state.exam.points}`;
-        document.getElementById('examHudProgress').textContent = `Parole trovate: ${foundCount} / ${total}`;
+        document.getElementById('examHudScore').textContent = copy.hudScore(state.exam.points);
+        document.getElementById('examHudProgress').textContent = copy.hudProgress(foundCount, total);
         document.getElementById('examHudTimer').textContent = `⏱️ ${formatTimer(elapsedSec)}`;
         document.getElementById('examHudBadge').textContent = state.hintsUsed > 0
-          ? `💡 Indizi usati: ${state.hintsUsed}`
-          : '🎯 Modalità Esame Medaglia';
+          ? copy.hudHints(state.hintsUsed)
+          : copy.hudExam;
       }
 
       function setPreviewMessage(text, variant = 'idle') {
@@ -982,7 +1203,7 @@
             const classes = ['mc-cell'];
             if (c === state.size - 1) classes.push('last-col');
             if (r === state.size - 1) classes.push('last-row');
-            html += `<div class="${classes.join(' ')}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="Riga ${r + 1} Colonna ${c + 1} Lettera ${letter}">${letter}</div>`;
+            html += `<div class="${classes.join(' ')}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="Row ${r + 1} Col ${c + 1} Letter ${letter}">${letter}</div>`;
           }
         }
         gridEl.innerHTML = html;
@@ -993,18 +1214,21 @@
         const listEl = document.getElementById('mcWordList');
         listEl.innerHTML = state.placements.map((p) => {
           const isFound = state.found.has(p.normalized);
+          const hint = resolveWordHint(p);
+          const hintFlag = hint.lang === 'en' ? '🇬🇧' : '🇮🇹';
+          const showHint = hint.text && (state.mode === 'play' || isFound);
           return `
-            <button type="button" class="mc-word-item ${isFound ? 'found' : ''}" data-word="${p.normalized}" aria-label="Ascolta ${p.display}">
+            <button type="button" class="mc-word-item ${isFound ? 'found' : ''}" data-word="${p.normalized}" aria-label="${p.display}">
               <span class="mc-word-left">
                 <span class="mc-word-emoji">${p.emoji || '✨'}</span>
                 <span class="mc-word-text-wrap">
                   <span class="mc-word-label">${p.display}</span>
-                  ${isFound && p.it ? `<span class="mc-word-it">${p.it}</span>` : ''}
+                  ${showHint ? `<span class="mc-word-hint" data-hint-lang="${hint.lang}">${hintFlag} ${hint.text}</span>` : ''}
                 </span>
               </span>
               <span class="mc-word-right">
-                <span title="Ascolta pronuncia">🔊</span>
-                ${isFound ? '<span class="mc-found-check" aria-label="Trovata">✓</span>' : ''}
+                <span title="Audio">🔊</span>
+                ${isFound ? '<span class="mc-found-check" aria-label="Found">✓</span>' : ''}
               </span>
             </button>
           `;
@@ -1049,10 +1273,15 @@
         return { r, c };
       }
 
+      function getFirestoreGameMode(lang) {
+        return lang === 'fr' ? 'mots-caches' : `mots-caches-${lang}`;
+      }
+
       function submitExamScore() {
         if (state.mode !== 'exam' || state.exam.submitted) return;
         state.exam.submitted = true;
         const pack = DATA.getPackById(state.packId);
+        const gameMode = getFirestoreGameMode(pack.lang);
         const endedIso = new Date().toISOString();
         const durationSec = Math.max(1, Math.round((Date.parse(endedIso) - Date.parse(state.exam.startedAt)) / 1000));
         const total = state.placements.length;
@@ -1060,7 +1289,8 @@
 
         const examSnapshot = {
           playId: state.exam.playId,
-          mode: `french-mots-caches-${state.packId}`,
+          mode: gameMode,
+          gameMode,
           packId: state.packId,
           lang: pack.lang,
           score: state.exam.points,
@@ -1086,12 +1316,13 @@
             const res = window.PuffinLogin.submitScore({
               appId: 'ale-french',
               score: state.exam.points,
-              mode: `french-mots-caches-${state.packId}`,
+              mode: gameMode,
               started_at: state.exam.startedAt,
               ended_at: endedIso,
               duration_sec: durationSec,
               extra: {
                 play_id: state.exam.playId,
+                game_mode: gameMode,
                 is_bot: isBot,
                 language: pack.lang,
                 pack_id: state.packId,
@@ -1125,23 +1356,26 @@
         playChime('win');
         submitExamScore();
 
+        const copy = getCopy();
         const elapsedSec = Math.max(1, Math.floor((Date.now() - state.startedAtMs) / 1000));
         const total = state.placements.length;
-        const medal = state.hintsUsed === 0 ? '🥇 Oro' : (state.hintsUsed <= 2 ? '🥈 Argento' : '🥉 Bronzo');
+        const medalIdx = state.hintsUsed === 0 ? 0 : (state.hintsUsed <= 2 ? 1 : 2);
+        const medal = copy.medals[medalIdx];
         const pack = DATA.getPackById(state.packId);
+        const packTitle = state.uiLang === 'en' ? (pack.titleEn || pack.title) : pack.title;
 
-        document.getElementById('victoryTitle').textContent = '🏆 Grille Completata!';
+        document.getElementById('victoryTitle').textContent = copy.victoryTitle[pack.lang] || copy.victoryTitle.fr;
         document.getElementById('victorySubtitle').textContent = state.mode === 'exam'
-          ? `Bravo! Hai completato l'esame Mots cachés (${pack.title}) con medaglia ${medal}!`
-          : `Fantastico! Hai trovato tutte le ${total} parole di ${pack.title}!`;
+          ? copy.victoryExam(packTitle, medal)
+          : copy.victoryPlay(total, packTitle);
 
         const statsHtml = [
-          `<span class="mc-stat-chip">✅ ${total} / ${total} parole</span>`,
+          `<span class="mc-stat-chip">${copy.wordsLabel(total)}</span>`,
           `<span class="mc-stat-chip">⏱️ ${formatTimer(elapsedSec)}</span>`,
           `<span class="mc-stat-chip">${medal}</span>`
         ];
         if (state.mode === 'exam') {
-          statsHtml.unshift(`<span class="mc-stat-chip">⭐ ${state.exam.points} punti</span>`);
+          statsHtml.unshift(`<span class="mc-stat-chip">${copy.pointsLabel(state.exam.points)}</span>`);
         }
         document.getElementById('victoryStats').innerHTML = statsHtml.join('');
         document.getElementById('roundCompleteCard').classList.add('visible');
@@ -1149,6 +1383,7 @@
       }
 
       function evaluateSelection(cells) {
+        const copy = getCopy();
         const remaining = state.placements.filter((p) => !state.found.has(p.normalized));
         const matched = ENGINE.matchSelection(cells, state.grid, remaining);
 
@@ -1170,10 +1405,8 @@
           updateHud();
           updateDebugSnapshot();
 
-          const itSuffix = placement && placement.it && placement.it !== placement.display
-            ? ` (${placement.it})`
-            : '';
-          setPreviewMessage(`✅ Bravo! ${matched.display}${itSuffix}`, 'match');
+          const hint = placement ? resolveWordHint(placement) : { text: '' };
+          setPreviewMessage(copy.bravoMsg(matched.display, hint.text), 'match');
           playChime('found');
           playWordAudio(placement || matched);
 
@@ -1181,7 +1414,7 @@
             try {
               window.recordFrenchTelemetry({
                 item: matched.display,
-                mode: `french-mots-caches-${state.packId}`,
+                mode: getFirestoreGameMode(state.lang),
                 correct: true
               });
             } catch (_) {}
@@ -1193,7 +1426,7 @@
         } else {
           state.wrongDrags++;
           const spelled = cells.map(({ r, c }) => state.grid[r][c]).join('');
-          setPreviewMessage(`❌ ${spelled} — riprova!`, 'miss');
+          setPreviewMessage(copy.retryMsg(spelled), 'miss');
           renderOverlaySvg(null);
         }
       }
@@ -1237,6 +1470,7 @@
 
         function finishPointer(e) {
           if (!state.isDragging) return;
+          const copy = getCopy();
           const endCell = getCellFromPoint(e.clientX, e.clientY) || state.dragCurrent || state.dragStart;
           const startCell = state.dragStart;
           const moved = state.dragMoved || (endCell.r !== startCell.r || endCell.c !== startCell.c);
@@ -1256,12 +1490,12 @@
               state.tapAnchor = startCell;
               updateTapAnchorVisual();
               renderOverlaySvg(null);
-              setPreviewMessage(`📍 Inizio: ${state.grid[startCell.r][startCell.c]} — tocca l'ultima lettera!`, 'idle');
+              setPreviewMessage(copy.tapSecond(state.grid[startCell.r][startCell.c]), 'idle');
             } else if (state.tapAnchor.r === startCell.r && state.tapAnchor.c === startCell.c) {
               state.tapAnchor = null;
               updateTapAnchorVisual();
               renderOverlaySvg(null);
-              setPreviewMessage('👆 Trascina su una parola (o tocca inizio → fine)', 'idle');
+              setPreviewMessage(copy.idleTip, 'idle');
             } else {
               const line = ENGINE.getLineCells(state.tapAnchor, startCell, state.size);
               state.tapAnchor = null;
@@ -1283,6 +1517,7 @@
       }
 
       function giveHint() {
+        const copy = getCopy();
         const remaining = state.placements.filter((p) => !state.found.has(p.normalized));
         if (remaining.length === 0) return;
         const target = remaining[0];
@@ -1294,7 +1529,7 @@
           void cellEl.offsetWidth;
           cellEl.classList.add('hint-pulse');
         }
-        setPreviewMessage(`💡 "${target.display}" inizia nella riga ${first.r + 1}, colonna ${first.c + 1}!`, 'idle');
+        setPreviewMessage(copy.hintMsg(target.display, first.r + 1, first.c + 1), 'idle');
         playWordAudio(target);
         updateHud();
       }
@@ -1305,6 +1540,7 @@
           state.timerHandle = null;
         }
         const pack = DATA.getPackById(state.packId);
+        state.lang = pack.lang;
         const wordCount = state.size === 8 ? Math.min(6, pack.defaultCount || 6) : (pack.defaultCount || 8);
         const picked = DATA.pickWordsForGrid(state.packId, {
           count: wordCount,
@@ -1315,8 +1551,20 @@
           directions: ENGINE.ALL_8
         });
 
+        // Enrich placements with both IT and EN hints from source pack entries
+        const byNorm = new Map(picked.map((w) => [w.word, w]));
         state.grid = generated.grid;
-        state.placements = generated.placements;
+        state.placements = generated.placements.map((pl) => {
+          const src = byNorm.get(pl.normalized) || {};
+          return {
+            ...pl,
+            it: src.it || pl.it || '',
+            en: src.en || '',
+            audioSlug: src.audioSlug || pl.audioSlug || DATA.phraseToSlug(pl.display),
+            emoji: src.emoji || pl.emoji || '✨'
+          };
+        });
+
         state.found = new Set();
         state.foundStrokes = [];
         state.hintsUsed = 0;
@@ -1326,11 +1574,10 @@
         state.exam = makeFreshExamState();
 
         document.getElementById('roundCompleteCard').classList.remove('visible');
-        document.getElementById('mcPackBadge').textContent = `${pack.emoji} ${pack.badge} · 8 direzioni`;
-        document.getElementById('mcHeroSubtitle').textContent = `${pack.subtitle} — Trascina in orizzontale, verticale o diagonale!`;
-        document.getElementById('sidebarTitle').textContent = `${pack.emoji} ${pack.title}`;
-        setPreviewMessage('👆 Trascina su una parola (o tocca inizio → fine)', 'idle');
 
+        syncChromeLang(state.lang);
+        applyStaticChromeCopy();
+        setPreviewMessage(getCopy().idleTip, 'idle');
         renderPackPills();
         updateModeButtons();
         renderGrid();
@@ -1343,6 +1590,19 @@
           state.timerHandle = setInterval(updateHud, 1000);
         }
       }
+
+      // Live UI language updates (IT | EN) from Puffin Settings Modal
+      window.addEventListener('puffin-settings-changed', (e) => {
+        const nextLang = e && e.detail && e.detail.uiLang === 'en' ? 'en' : 'it';
+        if (nextLang !== state.uiLang) {
+          state.uiLang = nextLang;
+          applyStaticChromeCopy();
+          renderPackPills();
+          renderWordList();
+          updateHud();
+          updateDebugSnapshot();
+        }
+      });
 
       // Wire top controls
       document.getElementById('btnModePlay').addEventListener('click', () => {

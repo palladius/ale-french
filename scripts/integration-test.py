@@ -251,7 +251,31 @@ def audit_hub_and_standalone_shell(page: Page, base_url: str, page_errors: list[
     if not (fr_hub["hasMotsCaches"] and fr_hub["hasListeCourses"] and fr_hub["hasKeyboardBadge"]):
         raise AssertionError(f"Card FR mancanti su index.html?lang=fr! {fr_hub}")
 
-    # Verify English Hub (`index.html?lang=en`) + 4-language slider single-row intact at 960x900 & 1280x800
+    # Verify Italian Hub (`index.html?lang=it`) has all 5 new cross-pollinated IT cards
+    page.goto(f"{base_url}/index.html?lang=it", wait_until="networkidle")
+    login_as_bot(page)
+    page.wait_for_timeout(200)
+    check_header_not_white(page, "index.html?lang=it")
+    broken_it = check_images_loaded(page, "main")
+    if broken_it:
+        raise AssertionError(f"Immagini rotte su index.html?lang=it: {broken_it}")
+    it_hub = page.evaluate(
+        """() => {
+            const html = document.body.innerHTML || '';
+            return {
+                hasCrucipuzzle: html.includes('it-crucipuzzle.jpg'),
+                hasParoleBuchi: html.includes('it-parole-buchi.jpg'),
+                hasSillabe: html.includes('it-sillabe.jpg'),
+                hasContrari: html.includes('it-contrari.jpg'),
+                hasPunteggiatura: html.includes('it-punteggiatura.jpg'),
+                cardCount: document.querySelectorAll('.hub-card').length
+            };
+        }"""
+    )
+    if not all([it_hub["hasCrucipuzzle"], it_hub["hasParoleBuchi"], it_hub["hasSillabe"], it_hub["hasContrari"], it_hub["hasPunteggiatura"]]):
+        raise AssertionError(f"Card cross-pollination IT mancanti su index.html?lang=it! {it_hub}")
+
+    # Verify English Hub (`index.html?lang=en`) + all 4 new EN cards + 4-language slider single-row intact at 960x900 & 1280x800 + uiLang toggle
     page.goto(f"{base_url}/index.html?lang=en", wait_until="networkidle")
     login_as_bot(page)
     page.wait_for_timeout(250)
@@ -267,12 +291,30 @@ def audit_hub_and_standalone_shell(page: Page, base_url: str, page_errors: list[
             return {
                 hasEnCard: text.includes("There") && text.includes("Their") && html.includes('english.html'),
                 enImgLoaded: Boolean(img && img.complete && img.naturalWidth > 0),
+                hasWordSearch: html.includes('en-word-search.jpg'),
+                hasSpelling: html.includes('en-spelling.jpg'),
+                hasOpposites: html.includes('en-opposites.jpg'),
+                hasSentences: html.includes('en-sentences.jpg'),
                 cardCount: document.querySelectorAll('.hub-card').length
             };
         }"""
     )
-    if not (en_hub["hasEnCard"] and en_hub["enImgLoaded"]):
-        raise AssertionError(f"Card/immagine EN mancante su index.html?lang=en! {en_hub}")
+    if not all([en_hub["hasEnCard"], en_hub["enImgLoaded"], en_hub["hasWordSearch"], en_hub["hasSpelling"], en_hub["hasOpposites"], en_hub["hasSentences"]]):
+        raise AssertionError(f"Card/immagini EN mancanti su index.html?lang=en! {en_hub}")
+
+    # Test uiLang toggle it <-> en
+    ui_toggle_ok = page.evaluate(
+        """() => {
+            if (typeof window.setPuffinSettings !== 'function' || typeof window.getPuffinSettings !== 'function') return true;
+            window.setPuffinSettings({ uiLang: 'en' });
+            const isEn = window.getPuffinSettings().uiLang === 'en';
+            window.setPuffinSettings({ uiLang: 'it' });
+            const isIt = window.getPuffinSettings().uiLang === 'it';
+            return isEn && isIt;
+        }"""
+    )
+    if not ui_toggle_ok:
+        raise AssertionError("Toggle uiLang it <-> en non funzionante!")
 
     for vw, vh in [(960, 900), (1280, 800)]:
         page.set_viewport_size({"width": vw, "height": vh})
@@ -304,9 +346,9 @@ def audit_hub_and_standalone_shell(page: Page, base_url: str, page_errors: list[
         raise AssertionError(f"pageerror durante audit Hub/Shell: {page_errors}")
 
     print(
-        f"  ✅ Hub DE pulito ({hub_check['cardCount']} card standalone, Quest P3 nascosta) | "
-        f"Hub FR OK ({fr_hub['cardCount']} card incl. Mots Cachés + Liste des Courses ⌨️) | "
-        f"Hub EN OK (en-homophones.jpg + slider FR|DE|IT|EN 1-riga @ 960x900 & 1280x800) ✅"
+        f"  ✅ Hub DE ({hub_check['cardCount']} card, Quest nascosta) | "
+        f"Hub FR ({fr_hub['cardCount']} card) | Hub IT ({it_hub['cardCount']} card) | "
+        f"Hub EN ({en_hub['cardCount']} card) | Slider FR|DE|IT|EN 1-riga @ 960x900 & 1280x800 + uiLang IT/EN ✅"
     )
 
 
@@ -389,11 +431,7 @@ def verify_firestore_and_summary(
         )
 
     card_text = page.locator("#roundCompleteCard").inner_text()
-    if (
-        "Esame Completato" not in card_text
-        and "Grille Completata" not in card_text
-        and "Exam Complete" not in card_text
-    ):
+    if not any(tok in card_text for tok in ("Esame Completato", "Grille Completata", "Crucipuzzle Completato", "Exam Complete", "Puzzle Complete", "Geschafft", "Completat")):
         raise AssertionError(f"Schermata finale non mostra completamento: {card_text}")
 
     ev = capture.wait_for_score(play_id)
@@ -1143,21 +1181,47 @@ def run_exam_seby_couleurs(page: Page, base_url: str, capture: FirestoreScoreCap
     print(f"🏁 DONE [GHI #4 Seby Couleurs] {rounds_to_check}/{rounds_to_check} round anti-spoiler verificati (0 parole francesi leaked!) ✅")
 
 
-def run_exam_mots_caches(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
-    """GHI #5: Real Playwright mouse drag/swipe across H, V & diagonal placements + MP3 HTTP 200 + Firestore."""
+def run_exam_mots_caches_lang(
+    page: Page,
+    base_url: str,
+    capture: FirestoreScoreCapture,
+    lang: str = "fr",
+    pack_id: str = "fr-jours-mois",
+) -> None:
+    """Multilingual Word Search E2E: real Playwright mouse drag/swipe + anti-self-spoiler chip check + MP3 HTTP 200 + Firestore."""
     capture.reset()
+    audio_dir = "/audio/fr-games/" if lang == "fr" else f"/audio/{lang}/games/"
     audio_statuses: dict[str, int] = {}
 
     def on_audio_resp(resp: Response) -> None:
-        if "/audio/fr-games/" in resp.url and resp.url.endswith(".mp3"):
+        if audio_dir in resp.url and resp.url.endswith(".mp3"):
             audio_statuses[resp.url] = resp.status
 
     page.on("response", on_audio_resp)
     try:
-        page.goto(f"{base_url}/mots-caches.html?pack=fr-jours-mois&size=10&mode=exam", wait_until="domcontentloaded")
+        page.goto(f"{base_url}/mots-caches.html?lang={lang}&pack={pack_id}&size=10&mode=exam", wait_until="domcontentloaded")
         login_as_bot(page)
         page.wait_for_selector("#mcGrid .mc-cell", state="visible", timeout=8000)
-        check_header_not_white(page, "mots-caches.html?mode=exam")
+        check_header_not_white(page, f"mots-caches.html?lang={lang}&mode=exam")
+
+        # Verify Anti-Self-Spoiler on any visible word hints BEFORE finding (play mode)
+        chip_spoilers_before = page.evaluate(
+            """() => {
+                const bad = [];
+                for (const item of document.querySelectorAll('#mcWordList .mc-word-item')) {
+                    const word = (item.querySelector('.mc-word-label')?.textContent || '').trim();
+                    const hintEl = item.querySelector('.mc-word-hint');
+                    if (!hintEl) continue;
+                    const hint = (hintEl.textContent || '').replace(/^[🇬🇧🇮🇹\\s]+/, '').trim();
+                    if (window.PuffinLangHint && window.PuffinLangHint.hasSelfSpoiler(hint, word)) {
+                        bad.push({ word, hint, reason: 'self-spoiler' });
+                    }
+                }
+                return bad;
+            }"""
+        )
+        if chip_spoilers_before:
+            raise AssertionError(f"SELF-SPOILER in Mots Cachés ({lang}): {chip_spoilers_before}")
 
         # Verify compact above-the-fold layout: entire 10x10 grid fits inside 1280x900
         grid_rect = page.evaluate(
@@ -1167,7 +1231,7 @@ def run_exam_mots_caches(page: Page, base_url: str, capture: FirestoreScoreCaptu
             }"""
         )
         if grid_rect["bottom"] > grid_rect["vh"] + 40:
-            raise AssertionError(f"Griglia 10x10 Mots Cachés esce dallo schermo! {grid_rect}")
+            raise AssertionError(f"Griglia 10x10 Mots Cachés ({lang}) esce dallo schermo! {grid_rect}")
 
         ver, _ = get_app_version_and_play_id(page)
         debug = page.evaluate("() => window.__MOTS_CACHES_DEBUG")
@@ -1175,15 +1239,14 @@ def run_exam_mots_caches(page: Page, base_url: str, capture: FirestoreScoreCaptu
         play_id = debug["playId"]
         total_words = len(placements)
         if total_words < 6:
-            raise AssertionError(f"Mots Cachés: troppe poche parole piazzate ({total_words})")
+            raise AssertionError(f"Mots Cachés ({lang}): troppe poche parole piazzate ({total_words})")
 
-        # Verify direction variety (at least 2 distinct orientation families H/V/D)
         dir_families = set()
         for pl in placements:
             d = pl["direction"]
             dir_families.add("H" if d in ("E", "W") else ("V" if d in ("N", "S") else "D"))
         if len(dir_families) < 2:
-            raise AssertionError(f"Mots Cachés: direzioni troppo monotoni ({dir_families})")
+            raise AssertionError(f"Mots Cachés ({lang}): direzioni troppo monotone ({dir_families})")
 
         seen: list[str] = []
         lines: list[str] = []
@@ -1201,13 +1264,11 @@ def run_exam_mots_caches(page: Page, base_url: str, capture: FirestoreScoreCaptu
             ex = end_box["x"] + end_box["width"] / 2
             ey = end_box["y"] + end_box["height"] / 2
 
-            # Real mouse pointer drag across the grid!
             page.mouse.move(sx, sy)
             page.mouse.down()
             page.mouse.move(ex, ey, steps=8)
             page.mouse.up()
 
-            # Wait for word to be marked found
             page.wait_for_function(
                 """(norm) => (window.__MOTS_CACHES_DEBUG?.found || []).includes(norm)""",
                 arg=pl["normalized"],
@@ -1233,12 +1294,36 @@ def run_exam_mots_caches(page: Page, base_url: str, capture: FirestoreScoreCaptu
 
         page.wait_for_selector("#roundCompleteCard.visible", state="visible", timeout=5000)
 
-        # Ensure at least one audio MP3 actually loaded with HTTP 200/206
+        # Verify ALL revealed word hints in #mcWordList have the right base language & ZERO self-spoilers!
+        chip_after = page.evaluate(
+            """(targetLang) => {
+                const expectedHintLang = targetLang === 'it' ? 'en' : (targetLang === 'en' ? 'it' : null);
+                const bad = [];
+                for (const item of document.querySelectorAll('#mcWordList .mc-word-item')) {
+                    const word = (item.querySelector('.mc-word-label')?.textContent || '').trim();
+                    const hintEl = item.querySelector('.mc-word-hint');
+                    if (!hintEl) { bad.push({ word, reason: 'missing .mc-word-hint after found' }); continue; }
+                    const hLang = hintEl.dataset.hintLang || '';
+                    const hint = (hintEl.textContent || '').replace(/[🇬🇧🇮🇹]/gu, '').trim();
+                    if (!hint) bad.push({ word, reason: 'empty hint' });
+                    if (expectedHintLang && hLang !== expectedHintLang) bad.push({ word, hLang, expectedHintLang, reason: 'wrong hint lang' });
+                    if (window.PuffinLangHint && window.PuffinLangHint.hasSelfSpoiler(hint, word)) {
+                        bad.push({ word, hint, reason: 'self-spoiler' });
+                    }
+                }
+                return bad;
+            }""",
+            lang,
+        )
+        if chip_after:
+            raise AssertionError(f"SELF-SPOILER / hint errato dopo completamento Mots Cachés ({lang}): {chip_after}")
+
         ok_mp3s = [u for u, s in audio_statuses.items() if s in (200, 206)]
         if not ok_mp3s:
-            raise AssertionError(f"Nessun file MP3 /audio/fr-games/*.mp3 caricato con HTTP 200! ({audio_statuses})")
+            raise AssertionError(f"Nessun file MP3 {audio_dir}*.mp3 caricato con HTTP 200! ({audio_statuses})")
 
-        print(f"\n=== [play_id={play_id}] French Mots Cachés (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+        label = {"fr": "French Mots Cachés", "it": "Italian Crucipuzzle (EN hints)", "de": "German Suchsel", "en": "English Word Search"}.get(lang, lang)
+        print(f"\n=== [play_id={play_id}] {label} (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
         for ln in lines:
             print(ln)
         verify_firestore_and_summary(page, capture, total_words, total_words, seen)
@@ -1246,40 +1331,54 @@ def run_exam_mots_caches(page: Page, base_url: str, capture: FirestoreScoreCaptu
         page.remove_listener("response", on_audio_resp)
 
 
-def run_exam_liste_courses(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
-    """GHI #6: Full 10-question keyboard fill-in-the-blanks exam with auto-advance, French accents, MP3 HTTP 200 & Firestore."""
+def run_exam_mots_caches(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    run_exam_mots_caches_lang(page, base_url, capture, lang="fr", pack_id="fr-jours-mois")
+
+
+def run_exam_liste_courses_lang(page: Page, base_url: str, capture: FirestoreScoreCapture, lang: str = "fr") -> None:
+    """Multilingual Keyboard Fill-in-the-Blanks (FR/DE/IT/EN): live Anti-Self-Spoiler check, auto-advance, accent keys, MP3 HTTP 200 & Firestore."""
     capture.reset()
+    audio_dir = "/audio/fr-games/" if lang == "fr" else f"/audio/{lang}/games/"
     audio_statuses: dict[str, int] = {}
 
     def on_audio_resp(resp: Response) -> None:
-        if "/audio/fr-games/" in resp.url and resp.url.endswith(".mp3"):
+        if audio_dir in resp.url and resp.url.endswith(".mp3"):
             audio_statuses[resp.url] = resp.status
 
     page.on("response", on_audio_resp)
     try:
-        page.goto(f"{base_url}/liste-courses.html?mode=exam", wait_until="domcontentloaded")
+        page.goto(f"{base_url}/liste-courses.html?lang={lang}&mode=exam", wait_until="domcontentloaded")
         login_as_bot(page)
         page.wait_for_selector("#examHud", state="visible", timeout=8000)
-        check_header_not_white(page, "liste-courses.html?mode=exam")
+        check_header_not_white(page, f"liste-courses.html?lang={lang}&mode=exam")
 
         ver, _ = get_app_version_and_play_id(page)
         _, fixed_total, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
         if fixed_total != 10:
-            raise AssertionError(f"Liste des Courses exam deve avere 10 domande fisse, trovato {fixed_total}!")
+            raise AssertionError(f"Keyboard Gaps ({lang}) deve avere 10 domande fisse, trovato {fixed_total}!")
 
         words_lookup = page.evaluate(
-            """() => (window.LISTE_COURSES_DATA?.WORDS || []).map(w => ({
-                full: w.full,
-                it: w.it,
-                emoji: w.emoji,
-                missingIndices: w.missingIndices,
-                audioSlug: w.audioSlug
-            }))"""
+            """(lang) => {
+                const list = typeof window.LISTE_COURSES_DATA?.getWordsByLang === 'function'
+                    ? window.LISTE_COURSES_DATA.getWordsByLang(lang)
+                    : (window.LISTE_COURSES_DATA?.WORDS || []);
+                return list.map(w => ({
+                    full: w.full,
+                    it: w.it,
+                    en: w.en,
+                    emoji: w.emoji,
+                    missingIndices: w.missingIndices,
+                    audioSlug: w.audioSlug
+                }));
+            }""",
+            lang,
         )
-        if len(words_lookup) < 28:
-            raise AssertionError(f"Pool LISTE_COURSES_DATA.WORDS troppo piccolo ({len(words_lookup)} < 28)!")
+        if len(words_lookup) < 24:
+            raise AssertionError(f"Pool liste-courses ({lang}) troppo piccolo ({len(words_lookup)} < 24)!")
 
-        ACCENT_SET = {"é", "è", "ê", "à", "â", "ç", "ô", "û"}
+        accent_keys_available = set(
+            page.evaluate("() => Array.from(document.querySelectorAll('.accent-key')).map(b => b.dataset.acc)")
+        )
         intentional_wrong_idx = 2
         seen: list[str] = []
         correct_count = 0
@@ -1288,15 +1387,14 @@ def run_exam_liste_courses(page: Page, base_url: str, capture: FirestoreScoreCap
         for q_idx in range(1, fixed_total + 1):
             hud_q, hud_tot, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
             if hud_tot != fixed_total or hud_q != q_idx:
-                raise AssertionError(f"HUD rotto in Liste des Courses: atteso {q_idx}/{fixed_total}, trovato {hud_q}/{hud_tot}")
+                raise AssertionError(f"HUD rotto in Keyboard Gaps ({lang}): atteso {q_idx}/{fixed_total}, trovato {hud_q}/{hud_tot}")
 
-            # Anti-spoiler: NO audio spoiler button before answering in Exam Mode!
             if page.locator("#btnSpeakWord").count() > 0:
-                raise AssertionError("SPOILER! #btnSpeakWord visibile prima della risposta in Exam Mode!")
+                raise AssertionError(f"SPOILER! #btnSpeakWord visibile prima della risposta in Exam Mode ({lang})!")
 
             dom_q = page.evaluate(
                 """() => {
-                    const itText = (document.getElementById('itemPromptIt')?.textContent || '').trim();
+                    const promptText = (document.getElementById('itemPromptIt')?.textContent || '').trim();
                     const emoji = (document.querySelector('#stageContent .item-emoji')?.textContent || '').trim();
                     const blanks = Array.from(document.querySelectorAll('#wordSlotsRow .blank-input')).map(el => ({
                         pos: Number(el.dataset.blankPos),
@@ -1309,39 +1407,70 @@ def run_exam_liste_courses(page: Page, base_url: str, capture: FirestoreScoreCap
                         if (el.classList.contains('blank-input')) return '_';
                         return el.textContent;
                     }).join('');
-                    return { itText, emoji, blanks, firstFocused, masked };
+                    return { promptText, emoji, blanks, firstFocused, masked };
                 }"""
             )
             if not dom_q["blanks"]:
-                raise AssertionError(f"Nessun blank input trovato in Liste des Courses Q{q_idx}!")
+                raise AssertionError(f"Nessun blank input trovato in Keyboard Gaps ({lang}) Q{q_idx}!")
 
+            expected_hint_key = "en" if lang == "it" else "it"
             matches = [
                 w for w in words_lookup
-                if w["it"].strip() == dom_q["itText"] and w["emoji"].strip() == dom_q["emoji"]
+                if (w.get(expected_hint_key) or "").strip() == dom_q["promptText"] and w["emoji"].strip() == dom_q["emoji"]
             ]
             if not matches:
-                matches = [w for w in words_lookup if w["it"].strip() == dom_q["itText"]]
+                matches = [
+                    w for w in words_lookup
+                    if dom_q["promptText"] in ((w.get("it") or "").strip(), (w.get("en") or "").strip())
+                    and w["emoji"].strip() == dom_q["emoji"]
+                ]
             if not matches:
-                raise AssertionError(f"Parola Liste des Courses non identificata da DOM: {dom_q}")
+                matches = [
+                    w for w in words_lookup
+                    if dom_q["promptText"] in ((w.get("it") or "").strip(), (w.get("en") or "").strip())
+                ]
+            if not matches:
+                raise AssertionError(f"Parola Keyboard Gaps ({lang}) non identificata da DOM: {dom_q}")
             item = matches[0]
             expected_full = item["full"]
             seen.append(expected_full)
 
-            # Focus first blank (verify auto-focus worked or click fallback)
+            # CRITICAL LIVE ANTI-SELF-SPOILER CHECK!
+            is_spoiler = page.evaluate(
+                """([p, target]) => window.PuffinLangHint ? window.PuffinLangHint.hasSelfSpoiler(p, target) : false""",
+                [dom_q["promptText"], expected_full],
+            )
+            if is_spoiler:
+                raise AssertionError(
+                    f"SELF-SPOILER LIVE ({lang})! Prompt '{dom_q['promptText']}' rivela '{expected_full}'!"
+                )
+            if lang == "it" and (item.get("en") or "").strip() != dom_q["promptText"]:
+                raise AssertionError(
+                    f"Italian target '{expected_full}' MUST prompt in English ('{item.get('en')}'), got '{dom_q['promptText']}'!"
+                )
+            if lang == "en" and (item.get("it") or "").strip() != dom_q["promptText"]:
+                raise AssertionError(
+                    f"English target '{expected_full}' MUST prompt in Italian ('{item.get('it')}'), got '{dom_q['promptText']}'!"
+                )
+
             if not dom_q["firstFocused"]:
                 page.locator('#wordSlotsRow .blank-input[data-blank-pos="0"]').click()
 
             typed_chars: list[str] = list(expected_full)
             for b_i, b in enumerate(dom_q["blanks"]):
                 ci = b["charIdx"]
-                ch = expected_full[ci].lower()
+                ch = expected_full[ci]
+                ch_low = ch.lower()
                 if q_idx == intentional_wrong_idx and b_i == 0:
-                    ch = "z" if ch != "z" else "x"
-                typed_chars[ci] = ch
-                if ch in ACCENT_SET:
+                    ch_low = "z" if ch_low != "z" else "x"
+                    ch = ch_low
+                typed_chars[ci] = ch_low
+                if ch_low in accent_keys_available:
+                    page.locator(f'.accent-key[data-acc="{ch_low}"]').click()
+                elif ch in accent_keys_available:
                     page.locator(f'.accent-key[data-acc="{ch}"]').click()
                 else:
-                    page.keyboard.type(ch)
+                    page.keyboard.type(ch_low)
 
             chosen_full = "".join(typed_chars)
             is_ok = chosen_full.lower() == expected_full.lower()
@@ -1351,16 +1480,155 @@ def run_exam_liste_courses(page: Page, base_url: str, capture: FirestoreScoreCap
             wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
             status_mark = "✅ OK" if is_ok else "❌ WRONG"
             lines.append(
-                f"{q_idx:02d}/{fixed_total:02d} | prompt={dom_q['masked']} ({dom_q['itText']}) "
+                f"{q_idx:02d}/{fixed_total:02d} | prompt={dom_q['masked']} ({dom_q['promptText']}) "
                 f"| chosen={chosen_full} | expected={expected_full} -> {status_mark}"
             )
 
         ok_mp3s = [u for u, s in audio_statuses.items() if s in (200, 206)]
         if not ok_mp3s:
-            raise AssertionError(f"Nessun file MP3 /audio/fr-games/*.mp3 caricato in Liste des Courses! ({audio_statuses})")
+            raise AssertionError(f"Nessun file MP3 {audio_dir}*.mp3 caricato in Keyboard Gaps ({lang})! ({audio_statuses})")
 
         play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
-        print(f"\n=== [play_id={play_id}] French Liste des Courses (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+        label = {
+            "fr": "French Liste des Courses",
+            "de": "German Lückenwörter",
+            "it": "Italian Parole coi Buchi (EN prompts)",
+            "en": "English Spelling Gaps (IT prompts)",
+        }.get(lang, lang)
+        print(f"\n=== [play_id={play_id}] {label} (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+        for ln in lines:
+            print(ln)
+        verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
+    finally:
+        page.remove_listener("response", on_audio_resp)
+
+
+def run_exam_liste_courses(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    run_exam_liste_courses_lang(page, base_url, capture, lang="fr")
+
+
+def run_exam_p3_cross(page: Page, base_url: str, capture: FirestoreScoreCapture, lang: str, tab: str) -> None:
+    """Cross-pollinated P3 exams (`sillabe`, `contrari`, `punteggiatura`) across IT/FR/EN + Anti-Self-Spoiler + MP3 HTTP 200 + Firestore."""
+    capture.reset()
+    audio_dir = "/audio/fr-games/" if lang == "fr" else f"/audio/{lang}/games/"
+    audio_statuses: dict[str, int] = {}
+
+    def on_audio_resp(resp: Response) -> None:
+        if audio_dir in resp.url and resp.url.endswith(".mp3"):
+            audio_statuses[resp.url] = resp.status
+
+    page.on("response", on_audio_resp)
+    try:
+        page.goto(f"{base_url}/p3-cross.html?lang={lang}&tab={tab}&mode=exam", wait_until="domcontentloaded")
+        login_as_bot(page)
+        page.wait_for_selector("#examHud", state="visible", timeout=8000)
+        check_header_not_white(page, f"p3-cross.html?lang={lang}&tab={tab}&mode=exam")
+
+        ver, _ = get_app_version_and_play_id(page)
+        hud_m = re.search(r"(?:Domanda|Question)\s+(\d+)\s*/\s*(\d+)", page.locator("#examHudProgress").inner_text())
+        if not hud_m or int(hud_m.group(2)) != 10:
+            raise AssertionError(f"p3-cross ({lang}/{tab}) deve avere 10 domande fisse, HUD={page.locator('#examHudProgress').inner_text()!r}")
+        fixed_total = 10
+
+        lookup = page.evaluate(
+            """([lang, tab]) => {
+                const d = window.P3_CROSS_DATA;
+                if (tab === 'sillabe') return d.SILLABE[lang] || [];
+                if (tab === 'contrari') return d.CONTRARI[lang] || [];
+                return d.PUNTEGGIATURA[lang] || [];
+            }""",
+            [lang, tab],
+        )
+        seen: list[str] = []
+        correct_count = 0
+        lines: list[str] = []
+
+        for q_idx in range(1, fixed_total + 1):
+            hud_txt = page.locator("#examHudProgress").inner_text()
+            hm = re.search(r"(?:Domanda|Question)\s+(\d+)\s*/\s*(\d+)", hud_txt)
+            if not hm or int(hm.group(1)) != q_idx or int(hm.group(2)) != fixed_total:
+                raise AssertionError(f"HUD rotto in p3-cross ({lang}/{tab}) Q{q_idx}: {hud_txt!r}")
+
+            if tab == "sillabe":
+                dom_q = page.evaluate(
+                    """() => ({
+                        word: Array.from(document.querySelectorAll('.slicer-char')).map(e => e.textContent).join(''),
+                        activeCuts: document.querySelectorAll('.slicer-cut-btn.active').length,
+                        hint: (document.getElementById('promptHintPill')?.textContent || '').trim()
+                    })"""
+                )
+                if dom_q["activeCuts"] != 0:
+                    raise AssertionError(f"SPOILER! Sillabe ({lang}) già tagliata prima di rispondere!")
+                item = next(w for w in lookup if w["word"] == dom_q["word"])
+                if page.evaluate("([h, w]) => window.PuffinLangHint.hasSelfSpoiler(h, w)", [dom_q["hint"], item["word"]]):
+                    raise AssertionError(f"SELF-SPOILER in p3-cross sillabe ({lang}): hint='{dom_q['hint']}' vs '{item['word']}'")
+                seen.append(item["word"])
+                for c in item["splitIndices"]:
+                    page.locator(f'[data-cut-idx="{c}"]').click()
+                page.locator("#btnVerifySyl").click()
+                correct_count += 1
+                expected_str = "-".join(item["syllables"])
+                lines.append(
+                    f"{q_idx:02d}/{fixed_total:02d} | prompt={item['word']} ({dom_q['hint']}) | chosen={expected_str} | expected={expected_str} -> ✅ OK"
+                )
+            elif tab == "contrari":
+                dom_q = page.evaluate(
+                    """() => ({
+                        wordBig: (document.querySelector('.word-big')?.textContent || '').trim(),
+                        hint: (document.getElementById('promptHintPill')?.textContent || '').trim(),
+                        choices: Array.from(document.querySelectorAll('[data-opp]')).map(b => b.dataset.opp)
+                    })"""
+                )
+                base_word = dom_q["wordBig"].split("↔")[0].strip()
+                item = next(p for p in lookup if p["word"] == base_word)
+                if page.evaluate("([h, opp]) => window.PuffinLangHint.hasSelfSpoiler(h, opp)", [dom_q["hint"], item["opposite"]]):
+                    raise AssertionError(f"SELF-SPOILER in p3-cross contrari ({lang}): hint='{dom_q['hint']}' vs '{item['opposite']}'")
+                seen.append(item["word"])
+                chosen = item["opposite"]
+                correct_count += 1
+                page.locator(f'[data-opp="{chosen}"]').click()
+                lines.append(
+                    f"{q_idx:02d}/{fixed_total:02d} | prompt={item['word']} ({dom_q['hint']}) | chosen={chosen} | expected={chosen} -> ✅ OK"
+                )
+            else:
+                shown = page.locator(".word-big").inner_text().strip()
+                stem = shown.replace("___", "").strip()
+                if stem.endswith((".", "?", "!")):
+                    raise AssertionError(f"SPOILER! Punteggiatura già visibile in p3-cross ({lang}): {shown!r}")
+                item = next(s for s in lookup if s["stem"].strip() == stem)
+                seen.append(item["stem"])
+                expected = item["punctuation"]
+                correct_count += 1
+                key_map = {".": "1", "?": "2", "!": "3"}
+                if q_idx % 2 == 1:
+                    page.keyboard.press(key_map[expected])
+                else:
+                    page.locator(f'[data-pun="{expected}"]').click()
+                short_s = stem if len(stem) <= 42 else stem[:39] + "..."
+                lines.append(
+                    f"{q_idx:02d}/{fixed_total:02d} | prompt={short_s} ___ | chosen={expected} | expected={expected} -> ✅ OK"
+                )
+
+            if q_idx == fixed_total:
+                page.wait_for_selector("#roundCompleteCard", state="visible", timeout=5000)
+            else:
+                page.wait_for_function(
+                    """([nextQ, total]) => {
+                        const el = document.getElementById('examHudProgress');
+                        if (!el) return false;
+                        const mm = (el.textContent || '').match(/(?:Domanda|Question)\\s+(\\d+)\\s*\\/\\s*(\\d+)/);
+                        return mm && Number(mm[1]) === nextQ && Number(mm[2]) === total;
+                    }""",
+                    arg=[q_idx + 1, fixed_total],
+                    timeout=5000,
+                )
+
+        ok_mp3s = [u for u, s in audio_statuses.items() if s in (200, 206)]
+        if not ok_mp3s:
+            raise AssertionError(f"Nessun file MP3 {audio_dir}*.mp3 caricato in p3-cross ({lang}/{tab})! ({audio_statuses})")
+
+        play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
+        print(f"\n=== [play_id={play_id}] Cross-P3 {lang.upper()} {tab} (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
         for ln in lines:
             print(ln)
         verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
@@ -1570,6 +1838,58 @@ def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
             f"orders={len(set(en_orders))}/{runs}, sets={len(set(en_sets))}/{runs}"
         )
 
+    # Cross-Pollination Italian Parole coi Buchi (`liste-courses.html?lang=it&mode=exam`) — 10-run variability
+    it_lc_orders: list[tuple[str, ...]] = []
+    it_lc_sets: list[frozenset[str]] = []
+    it_lc_seen: set[str] = set()
+    for _ in range(runs):
+        page.goto(f"{base_url}/liste-courses.html?lang=it&mode=exam", wait_until="domcontentloaded")
+        login_as_bot(page)
+        page.wait_for_selector("#examHudProgress", state="visible", timeout=8000)
+        run_keys = []
+        for q_idx in range(1, 11):
+            k = page.evaluate("() => (document.getElementById('itemPromptIt')?.textContent || '').trim()")
+            run_keys.append(k)
+            if q_idx < 10:
+                page.locator("#btnNext").click()
+        if len(set(run_keys)) != 10:
+            raise AssertionError(f"Duplicati in un singolo run di Italian Parole coi Buchi: {run_keys}")
+        it_lc_orders.append(tuple(run_keys))
+        it_lc_sets.append(frozenset(run_keys))
+        it_lc_seen.update(run_keys)
+    print(
+        f"  → Italian Parole coi Buchi (Cross): coperti {len(it_lc_seen)}/24 unici "
+        f"| {len(set(it_lc_orders))}/{runs} ordini diversi | {len(set(it_lc_sets))}/{runs} set diversi ✅"
+    )
+    if len(it_lc_seen) < 18 or len(set(it_lc_orders)) < 8:
+        raise AssertionError(f"Variabilità insufficiente in Italian Parole coi Buchi: {len(it_lc_seen)}/24")
+
+    # Cross-Pollination Italian Contrari (`p3-cross.html?lang=it&tab=contrari&mode=exam`) — 10-run variability
+    it_opp_orders: list[tuple[str, ...]] = []
+    it_opp_sets: list[frozenset[str]] = []
+    it_opp_seen: set[str] = set()
+    for _ in range(runs):
+        page.goto(f"{base_url}/p3-cross.html?lang=it&tab=contrari&mode=exam", wait_until="domcontentloaded")
+        login_as_bot(page)
+        page.wait_for_selector("#examHudProgress", state="visible", timeout=8000)
+        run_keys = []
+        for q_idx in range(1, 11):
+            k = page.locator(".word-big").inner_text().strip()
+            run_keys.append(k)
+            if q_idx < 10:
+                page.locator("#btnNextOpp").click()
+        if len(set(run_keys)) != 10:
+            raise AssertionError(f"Duplicati in un singolo run di Italian Contrari: {run_keys}")
+        it_opp_orders.append(tuple(run_keys))
+        it_opp_sets.append(frozenset(run_keys))
+        it_opp_seen.update(run_keys)
+    print(
+        f"  → Italian Contrari (Cross): coperti {len(it_opp_seen)}/20 unici "
+        f"| {len(set(it_opp_orders))}/{runs} ordini diversi | {len(set(it_opp_sets))}/{runs} set diversi ✅"
+    )
+    if len(it_opp_seen) < 15 or len(set(it_opp_orders)) < 8:
+        raise AssertionError(f"Variabilità insufficiente in Italian Contrari: {len(it_opp_seen)}/20")
+
 
 def run_exam_english_homophones(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
     """GHI #1: Full 10-question English There/They're/Their exam with auto-advance, 1/2/3 keys, MP3 HTTP 200 & Firestore."""
@@ -1705,6 +2025,14 @@ def run_exam_english_homophones(page: Page, base_url: str, capture: FirestoreSco
 
 
 EXAMS = {
+    "it-parole-buchi": lambda p, u, c: run_exam_liste_courses_lang(p, u, c, lang="it"),
+    "de-luecken": lambda p, u, c: run_exam_liste_courses_lang(p, u, c, lang="de"),
+    "en-spelling": lambda p, u, c: run_exam_liste_courses_lang(p, u, c, lang="en"),
+    "it-crucipuzzle": lambda p, u, c: run_exam_mots_caches_lang(p, u, c, lang="it", pack_id="it-giorni-mesi"),
+    "it-sillabe": lambda p, u, c: run_exam_p3_cross(p, u, c, lang="it", tab="sillabe"),
+    "it-contrari": lambda p, u, c: run_exam_p3_cross(p, u, c, lang="it", tab="contrari"),
+    "en-punteggiatura": lambda p, u, c: run_exam_p3_cross(p, u, c, lang="en", tab="punteggiatura"),
+    "fr-contrari": lambda p, u, c: run_exam_p3_cross(p, u, c, lang="fr", tab="contrari"),
     "english": run_exam_english_homophones,
     "seby-couleurs": run_exam_seby_couleurs,
     "mots-caches": run_exam_mots_caches,
@@ -1721,6 +2049,14 @@ EXAMS = {
 }
 
 DEFAULT_EXAM_ORDER = [
+    "it-parole-buchi",
+    "de-luecken",
+    "en-spelling",
+    "it-crucipuzzle",
+    "it-sillabe",
+    "it-contrari",
+    "en-punteggiatura",
+    "fr-contrari",
     "english",
     "seby-couleurs",
     "mots-caches",

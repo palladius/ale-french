@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎯 Esercizi P3 — Slinguazzo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="profile-switcher.css?v=5">
+  <script type="module" src="src/puffin-login.js?v=4"></script>
+  <script src="src/device-mode.js?v=1"></script>
+  <script src="src/lang-hint.js?v=1"></script>
+  <script src="src/puffin-header.js?v=5"></script>
+  <script src="src/puffin-footer.js?v=2"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --ok-fg: #15803d;
+      --ok-bg: #dcfce7;
+      --ok-bd: #22c55e;
+      --err-fg: #b91c1c;
+      --err-bg: #fee2e2;
+      --err-bd: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #f0fdf4 0%, #f8fafc 260px);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, #0f766e 0%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 10px 16px;
+      box-shadow: 0 8px 20px -8px rgba(15, 118, 110, 0.36);
+    }
+
+    .back-pill {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.25);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .tab-btn {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26);
+    }
+
+    .stage-card {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 26px;
+      padding: 24px 22px;
+      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .exam-hud {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fefce8;
+      border: 2px solid #fde047;
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #713f12;
+    }
+
+    .feedback-banner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      border: 2.5px solid transparent;
+      font-size: 0.98rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .feedback-banner.hidden { display: none; }
+    .feedback-banner.is-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
+    .feedback-banner.is-err { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-fg); }
+
+    .feedback-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .emoji-hero { font-size: 3.8rem; line-height: 1; }
+
+    .hint-pill {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #334155;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      padding: 5px 16px;
+      border-radius: 999px;
+    }
+
+    .word-big {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 700;
+      color: #0f172a;
+      max-width: 760px;
+    }
+
+    /* Syllable Slicer */
+    .slicer-strip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 12px 16px;
+      border-radius: 20px;
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      max-width: 100%;
+    }
+
+    .slicer-char { font-size: 2.1rem; font-weight: 700; padding: 2px 3px; user-select: none; }
+
+    .slicer-cut-btn {
+      width: 24px;
+      height: 46px;
+      border: 2px dashed transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .slicer-cut-btn:hover { background: #eff6ff; border-color: #60a5fa; color: #2563eb; }
+    .slicer-cut-btn.active { width: 28px; background: #dbeafe; border: 2px solid #2563eb; color: #1d4ed8; }
+
+    .silben-word-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .silben-chunk {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 6px 12px; border-radius: 14px; background: #eff6ff; border: 2px solid #93c5fd;
+    }
+    .silben-arc { width: 100%; min-width: 46px; height: 18px; }
+
+    .choices-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    .btn {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 11px 20px;
+      border-radius: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-confirm { background: linear-gradient(135deg, #16a34a, #059669); color: #ffffff; border-color: #15803d; }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #ffffff; border-color: #1d4ed8; }
+    .btn-audio { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+
+    .punct-btn {
+      width: 82px;
+      height: 82px;
+      border-radius: 20px;
+      border: 3px solid #cbd5e1;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 2.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .punct-btn:hover:not(:disabled) { border-color: #2563eb; background: #eff6ff; transform: translateY(-3px); }
+
+    .win-card {
+      background: linear-gradient(135deg, #fefce8, #dcfce7);
+      border: 3px solid #22c55e;
+      border-radius: 24px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 560px;
+    }
+  </style>
+</head>
+<body>
+  <puffin-header mode="subpage" page="p3-cross.html"></puffin-header>
+
+  <main>
+    <div class="top-bar">
+      <a href="index.html?lang=it" class="back-pill" id="btnBackHub">← Torna agli Esercizi</a>
+      <div class="mode-switch" role="group" aria-label="Mode">
+        <button type="button" class="mode-btn active" id="btnModePlay">🎮 Scopri &amp; Gioca</button>
+        <button type="button" class="mode-btn" id="btnModeExam">🏆 Esame Medaglia</button>
+      </div>
+    </div>
+
+    <div class="tab-bar" id="tabBar" role="tablist"></div>
+
+    <section class="stage-card">
+      <div class="exam-hud" id="examHud" style="display:none">
+        <span id="examHudScore">⭐ Punti: 0</span>
+        <span id="examHudProgress">Domanda 1 / 10</span>
+        <span id="examHudTag">🎯 P3</span>
+      </div>
+
+      <div class="feedback-banner hidden" id="feedbackBanner" role="status" aria-live="polite">
+        <img class="feedback-avatar" id="feedbackAvatar" src="images/avatar-ale.png" alt="Ale">
+        <div id="feedbackText"></div>
+      </div>
+
+      <div id="stageContent" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;"></div>
+    </section>
+  </main>
+
+  <puffin-footer></puffin-footer>
+
+  <script src="telemetry.js"></script>
+  <script src="profile-switcher.js?v=3"></script>
+  <script src="p3-cross-data.js"></script>
+  <script>
+    (function () {
+      const DATA = window.P3_CROSS_DATA || { SILLABE: {}, CONTRARI: {}, PUNTEGGIATURA: {} };
+      const HINT = window.PuffinLangHint || {
+        getPromptHint: (item, targetLang, uiLang) => {
+          const k = targetLang === 'it' ? 'en' : (targetLang === 'en' ? 'it' : (uiLang === 'en' ? 'en' : 'it'));
+          return { lang: k, text: item[k] || '' };
+        }
+      };
+      const EXAM_LEN = 10;
+      const qs = new URLSearchParams(window.location.search);
+
+      const rawLang = (qs.get('lang') || 'it').toLowerCase();
+      const lang = ['it', 'fr', 'en'].includes(rawLang) ? rawLang : 'it';
+      const availableTabs = lang === 'en'
+        ? ['contrari', 'punteggiatura']
+        : ['sillabe', 'contrari', 'punteggiatura'];
+      const TAB_ALIASES = {
+        sillabe: 'sillabe', syllabes: 'sillabe', syllables: 'sillabe',
+        contrari: 'contrari', contraires: 'contrari', opposites: 'contrari',
+        punteggiatura: 'punteggiatura', sentences: 'punteggiatura', punctuation: 'punteggiatura', ponctuation: 'punteggiatura'
+      };
+      const rawTabParam = (qs.get('tab') || availableTabs[0]).toLowerCase();
+      const rawTab = TAB_ALIASES[rawTabParam] || rawTabParam;
+
+      const state = {
+        lang,
+        tab: availableTabs.includes(rawTab) ? rawTab : availableTabs[0],
+        mode: qs.get('mode') === 'exam' ? 'exam' : 'play',
+        qIndex: 0,
+        deck: null,
+        exam: resetExamState()
+      };
+
+      let autoAdvanceTimer = null;
+      let activeKeydown = null;
+      let currentAudio = null;
+
+      function getUiLang() {
+        try {
+          if (typeof window.getPuffinSettings === 'function') {
+            return window.getPuffinSettings().uiLang === 'en' ? 'en' : 'it';
+          }
+        } catch (_) {}
+        return 'it';
+      }
+
+      function resetExamState(deckLen = 0) {
+        return {
+          playId: `play_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          startedAt: new Date().toISOString(),
+          deckLen: deckLen || 0,
+          points: 0,
+          correct: 0,
+          total: 0,
+          rightAnswers: [],
+          wrongAnswers: [],
+          submitted: false,
+          submittedScoreId: null
+        };
+      }
+
+      function clearTimersAndKeys() {
+        if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
+        if (activeKeydown) { window.removeEventListener('keydown', activeKeydown); activeKeydown = null; }
+      }
+
+      function scheduleAutoAdvance(fn, delayMs = 1100) {
+        if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = setTimeout(() => { autoAdvanceTimer = null; fn(); }, delayMs);
+      }
+
+      function buildUniqueDeck(items, keyFn) {
+        const seen = new Set();
+        const unique = [];
+        for (const it of (items || [])) {
+          const k = keyFn(it);
+          if (!seen.has(k)) {
+            seen.add(k);
+            unique.push(it);
+          }
+        }
+        for (let i = unique.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [unique[i], unique[j]] = [unique[j], unique[i]];
+        }
+        return state.mode === 'exam' ? unique.slice(0, Math.min(EXAM_LEN, unique.length)) : unique;
+      }
+
+      function getDeck() {
+        if (!state.deck) {
+          if (state.tab === 'sillabe') {
+            state.deck = buildUniqueDeck(DATA.SILLABE[state.lang] || [], (w) => w.id || w.word);
+          } else if (state.tab === 'contrari') {
+            state.deck = buildUniqueDeck(DATA.CONTRARI[state.lang] || [], (p) => p.id || p.word);
+          } else {
+            state.deck = buildUniqueDeck(DATA.PUNTEGGIATURA[state.lang] || [], (s) => s.id || s.stem);
+          }
+        }
+        return state.deck;
+      }
+
+      function playAudio(slug, fallbackText) {
+        const path = typeof DATA.getAudioPath === 'function'
+          ? DATA.getAudioPath(slug, state.lang)
+          : `audio/${state.lang}/games/${slug}.mp3`;
+        const bcp = state.lang === 'fr' ? 'fr-FR' : (state.lang === 'en' ? 'en-GB' : 'it-IT');
+        try {
+          if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+          const a = new Audio(path);
+          currentAudio = a;
+          a.play().catch(() => {
+            try {
+              if ('speechSynthesis' in window) {
+                const u = new SpeechSynthesisUtterance(fallbackText);
+                u.lang = bcp;
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(u);
+              }
+            } catch (_) {}
+          });
+        } catch (_) {}
+      }
+
+      function showFeedback(ok, msg) {
+        const banner = document.getElementById('feedbackBanner');
+        const textEl = document.getElementById('feedbackText');
+        banner.classList.remove('hidden', 'is-ok', 'is-err');
+        banner.classList.add(ok ? 'is-ok' : 'is-err');
+        textEl.innerHTML = `${ok ? '✅' : '❌'} ${msg}`;
+      }
+
+      function hideFeedback() {
+        document.getElementById('feedbackBanner').classList.add('hidden');
+      }
+
+      function updateHud(deckLen) {
+        const hud = document.getElementById('examHud');
+        if (typeof deckLen === 'number' && deckLen > 0) state.exam.deckLen = deckLen;
+        if (state.mode !== 'exam') {
+          hud.style.display = 'none';
+          return;
+        }
+        hud.style.display = 'flex';
+        const en = getUiLang() === 'en';
+        const total = state.exam.deckLen || EXAM_LEN;
+        const cur = Math.min(state.qIndex + 1, total);
+        document.getElementById('examHudScore').textContent = `⭐ ${en ? 'Points' : 'Punti'}: ${state.exam.points}`;
+        document.getElementById('examHudProgress').textContent = `${en ? 'Question' : 'Domanda'} ${cur} / ${total} · ✅ ${state.exam.correct}`;
+        document.getElementById('examHudTag').textContent = `🎯 ${state.lang.toUpperCase()} · ${state.tab}`;
+      }
+
+      function submitScore() {
+        if (state.mode !== 'exam' || state.exam.submitted || state.exam.total === 0) return;
+        state.exam.submitted = true;
+        const endedIso = new Date().toISOString();
+        const durationSec = Math.max(1, Math.round((Date.parse(endedIso) - Date.parse(state.exam.startedAt)) / 1000));
+        const modeName = `p3-${state.lang}-${state.tab}`;
+
+        const snapshot = {
+          playId: state.exam.playId,
+          stage: modeName,
+          lang: state.lang,
+          tab: state.tab,
+          score: state.exam.points,
+          correct: state.exam.correct,
+          total: state.exam.deckLen || state.exam.total,
+          rightAnswers: [...state.exam.rightAnswers],
+          wrongAnswers: [...state.exam.wrongAnswers],
+          submittedScoreId: null
+        };
+        window.__SLINGUAZZO_LAST_EXAM = snapshot;
+
+        if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
+          try {
+            const curUser = (typeof window.PuffinLogin.getCurrentUser === 'function' && window.PuffinLogin.getCurrentUser()) || null;
+            const userStr = typeof curUser === 'string'
+              ? curUser
+              : String((curUser && (curUser.guest_name || curUser.username || curUser.name || curUser.id)) || '');
+            const isBot = Boolean(
+              (curUser && typeof curUser === 'object' && curUser.role === 'bot')
+              || /bot/i.test(userStr)
+            );
+            const res = window.PuffinLogin.submitScore({
+              appId: 'ale-french',
+              score: state.exam.points,
+              mode: modeName,
+              started_at: state.exam.startedAt,
+              ended_at: endedIso,
+              duration_sec: durationSec,
+              extra: {
+                play_id: state.exam.playId,
+                is_bot: isBot,
+                language: state.lang,
+                tab: state.tab,
+                app_version: window.ALE_FRENCH_VERSION || '2.1.0',
+                correct: state.exam.correct,
+                total: state.exam.deckLen || state.exam.total,
+                right_answers: state.exam.rightAnswers,
+                wrong_answers: state.exam.wrongAnswers
+              }
+            });
+            if (res && typeof res.then === 'function') {
+              res.then((data) => {
+                const sid = data && (data.id || data.score_id || data.scoreId || (data.score && data.score.id));
+                if (sid) {
+                  state.exam.submittedScoreId = sid;
+                  snapshot.submittedScoreId = sid;
+                }
+              }).catch(() => {});
+            }
+          } catch (_) {}
+        }
+      }
+
+      function renderComplete(container, deckLen) {
+        clearTimersAndKeys();
+        submitScore();
+        const en = getUiLang() === 'en';
+        const total = deckLen || EXAM_LEN;
+        const correct = state.mode === 'exam' ? state.exam.correct : total;
+        const pct = Math.round((correct / Math.max(1, total)) * 100);
+        const medal = pct >= 90 ? '🥇 Oro' : (pct >= 70 ? '🥈 Argento' : '🥉 Bronzo');
+
+        container.innerHTML = `
+          <div class="win-card" id="roundCompleteCard">
+            <h3 style="color:#15803d;font-size:1.55rem">🏆 ${state.mode === 'exam' ? (en ? 'Exam Complete!' : 'Esame Completato!') : (en ? 'Round Complete!' : 'Allenamento Completato!')}</h3>
+            <div style="font-size:2rem;font-weight:700">${medal}</div>
+            <p style="font-size:1.15rem;font-weight:700">
+              ${en ? 'Score' : 'Risultato'}: <strong>${correct} / ${total}</strong> (${pct}%)${state.mode === 'exam' ? ` · ⭐ ${state.exam.points} pt` : ''}
+            </p>
+            <div class="choices-row">
+              <button type="button" class="btn btn-confirm" id="btnRetry">🔄 ${en ? 'Play Again' : 'Riprova (nuovo ordine)'}</button>
+              <a href="index.html?lang=${state.lang}" class="btn btn-primary" style="text-decoration:none">🏠 Hub ${state.lang.toUpperCase()}</a>
+            </div>
+          </div>
+        `;
+        container.querySelector('#btnRetry').addEventListener('click', () => {
+          state.deck = null;
+          state.qIndex = 0;
+          state.exam = resetExamState();
+          hideFeedback();
+          render();
+        });
+      }
+
+      function advanceNext() {
+        clearTimersAndKeys();
+        state.qIndex += 1;
+        hideFeedback();
+        render();
+      }
+
+      function recordResult(ok, expected, chosen) {
+        if (state.mode === 'exam') {
+          state.exam.total += 1;
+          if (ok) {
+            state.exam.correct += 1;
+            state.exam.points += 10;
+            state.exam.rightAnswers.push(expected);
+          } else {
+            state.exam.wrongAnswers.push({ expected, chosen });
+          }
+          updateHud();
+        }
+      }
+
+      function renderTabs() {
+        const en = getUiLang() === 'en';
+        const labels = {
+          sillabe: state.lang === 'fr' ? '✂️ Syllabes' : (en ? '✂️ Syllables' : '✂️ Sillabe'),
+          contrari: state.lang === 'fr' ? '🔄 Contraires' : (state.lang === 'en' ? '🔄 Opposites' : (en ? '🔄 Opposites' : '🔄 Contrari')),
+          punteggiatura: state.lang === 'fr' ? '❗ Ponctuation (. ? !)' : (state.lang === 'en' ? '❗ Sentences (. ? !)' : (en ? '❗ Punctuation (. ? !)' : '❗ Punteggiatura (. ? !)'))
+        };
+        const bar = document.getElementById('tabBar');
+        bar.innerHTML = availableTabs.map((t) => `
+          <button type="button" class="tab-btn ${state.tab === t ? 'active' : ''}" data-tab="${t}">${labels[t]}</button>
+        `).join('');
+        bar.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.tab = btn.dataset.tab;
+            state.deck = null;
+            state.qIndex = 0;
+            state.exam = resetExamState();
+            hideFeedback();
+            try { window.history.replaceState(null, '', `p3-cross.html?lang=${state.lang}&tab=${state.tab}&mode=${state.mode}`); } catch (_) {}
+            render();
+          });
+        });
+      }
+
+      function render() {
+        clearTimersAndKeys();
+        const en = getUiLang() === 'en';
+        const backBtn = document.getElementById('btnBackHub');
+        backBtn.href = `index.html?lang=${state.lang}`;
+        backBtn.textContent = en ? `← Back to ${state.lang.toUpperCase()} Hub` : `← Torna agli Esercizi ${state.lang.toUpperCase()}`;
+        document.getElementById('btnModePlay').classList.toggle('active', state.mode === 'play');
+        document.getElementById('btnModeExam').classList.toggle('active', state.mode === 'exam');
+        renderTabs();
+
+        const deck = getDeck();
+        updateHud(deck.length);
+        const container = document.getElementById('stageContent');
+
+        if (state.qIndex >= deck.length) {
+          renderComplete(container, deck.length);
+          return;
+        }
+
+        const item = deck[state.qIndex];
+
+        if (state.tab === 'sillabe') {
+          const chosenCuts = new Set();
+          let answered = false;
+
+          function drawSlicer() {
+            const chars = item.word.split('');
+            const sortedCuts = Array.from(chosenCuts).sort((a, b) => a - b);
+            const slices = [];
+            let prev = 0;
+            for (const c of sortedCuts) { slices.push(item.word.slice(prev, c)); prev = c; }
+            slices.push(item.word.slice(prev));
+            const hint = HINT.getPromptHint(item, state.lang, getUiLang());
+
+            container.innerHTML = `
+              <p style="color:#475569;font-weight:600">${en ? 'Tap between letters to slice syllables!' : 'Tocca tra le lettere per dividere in sillabe!'} (${state.qIndex + 1}/${deck.length})</p>
+              <div class="emoji-hero">${item.emoji}</div>
+              <div class="hint-pill" id="promptHintPill">${hint.text}</div>
+              <button type="button" class="btn btn-audio" id="btnSpeakSyl">🔊 ${en ? 'Listen' : 'Ascolta'}</button>
+              <div class="slicer-strip">
+                ${chars.map((ch, idx) => {
+                  const cutBtn = idx < chars.length - 1
+                    ? `<button type="button" class="slicer-cut-btn ${chosenCuts.has(idx + 1) ? 'active' : ''}" data-cut-idx="${idx + 1}" ${answered ? 'disabled' : ''}>${chosenCuts.has(idx + 1) ? '✂️' : '·'}</button>`
+                    : '';
+                  return `<span class="slicer-char">${ch}</span>${cutBtn}`;
+                }).join('')}
+              </div>
+              <div class="silben-word-wrap">
+                ${slices.map((sl) => `
+                  <div class="silben-chunk">
+                    <span style="font-size:1.4rem;font-weight:700">${sl}</span>
+                    <svg class="silben-arc" viewBox="0 0 80 20"><path d="M4,4 Q40,22 76,4" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/></svg>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="choices-row">
+                <button type="button" class="btn btn-confirm" id="btnVerifySyl" ${answered ? 'disabled' : ''}>✓ ${en ? 'Check' : 'Verifica'}</button>
+                <button type="button" class="btn" id="btnResetSyl" ${answered ? 'disabled' : ''}>↺ ${en ? 'Clear' : 'Pulisci'}</button>
+                <button type="button" class="btn btn-primary" id="btnNextSyl">${en ? 'Next →' : 'Prossima →'}</button>
+              </div>
+            `;
+
+            container.querySelector('#btnSpeakSyl').addEventListener('click', () => playAudio(item.audioSlug, item.word));
+            container.querySelectorAll('[data-cut-idx]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                if (answered) return;
+                const c = Number(btn.dataset.cutIdx);
+                if (chosenCuts.has(c)) chosenCuts.delete(c); else chosenCuts.add(c);
+                hideFeedback();
+                drawSlicer();
+              });
+            });
+            container.querySelector('#btnResetSyl').addEventListener('click', () => {
+              if (answered) return;
+              chosenCuts.clear();
+              hideFeedback();
+              drawSlicer();
+            });
+            container.querySelector('#btnVerifySyl').addEventListener('click', () => {
+              if (answered) return;
+              const picked = Array.from(chosenCuts).sort((a, b) => a - b);
+              const exp = item.splitIndices || [];
+              const ok = picked.length === exp.length && picked.every((v, i) => v === exp[i]);
+              if (state.mode === 'exam' || ok) answered = true;
+              playAudio(item.audioSlug, item.word);
+              recordResult(ok, item.syllables.join('-'), slices.join('-'));
+              drawSlicer();
+              showFeedback(ok, ok
+                ? `<strong>${item.syllables.join(' · ')}</strong> (${item.syllables.length} sillabe)!`
+                : `${en ? 'Right split' : 'Divisione giusta'}: <strong>${item.syllables.join(' · ')}</strong>.`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNext, 1100);
+            });
+            container.querySelector('#btnNextSyl').addEventListener('click', advanceNext);
+          }
+          drawSlicer();
+        } else if (state.tab === 'contrari') {
+          let answered = false;
+          const allPairs = DATA.CONTRARI[state.lang] || [];
+          const distractors = buildUniqueDeck(
+            allPairs.filter((p) => p.opposite !== item.opposite && p.opposite !== item.word),
+            (p) => p.opposite
+          ).slice(0, 3).map((p) => p.opposite);
+          const choices = buildUniqueDeck([item.opposite, ...distractors], (x) => x);
+          const hint = HINT.getPromptHint(item, state.lang, getUiLang());
+
+          container.innerHTML = `
+            <p style="color:#475569;font-weight:600">${en ? 'Pick the OPPOSITE word!' : 'Scegli il CONTRARIO giusto!'} (${state.qIndex + 1}/${deck.length})</p>
+            <div class="emoji-hero">${item.emoji}</div>
+            <div class="word-big">${item.word} ↔ <span style="color:#2563eb">___</span></div>
+            <div class="hint-pill" id="promptHintPill">${hint.text}</div>
+            <div class="choices-row">
+              ${choices.map((c) => `<button type="button" class="btn" data-opp="${c}">${c}</button>`).join('')}
+            </div>
+            <button type="button" class="btn btn-primary" id="btnNextOpp">${en ? 'Next →' : 'Prossima →'}</button>
+          `;
+
+          container.querySelectorAll('[data-opp]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              container.querySelectorAll('[data-opp]').forEach((b) => { b.disabled = true; });
+              const picked = btn.dataset.opp;
+              const ok = picked === item.opposite;
+              playAudio(item.audioSlug, item.opposite);
+              recordResult(ok, `${item.word} ↔ ${item.opposite}`, picked);
+              showFeedback(ok, ok
+                ? `<strong>${item.word} ↔ ${item.opposite}</strong>!`
+                : `${en ? 'The opposite of' : 'Il contrario di'} <strong>${item.word}</strong> ${en ? 'is' : 'è'} <strong>${item.opposite}</strong>.`);
+              if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNext, 1100);
+            });
+          });
+          container.querySelector('#btnNextOpp').addEventListener('click', advanceNext);
+        } else {
+          let answered = false;
+          container.innerHTML = `
+            <p style="color:#475569;font-weight:600">${en ? 'Pick the right punctuation (. ? !) — keys 1 / 2 / 3' : 'Scegli il segno giusto (. ? !) — tasti 1 / 2 / 3'} (${state.qIndex + 1}/${deck.length})</p>
+            <div class="emoji-hero">${item.emoji}</div>
+            <div class="word-big">${item.stem} <span style="color:#7c3aed">___</span></div>
+            <button type="button" class="btn btn-audio" id="btnSpeakPun">🔊 ${en ? 'Listen' : 'Ascolta'}</button>
+            <div class="choices-row">
+              <button type="button" class="punct-btn" data-pun=".">.</button>
+              <button type="button" class="punct-btn" data-pun="?">?</button>
+              <button type="button" class="punct-btn" data-pun="!">!</button>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnNextPun">${en ? 'Next →' : 'Prossima →'}</button>
+          `;
+
+          function handlePun(picked) {
+            if (answered) return;
+            answered = true;
+            container.querySelectorAll('[data-pun]').forEach((b) => { b.disabled = true; });
+            const ok = picked === item.punctuation;
+            playAudio(item.audioSlug, item.fullText);
+            recordResult(ok, item.fullText, picked);
+            showFeedback(ok, ok
+              ? `<strong>${item.fullText}</strong>!`
+              : `${en ? 'Right sentence' : 'Frase giusta'}: <strong>${item.fullText}</strong>.`);
+            if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNext, 1100);
+          }
+
+          container.querySelector('#btnSpeakPun').addEventListener('click', () => playAudio(item.audioSlug, item.fullText));
+          container.querySelectorAll('[data-pun]').forEach((btn) => {
+            btn.addEventListener('click', () => handlePun(btn.dataset.pun));
+          });
+          container.querySelector('#btnNextPun').addEventListener('click', advanceNext);
+
+          activeKeydown = (e) => {
+            if (answered || e.metaKey || e.ctrlKey || e.altKey) return;
+            if (e.key === '1' || e.key === '.') { e.preventDefault(); handlePun('.'); }
+            else if (e.key === '2' || e.key === '?') { e.preventDefault(); handlePun('?'); }
+            else if (e.key === '3' || e.key === '!') { e.preventDefault(); handlePun('!'); }
+          };
+          window.addEventListener('keydown', activeKeydown);
+        }
+      }
+
+      function setMode(nextMode) {
+        state.mode = nextMode;
+        state.deck = null;
+        state.qIndex = 0;
+        state.exam = resetExamState();
+        hideFeedback();
+        try { window.history.replaceState(null, '', `p3-cross.html?lang=${state.lang}&tab=${state.tab}&mode=${state.mode}`); } catch (_) {}
+        render();
+      }
+
+      document.getElementById('btnModePlay').addEventListener('click', () => setMode('play'));
+      document.getElementById('btnModeExam').addEventListener('click', () => setMode('exam'));
+      window.addEventListener('puffin-settings-changed', () => render());
+
+      render();
+    })();
+  </script>
+</body>
+</html>

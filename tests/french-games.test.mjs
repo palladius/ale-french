@@ -57,7 +57,7 @@ test('3. GHI #6: liste-courses.html mounts unified header/footer, keyboard auto-
   assert.ok(fs.existsSync(htmlPath), 'liste-courses.html must exist');
   const html = fs.readFileSync(htmlPath, 'utf8');
 
-  assert.match(html, /<puffin-header\s+mode="subpage"\s+lang="fr"\s+page="liste-courses\.html"/, 'must mount unified <puffin-header>');
+  assert.match(html, /<puffin-header\s+mode="subpage"[^>]*page="liste-courses\.html"/, 'must mount unified <puffin-header>');
   assert.match(html, /<puffin-footer\s+lang="fr"/, 'must mount <puffin-footer lang="fr">');
   assert.match(html, /src="src\/puffin-header\.js\?v=5"/, 'must load src/puffin-header.js?v=5');
   assert.match(html, /src="liste-courses-data\.js"/, 'must load liste-courses-data.js');

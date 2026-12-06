@@ -81,21 +81,35 @@
         plural: { label: '👥 Plurali (i · gli · le)', opts: ['i', 'gli', 'le'], field: 'pluralArt', prompt: (it) => `___ ${it.plural}`, speakPhrase: (it) => `${it.pluralArt} ${it.plural}` }
       };
 
+      let currentItAudio = null;
       function speakItalian(text) {
+        const clean = String(text || '').replace(/lui\/lei/g, 'lui').trim();
+        if (!clean) return;
+        const slug = clean.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        const mp3Path = `audio/it/games/${slug}.mp3`;
+        const fallbackSpeech = () => {
+          try {
+            if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+            const utt = new SpeechSynthesisUtterance(clean);
+            utt.lang = 'it-IT';
+            utt.rate = 0.9;
+            const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+            const itVoice = voices.find((v) => /^it(-|_)?IT/i.test(v.lang)) || voices.find((v) => /^it/i.test(v.lang));
+            if (itVoice) utt.voice = itVoice;
+            if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+              window.speechSynthesis.cancel();
+            }
+            window.speechSynthesis.speak(utt);
+          } catch {}
+        };
         try {
-          if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-          const clean = String(text || '').replace(/lui\/lei/g, 'lui');
-          const utt = new SpeechSynthesisUtterance(clean);
-          utt.lang = 'it-IT';
-          utt.rate = 0.9;
-          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-          const itVoice = voices.find((v) => /^it(-|_)?IT/i.test(v.lang)) || voices.find((v) => /^it/i.test(v.lang));
-          if (itVoice) utt.voice = itVoice;
-          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-            window.speechSynthesis.cancel();
-          }
-          window.speechSynthesis.speak(utt);
-        } catch {}
+          if (currentItAudio) { currentItAudio.pause(); currentItAudio.currentTime = 0; }
+          const a = new Audio(mp3Path);
+          currentItAudio = a;
+          a.play().catch(fallbackSpeech);
+        } catch {
+          fallbackSpeech();
+        }
       }
       window.speakItalian = speakItalian;
 

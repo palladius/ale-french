@@ -18,6 +18,8 @@ const MOTS_DATA = require(path.join(ROOT_DIR, 'mots-caches-data.js'));
 const MOTS_ENGINE = require(path.join(ROOT_DIR, 'mots-caches-engine.js'));
 const COURSES_DATA = require(path.join(ROOT_DIR, 'liste-courses-data.js'));
 const ENGLISH_DATA = require(path.join(ROOT_DIR, 'english-data.js'));
+const P3_CROSS_DATA = require(path.join(ROOT_DIR, 'p3-cross-data.js'));
+const LANG_HINT = require(path.join(ROOT_DIR, 'src/lang-hint.js'));
 
 // Deterministic PRNG so monkey tests are 100% reproducible with zero flakiness
 function makeRng(seed = 20261203) {
@@ -414,4 +416,134 @@ test("GHI #1 (English There / They're / Their): Bot A random < 45%, Bot B consta
   assert.equal(orderSigs.size, 10, `Expected 10/10 distinct orders, got ${orderSigs.size}`);
   assert.ok(subsetSigs.size >= 8, `Expected >= 8/10 distinct subsets, got ${subsetSigs.size}`);
   assert.ok(uniqueCovered.size >= 19, `Expected >= 19/24 unique sentences covered across 10 runs, got ${uniqueCovered.size}`);
+});
+
+test('Cross-Pollination Anti-Self-Spoiler Sweep: ZERO self-spoilers across ALL 4 langs in BOTH uiLang=it & uiLang=en', () => {
+  // Verify core base-language flip contract
+  assert.equal(LANG_HINT.resolvePromptLanguage('it', 'it'), 'en');
+  assert.equal(LANG_HINT.resolvePromptLanguage('it', 'en'), 'en');
+  assert.equal(LANG_HINT.resolvePromptLanguage('en', 'en'), 'it');
+  assert.equal(LANG_HINT.resolvePromptLanguage('en', 'it'), 'it');
+  assert.equal(LANG_HINT.resolvePromptLanguage('fr', 'it'), 'it');
+  assert.equal(LANG_HINT.resolvePromptLanguage('fr', 'en'), 'en');
+  assert.equal(LANG_HINT.resolvePromptLanguage('de', 'it'), 'it');
+  assert.equal(LANG_HINT.resolvePromptLanguage('de', 'en'), 'en');
+
+  for (const uiLang of ['it', 'en']) {
+    // 1. Mots Cachés (all 9 packs, 150 words)
+    for (const pack of MOTS_DATA.PACKS) {
+      for (const item of pack.words) {
+        const hint = LANG_HINT.getPromptHint(item, pack.lang, uiLang);
+        assert.ok(hint.text.length > 0, `Missing hint for mots-caches ${pack.id}:${item.display}`);
+        assert.equal(
+          LANG_HINT.hasSelfSpoiler(hint.text, item.display),
+          false,
+          `SELF-SPOILER in mots-caches ${pack.id} (ui=${uiLang}): target='${item.display}' hint='${hint.text}'`
+        );
+      }
+    }
+
+    // 2. Liste des Courses / Keyboard Fill-in-the-Blanks (all 4 languages)
+    for (const lang of ['fr', 'de', 'it', 'en']) {
+      const words = COURSES_DATA.getWordsByLang(lang);
+      assert.ok(words.length >= 24, `liste-courses ${lang} must have >= 24 words, got ${words.length}`);
+      for (const item of words) {
+        const hint = LANG_HINT.getPromptHint(item, lang, uiLang);
+        assert.ok(hint.text.length > 0, `Missing hint for liste-courses ${lang}:${item.full}`);
+        assert.equal(
+          LANG_HINT.hasSelfSpoiler(hint.text, item.full),
+          false,
+          `SELF-SPOILER in liste-courses ${lang} (ui=${uiLang}): target='${item.full}' hint='${hint.text}'`
+        );
+      }
+    }
+
+    // 3. P3 Cross-Pollinated (Sillabe IT/FR, Contrari IT/FR/EN)
+    for (const lang of ['it', 'fr']) {
+      for (const item of P3_CROSS_DATA.SILLABE[lang]) {
+        const hint = LANG_HINT.getPromptHint(item, lang, uiLang);
+        assert.equal(
+          LANG_HINT.hasSelfSpoiler(hint.text, item.word),
+          false,
+          `SELF-SPOILER in p3-cross SILLABE ${lang} (ui=${uiLang}): target='${item.word}' hint='${hint.text}'`
+        );
+      }
+    }
+    for (const lang of ['it', 'fr', 'en']) {
+      for (const item of P3_CROSS_DATA.CONTRARI[lang]) {
+        const hint = LANG_HINT.getPromptHint(item, lang, uiLang);
+        assert.equal(
+          LANG_HINT.hasSelfSpoiler(hint.text, item.opposite),
+          false,
+          `SELF-SPOILER in p3-cross CONTRARI ${lang} (ui=${uiLang}): opposite='${item.opposite}' hint='${hint.text}'`
+        );
+      }
+    }
+  }
+});
+
+test('Cross-Pollination Monkey Anti-Trivial + 10-Run Variability: DE/IT/EN Mots Cachés, Keyboard Gaps, Sillabe, Contrari, Punteggiatura', () => {
+  const rng = makeRng(90909);
+
+  // 1. Mots Cachés DE/IT/EN random-drag < 5%
+  for (const packId of ['de-tage-monate', 'it-giorni-mesi', 'en-days-months']) {
+    const picked = MOTS_DATA.pickWordsForGrid(packId, { count: 8, rng });
+    const g = MOTS_ENGINE.generateWordSearchGrid(picked, { size: 10, rng });
+    assert.equal(g.placements.length, 8, `${packId}: must place all 8 words`);
+    let hits = 0;
+    for (let t = 0; t < 300; t++) {
+      const cells = MOTS_ENGINE.getLineCells(
+        { r: Math.floor(rng() * 10), c: Math.floor(rng() * 10) },
+        { r: Math.floor(rng() * 10), c: Math.floor(rng() * 10) },
+        10
+      );
+      if (MOTS_ENGINE.matchSelection(cells, g.grid, g.placements)) hits++;
+    }
+    assert.ok(hits / 300 < 0.05, `${packId} random-drag ${(hits / 300 * 100).toFixed(2)}% must be < 5%`);
+  }
+
+  // 2. Keyboard Fill-in-the-Blanks DE/IT/EN random-typing < 2%
+  const alpha = 'abcdefghijklmnopqrstuvwxyzäöüßàèéìòù'.split('');
+  for (const lang of ['de', 'it', 'en']) {
+    const words = COURSES_DATA.getWordsByLang(lang);
+    let wins = 0;
+    for (let t = 0; t < 300; t++) {
+      const item = pickRandom(rng, words);
+      if (item.missingIndices.every((idx) => pickRandom(rng, alpha) === item.full[idx].toLowerCase())) wins++;
+    }
+    assert.ok(wins / 300 < 0.02, `liste-courses ${lang} random-typing accuracy ${(wins / 300 * 100).toFixed(2)}% must be < 2%`);
+  }
+
+  // 3. P3 Cross Sillabe IT/FR: zero monosyllables + random cuts < 50%
+  for (const lang of ['it', 'fr']) {
+    const list = P3_CROSS_DATA.SILLABE[lang];
+    assert.ok(list.length >= 20, `SILLABE.${lang} needs >= 20 words`);
+    for (const w of list) {
+      assert.ok(w.syllables.length >= 2, `SILLABE.${lang} monosyllable forbidden: ${w.word}`);
+    }
+    let cutWins = 0;
+    for (let t = 0; t < 300; t++) {
+      const item = pickRandom(rng, list);
+      const chosen = [];
+      for (let pos = 1; pos < item.word.length; pos++) if (rng() < 0.35) chosen.push(pos);
+      if (chosen.length === item.splitIndices.length && chosen.every((v, i) => v === item.splitIndices[i])) cutWins++;
+    }
+    assert.ok(cutWins / 300 < 0.50, `SILLABE.${lang} random cuts ${(cutWins / 300 * 100).toFixed(1)}% must be < 50%`);
+  }
+
+  // 4. P3 Cross Punteggiatura IT/FR/EN: Bot B constant-button < 40%, Bot A random < 45%, 0 leaked punctuation
+  for (const lang of ['it', 'fr', 'en']) {
+    const list = P3_CROSS_DATA.PUNTEGGIATURA[lang];
+    assert.ok(list.length >= 20, `PUNTEGGIATURA.${lang} needs >= 20 sentences`);
+    for (const s of list) {
+      assert.ok(!/[.?!]$/.test(s.stem.trim()), `PUNTEGGIATURA.${lang} stem leaks punctuation: ${s.stem}`);
+    }
+    assertNoConstantOptionDominates(`P3 Cross Punteggiatura ${lang}`, list, ['.', '?', '!'], (s) => s.punctuation, 0.40);
+    let punWins = 0;
+    for (let t = 0; t < 300; t++) {
+      const item = pickRandom(rng, list);
+      if (pickRandom(rng, ['.', '?', '!']) === item.punctuation) punWins++;
+    }
+    assert.ok(punWins / 300 < 0.45, `PUNTEGGIATURA.${lang} random accuracy ${(punWins / 300 * 100).toFixed(1)}% must be < 45%`);
+  }
 });
