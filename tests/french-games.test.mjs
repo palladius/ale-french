@@ -59,7 +59,7 @@ test('3. GHI #6: liste-courses.html mounts unified header/footer, keyboard auto-
 
   assert.match(html, /<puffin-header\s+mode="subpage"\s+lang="fr"\s+page="liste-courses\.html"/, 'must mount unified <puffin-header>');
   assert.match(html, /<puffin-footer\s+lang="fr"/, 'must mount <puffin-footer lang="fr">');
-  assert.match(html, /src="src\/puffin-header\.js\?v=4"/, 'must load src/puffin-header.js?v=4');
+  assert.match(html, /src="src\/puffin-header\.js\?v=5"/, 'must load src/puffin-header.js?v=5');
   assert.match(html, /src="liste-courses-data\.js"/, 'must load liste-courses-data.js');
   assert.doesNotMatch(html, /<header[\s>]/i, 'must NOT hand-code <header>');
   assert.doesNotMatch(html, /<footer[\s>]/i, 'must NOT hand-code <footer>');

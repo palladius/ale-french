@@ -108,7 +108,7 @@ test('4. parents.html mounts unified <puffin-header> & <puffin-footer>, loads pa
   const html = fs.readFileSync(htmlPath, 'utf8');
   assert.match(html, /<puffin-header\b/, 'parents.html must mount <puffin-header>');
   assert.match(html, /<puffin-footer\b/, 'parents.html must mount <puffin-footer>');
-  assert.match(html, /src="src\/puffin-header\.js\?v=4"/, 'parents.html must load src/puffin-header.js?v=4');
+  assert.match(html, /src="src\/puffin-header\.js\?v=5"/, 'parents.html must load src/puffin-header.js?v=5');
   assert.match(html, /src="parents-dashboard\.js/, 'parents.html must load parents-dashboard.js');
   assert.doesNotMatch(html, /<header[\s>]/i, 'parents.html must NOT hand-code <header>');
   assert.doesNotMatch(html, /<footer[\s>]/i, 'parents.html must NOT hand-code <footer>');

@@ -273,10 +273,12 @@
     if (isHome) {
       if (qLang === 'de') return 'de';
       if (qLang === 'it') return 'it';
+      if (qLang === 'en') return 'en';
       return 'fr';
     }
-    if (p.endsWith('german.html') || p.includes('/german/') || p.includes('/l/de') || p.includes('/lang/de')) return 'de';
+    if (p.endsWith('german.html') || p.endsWith('german-p3.html') || p.includes('/german/') || p.includes('/l/de') || p.includes('/lang/de')) return 'de';
     if (p.endsWith('italian.html') || p.includes('/italian/') || p.includes('/l/it') || p.includes('/lang/it')) return 'it';
+    if (p.endsWith('english.html') || p.includes('/english/') || p.includes('/l/en') || p.includes('/lang/en')) return 'en';
     return 'fr';
   }
 
@@ -350,6 +352,13 @@
         { label: 'PuffinLingua', href: 'index.html?lang=it' },
         { label: 'Italiano', href: 'index.html?lang=it' },
         { label: 'Verbi & Articoli', href: null }
+      ];
+    }
+    if (p.endsWith('english.html')) {
+      return [
+        { label: 'PuffinLingua', href: 'index.html?lang=en' },
+        { label: 'English', href: 'index.html?lang=en' },
+        { label: "There · They're · Their", href: null }
       ];
     }
     return [];

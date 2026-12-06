@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="profile-switcher.css?v=4">
   <script type="module" src="./src/puffin-login.js"></script>
-  <script src="src/puffin-header.js?v=4"></script>
+  <script src="src/puffin-header.js?v=5"></script>
   <script src="src/puffin-footer.js?v=1"></script>
   <script src="src/device-mode.js?v=1"></script>
   <style>
@@ -708,7 +708,7 @@
           headerTitle: 'Ale Italiano',
           heroTitle: 'Ciao! Hai scelto l\'Italiano 🇮🇹',
           heroSub: 'Allena i verbi (-are, -ere, -ire) e gli articoli difficili (il, lo, la, l\', gli)!',
-          switchLabel: 'Passa al Francese 🇫🇷 →',
+          switchLabel: 'Passa all\'Inglese 🇬🇧 →',
           cards: [
             {
               id: 'it-verbs',
@@ -731,12 +731,31 @@
               examUrl: 'italian.html?tab=articles&mode=exam'
             }
           ]
+        },
+        en: {
+          flag: '🇬🇧',
+          headerTitle: 'Ale English',
+          heroTitle: 'Welcome! You chose English 🇬🇧',
+          heroSub: "Master tricky English homophones (There · They're · Their) with Mystery House stories & native British audio!",
+          switchLabel: 'Passa al Francese 🇫🇷 →',
+          cards: [
+            {
+              id: 'en-homophones',
+              title: "There / They're / Their",
+              tag: 'English P3 · Homophones',
+              accent: '#2563eb',
+              image: 'images/hub/en-homophones.jpg',
+              desc: "📍 t-HERE (place), 👑 t-HEIR (belongs to them), 🛟 THEY'RE (they are)! 24 fun stories + native British English audio!",
+              playUrl: 'english.html',
+              examUrl: 'english.html?mode=exam'
+            }
+          ]
         }
       };
 
       const params = new URLSearchParams(window.location.search);
       const qLang = params.get('lang');
-      let activeLang = qLang === 'de' ? 'de' : (qLang === 'it' ? 'it' : 'fr');
+      let activeLang = ['fr', 'de', 'it', 'en'].includes(qLang) ? qLang : 'fr';
       let activeMode = 'play'; // 'play' (No Login / No Firestore) | 'exam' (Login + Firestore + Medals)
       const UI_STRINGS = {
         it: {
@@ -748,8 +767,8 @@
           playBtn: 'Scopri',
           examBtn: 'Esame',
           kbdBadge: '⌨️ Tastiera',
-          heroTitle: { fr: 'Bienvenue ! Hai scelto il Francese 🇫🇷', de: 'Willkommen! Hai scelto il Tedesco 🇩🇪', it: "Ciao! Hai scelto l'Italiano 🇮🇹" },
-          switchLabel: { fr: 'Passa al Tedesco 🇩🇪 →', de: "Passa all'Italiano 🇮🇹 →", it: 'Passa al Francese 🇫🇷 →' }
+          heroTitle: { fr: 'Bienvenue ! Hai scelto il Francese 🇫🇷', de: 'Willkommen! Hai scelto il Tedesco 🇩🇪', it: "Ciao! Hai scelto l'Italiano 🇮🇹", en: "Welcome! Hai scelto l'Inglese 🇬🇧" },
+          switchLabel: { fr: 'Passa al Tedesco 🇩🇪 →', de: "Passa all'Italiano 🇮🇹 →", it: "Passa all'Inglese 🇬🇧 →", en: 'Passa al Francese 🇫🇷 →' }
         },
         en: {
           lucky: "🎲 I'm Feeling Lucky!",
@@ -760,8 +779,8 @@
           playBtn: 'Explore',
           examBtn: 'Exam',
           kbdBadge: '⌨️ Keyboard',
-          heroTitle: { fr: 'Bienvenue! You chose French 🇫🇷', de: 'Willkommen! You chose German 🇩🇪', it: 'Ciao! You chose Italian 🇮🇹' },
-          switchLabel: { fr: 'Switch to German 🇩🇪 →', de: 'Switch to Italian 🇮🇹 →', it: 'Switch to French 🇫🇷 →' }
+          heroTitle: { fr: 'Bienvenue! You chose French 🇫🇷', de: 'Willkommen! You chose German 🇩🇪', it: 'Ciao! You chose Italian 🇮🇹', en: 'Welcome! You chose English 🇬🇧' },
+          switchLabel: { fr: 'Switch to German 🇩🇪 →', de: 'Switch to Italian 🇮🇹 →', it: 'Switch to English 🇬🇧 →', en: 'Switch to French 🇫🇷 →' }
         }
       };
 
@@ -794,6 +813,9 @@
         it: [
           { href: 'italian.html?tab=verbs', label: 'Verbi IT', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>' },
           { href: 'italian.html?tab=articles', label: 'Articoli IT', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/></svg>' }
+        ],
+        en: [
+          { href: 'english.html', label: "There · They're · Their", icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>' }
         ]
       };
 
@@ -857,7 +879,7 @@
       }
 
       function toggleLang() {
-        const order = ['fr', 'de', 'it'];
+        const order = ['fr', 'de', 'it', 'en'];
         activeLang = order[(order.indexOf(activeLang) + 1) % order.length];
         const url = new URL(window.location.href);
         url.searchParams.set('lang', activeLang);

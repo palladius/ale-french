@@ -251,13 +251,62 @@ def audit_hub_and_standalone_shell(page: Page, base_url: str, page_errors: list[
     if not (fr_hub["hasMotsCaches"] and fr_hub["hasListeCourses"] and fr_hub["hasKeyboardBadge"]):
         raise AssertionError(f"Card FR mancanti su index.html?lang=fr! {fr_hub}")
 
+    # Verify English Hub (`index.html?lang=en`) + 4-language slider single-row intact at 960x900 & 1280x800
+    page.goto(f"{base_url}/index.html?lang=en", wait_until="networkidle")
+    login_as_bot(page)
+    page.wait_for_timeout(250)
+    check_header_not_white(page, "index.html?lang=en")
+    broken_en = check_images_loaded(page, "main")
+    if broken_en:
+        raise AssertionError(f"Immagini rotte su index.html?lang=en: {broken_en}")
+    en_hub = page.evaluate(
+        """() => {
+            const html = document.body.innerHTML || '';
+            const text = document.body.innerText || '';
+            const img = document.querySelector('img[src*="en-homophones.jpg"]');
+            return {
+                hasEnCard: text.includes("There") && text.includes("Their") && html.includes('english.html'),
+                enImgLoaded: Boolean(img && img.complete && img.naturalWidth > 0),
+                cardCount: document.querySelectorAll('.hub-card').length
+            };
+        }"""
+    )
+    if not (en_hub["hasEnCard"] and en_hub["enImgLoaded"]):
+        raise AssertionError(f"Card/immagine EN mancante su index.html?lang=en! {en_hub}")
+
+    for vw, vh in [(960, 900), (1280, 800)]:
+        page.set_viewport_size({"width": vw, "height": vh})
+        page.wait_for_timeout(120)
+        slider_ok = page.evaluate(
+            """() => {
+                const slider = document.getElementById('lang-slider-control');
+                if (!slider) return { ok: false, reason: 'missing #lang-slider-control' };
+                const btns = Array.from(slider.querySelectorAll('.lang-slider-btn'));
+                const langs = btns.map(b => b.dataset.lang);
+                const tops = btns.map(b => Math.round(b.getBoundingClientRect().top));
+                const maxDiff = tops.length ? Math.max(...tops) - Math.min(...tops) : 999;
+                const sr = slider.getBoundingClientRect();
+                const overflow = document.documentElement.scrollWidth > window.innerWidth + 2;
+                return {
+                    ok: langs.join(',') === 'fr,de,it,en' && maxDiff <= 3 && sr.height <= 48 && !overflow,
+                    langs,
+                    maxDiff,
+                    sliderHeight: Math.round(sr.height),
+                    overflow
+                };
+            }"""
+        )
+        if not slider_ok["ok"]:
+            raise AssertionError(f"Slider 4-lingue rotto/wrapped a {vw}x{vh}: {slider_ok}")
+    page.set_viewport_size({"width": 1280, "height": 900})
+
     if page_errors:
         raise AssertionError(f"pageerror durante audit Hub/Shell: {page_errors}")
 
     print(
         f"  ✅ Hub DE pulito ({hub_check['cardCount']} card standalone, Quest P3 nascosta) | "
         f"Hub FR OK ({fr_hub['cardCount']} card incl. Mots Cachés + Liste des Courses ⌨️) | "
-        f"Header OK | Segna tappa nascosto in Esame ✅"
+        f"Hub EN OK (en-homophones.jpg + slider FR|DE|IT|EN 1-riga @ 960x900 & 1280x800) ✅"
     )
 
 
@@ -340,7 +389,11 @@ def verify_firestore_and_summary(
         )
 
     card_text = page.locator("#roundCompleteCard").inner_text()
-    if "Esame Completato" not in card_text and "Grille Completata" not in card_text:
+    if (
+        "Esame Completato" not in card_text
+        and "Grille Completata" not in card_text
+        and "Exam Complete" not in card_text
+    ):
         raise AssertionError(f"Schermata finale non mostra completamento: {card_text}")
 
     ev = capture.wait_for_score(play_id)
@@ -1481,8 +1534,178 @@ def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
             f"sets={len(mc_sets)}/{runs}, unique={len(mc_seen)}/{mc_pool_size}"
         )
 
+    # English GHI #1 There/They're/Their — 10-run variability (24-sentence pool, 10-Q balanced decks)
+    en_orders: list[tuple[str, ...]] = []
+    en_sets: list[frozenset[str]] = []
+    en_seen: set[str] = set()
+    en_pool_size = 0
+    for _ in range(runs):
+        page.goto(f"{base_url}/english.html?mode=exam", wait_until="domcontentloaded")
+        login_as_bot(page)
+        page.wait_for_selector("#hudCenter", state="visible", timeout=8000)
+        if en_pool_size == 0:
+            en_pool_size = int(page.evaluate("() => (window.ENGLISH_DATA?.SENTENCES || []).length"))
+        hud_m = re.search(r"Question\s+(\d+)\s*/\s*(\d+)", page.locator("#hudCenter").inner_text())
+        if not hud_m or int(hud_m.group(2)) != 10:
+            raise AssertionError(f"Variabilità English Homophones: HUD inatteso {page.locator('#hudCenter').inner_text()!r}")
+        run_keys: list[str] = []
+        for q_idx in range(1, 11):
+            k = page.locator("#sentenceBox").inner_text().strip()
+            run_keys.append(k)
+            if q_idx < 10:
+                page.locator("#btnNextEn").click()
+        if len(set(run_keys)) != 10:
+            raise AssertionError(f"Duplicati in un singolo run di English Homophones: {run_keys}")
+        en_orders.append(tuple(run_keys))
+        en_sets.append(frozenset(run_keys))
+        en_seen.update(run_keys)
+
+    print(
+        f"  → English There/They're/Their (GHI #1): coperti {len(en_seen)}/{en_pool_size} unici "
+        f"| {len(set(en_orders))}/{runs} ordini diversi | {len(set(en_sets))}/{runs} set diversi ✅"
+    )
+    if len(en_seen) < 18 or len(set(en_orders)) < 8 or len(set(en_sets)) < 7:
+        raise AssertionError(
+            f"Variabilità insufficiente in English Homophones: unique={len(en_seen)}/{en_pool_size}, "
+            f"orders={len(set(en_orders))}/{runs}, sets={len(set(en_sets))}/{runs}"
+        )
+
+
+def run_exam_english_homophones(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    """GHI #1: Full 10-question English There/They're/Their exam with auto-advance, 1/2/3 keys, MP3 HTTP 200 & Firestore."""
+    capture.reset()
+    audio_statuses: dict[str, int] = {}
+
+    def on_audio_resp(resp: Response) -> None:
+        if "/audio/en/" in resp.url and resp.url.endswith(".mp3"):
+            audio_statuses[resp.url] = resp.status
+
+    page.on("response", on_audio_resp)
+    try:
+        page.goto(f"{base_url}/english.html?mode=exam", wait_until="domcontentloaded")
+        login_as_bot(page)
+        page.wait_for_selector("#hudCenter", state="visible", timeout=8000)
+        check_header_not_white(page, "english.html?mode=exam")
+
+        # Anti-spoiler: Cheat-Sheet bar MUST be hidden in Exam Mode
+        cheat_hidden = page.evaluate(
+            "() => { const el = document.getElementById('cheatSheetBar'); return !el || getComputedStyle(el).display === 'none'; }"
+        )
+        if not cheat_hidden:
+            raise AssertionError("SPOILER GHI #1! #cheatSheetBar visibile in Exam Mode!")
+
+        ver, _ = get_app_version_and_play_id(page)
+        hud_m = re.search(r"Question\s+(\d+)\s*/\s*(\d+)", page.locator("#hudCenter").inner_text())
+        if not hud_m or int(hud_m.group(2)) != 10:
+            raise AssertionError(f"English exam deve avere 10 domande fisse, HUD={page.locator('#hudCenter').inner_text()!r}")
+        fixed_total = 10
+
+        sents_lookup = page.evaluate(
+            """() => (window.ENGLISH_DATA?.SENTENCES || []).map(s => ({
+                id: s.id,
+                before: s.before,
+                after: s.after,
+                answer: s.answer,
+                fullSentence: s.fullSentence,
+                audioSlug: s.audioSlug
+            }))"""
+        )
+        if len(sents_lookup) < 24:
+            raise AssertionError(f"Pool ENGLISH_DATA.SENTENCES troppo piccolo ({len(sents_lookup)} < 24)!")
+
+        KEY_MAP = {"there": "1", "they're": "2", "their": "3"}
+        intentional_wrong_idx = 2
+        seen: list[str] = []
+        correct_count = 0
+        lines: list[str] = []
+
+        for q_idx in range(1, fixed_total + 1):
+            hud_text = page.locator("#hudCenter").inner_text()
+            m = re.search(r"Question\s+(\d+)\s*/\s*(\d+)", hud_text)
+            if not m or int(m.group(1)) != q_idx or int(m.group(2)) != fixed_total:
+                raise AssertionError(f"HUD rotto in English Q{q_idx}: {hud_text!r}")
+
+            prompt_text = page.locator("#sentenceBox").inner_text().strip()
+            if "___" not in prompt_text:
+                raise AssertionError(f"SPOILER GHI #1! Gap '___' mancante in sentenceBox: {prompt_text!r}")
+
+            norm_prompt = re.sub(r"\s+", " ", prompt_text).strip()
+            matches = [
+                s for s in sents_lookup
+                if re.sub(r"\s+", " ", f"{s['before']}____{s['after']}".replace("____", "___")).strip() == norm_prompt
+                or re.sub(r"\s+", " ", f"{s['before']} ___ {s['after']}").strip() == norm_prompt
+            ]
+            if not matches:
+                # Fallback substring match on before & after
+                matches = [
+                    s for s in sents_lookup
+                    if (not s["before"].strip() or s["before"].strip() in norm_prompt)
+                    and (not s["after"].strip() or s["after"].strip() in norm_prompt)
+                ]
+            if not matches:
+                raise AssertionError(f"Frase English non identificata da DOM: {norm_prompt!r}")
+            item = matches[0]
+            expected = item["answer"].lower()
+            seen.append(item["id"])
+
+            if re.search(rf"\b{re.escape(expected)}\b", norm_prompt, re.IGNORECASE):
+                raise AssertionError(f"SPOILER GHI #1! Risposta '{expected}' trovata nel prompt: {norm_prompt!r}")
+
+            if q_idx == intentional_wrong_idx:
+                chosen = "their" if expected != "their" else "there"
+            else:
+                chosen = expected
+            is_ok = chosen == expected
+            if is_ok:
+                correct_count += 1
+
+            # Exercise BOTH keyboard shortcuts (1/2/3 on odd Qs) AND giant button clicks (on even Qs)
+            if q_idx % 2 == 1:
+                page.keyboard.press(KEY_MAP[chosen])
+            else:
+                page.locator(f'.giant-btn[data-choice="{chosen}"]').click()
+
+            disabled_after = page.evaluate(
+                "() => Array.from(document.querySelectorAll('.giant-btn')).every(b => b.disabled)"
+            )
+            if not disabled_after:
+                raise AssertionError(f"Bottoni English non bloccati subito dopo risposta in Q{q_idx}!")
+
+            if q_idx == fixed_total:
+                page.wait_for_selector("#roundCompleteCard", state="visible", timeout=5000)
+            else:
+                page.wait_for_function(
+                    """([nextQ, total]) => {
+                        const el = document.getElementById('hudCenter');
+                        if (!el) return false;
+                        const mm = (el.textContent || '').match(/Question\\s+(\\d+)\\s*\\/\\s*(\\d+)/);
+                        return mm && Number(mm[1]) === nextQ && Number(mm[2]) === total;
+                    }""",
+                    arg=[q_idx + 1, fixed_total],
+                    timeout=5000,
+                )
+
+            short_prompt = norm_prompt if len(norm_prompt) <= 46 else norm_prompt[:43] + "..."
+            status_mark = "✅ OK" if is_ok else "❌ WRONG"
+            lines.append(
+                f"{q_idx:02d}/{fixed_total:02d} | prompt={short_prompt} | chosen={chosen} | expected={expected} -> {status_mark}"
+            )
+
+        ok_mp3s = [u for u, s in audio_statuses.items() if s in (200, 206)]
+        if not ok_mp3s:
+            raise AssertionError(f"Nessun file MP3 /audio/en/*.mp3 caricato con HTTP 200! ({audio_statuses})")
+
+        play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
+        print(f"\n=== [play_id={play_id}] English There/They're/Their (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+        for ln in lines:
+            print(ln)
+        verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
+    finally:
+        page.remove_listener("response", on_audio_resp)
+
 
 EXAMS = {
+    "english": run_exam_english_homophones,
     "seby-couleurs": run_exam_seby_couleurs,
     "mots-caches": run_exam_mots_caches,
     "liste-courses": run_exam_liste_courses,
@@ -1498,6 +1721,7 @@ EXAMS = {
 }
 
 DEFAULT_EXAM_ORDER = [
+    "english",
     "seby-couleurs",
     "mots-caches",
     "liste-courses",

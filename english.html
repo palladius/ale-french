@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🇬🇧 There · They're · Their — Slinguazzo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="profile-switcher.css?v=5">
+  <script type="module" src="src/puffin-login.js?v=4"></script>
+  <script src="src/device-mode.js?v=1"></script>
+  <script src="src/puffin-header.js?v=5"></script>
+  <script src="src/puffin-footer.js?v=2"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --ok-fg: #15803d;
+      --ok-bg: #dcfce7;
+      --ok-bd: #22c55e;
+      --err-fg: #b91c1c;
+      --err-bg: #fee2e2;
+      --err-bd: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 280px);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #dc2626 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 10px 16px;
+      box-shadow: 0 8px 20px -8px rgba(30, 58, 138, 0.38);
+    }
+
+    .back-pill {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .back-pill:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.26);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+    }
+
+    /* Collapsible Mnemonic Cheat Sheet (Play Mode only!) */
+    .cheat-sheet-wrap {
+      background: #ffffff;
+      border: 2px solid #bfdbfe;
+      border-radius: 20px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cheat-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .cheat-grid { grid-template-columns: 1fr; }
+    }
+
+    .cheat-card {
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+
+    .cheat-card strong { font-size: 1rem; display: block; margin-bottom: 2px; }
+
+    .stage-card {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 26px;
+      padding: 24px 22px;
+      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .stats-strip {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 9px 15px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .stats-strip.is-exam {
+      background: #fefce8;
+      border-color: #fde047;
+      color: #713f12;
+    }
+
+    .feedback-banner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      border: 2.5px solid transparent;
+      font-size: 0.98rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .feedback-banner.hidden { display: none; }
+    .feedback-banner.is-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
+    .feedback-banner.is-err { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-fg); }
+
+    .feedback-avatar-wrap {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+    }
+
+    .feedback-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .feedback-avatar.nod-yes { animation: headNodYes 0.6s ease-in-out 2; }
+    .feedback-avatar.shake-no { animation: headShakeNo 0.55s ease-in-out 2; }
+
+    .feedback-mark {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 2px solid #ffffff;
+    }
+
+    .feedback-mark.ok { background: #16a34a; }
+    .feedback-mark.err { background: #dc2626; }
+
+    @keyframes headNodYes {
+      0%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-7px); }
+      60% { transform: translateY(4px); }
+    }
+
+    @keyframes headShakeNo {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px) rotate(-6deg); }
+      55% { transform: translateX(7px) rotate(6deg); }
+      80% { transform: translateX(-4px); }
+    }
+
+    .story-emoji {
+      font-size: 4rem;
+      line-height: 1;
+    }
+
+    .sentence-box {
+      font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+      font-weight: 700;
+      line-height: 1.5;
+      color: #0f172a;
+      max-width: 760px;
+      padding: 16px 20px;
+      background: #f8fafc;
+      border: 2.5px solid #e2e8f0;
+      border-radius: 20px;
+    }
+
+    .gap-pill {
+      display: inline-block;
+      min-width: 110px;
+      padding: 2px 14px;
+      margin: 0 4px;
+      border-radius: 12px;
+      background: #fef3c7;
+      border: 2.5px dashed #f59e0b;
+      color: #b45309;
+    }
+
+    .gap-pill.filled-ok {
+      background: #dcfce7;
+      border: 2.5px solid #22c55e;
+      color: #15803d;
+    }
+
+    .gap-pill.filled-err {
+      background: #fee2e2;
+      border: 2.5px solid #ef4444;
+      color: #b91c1c;
+    }
+
+    /* 3 Giant High-Contrast Touch Buttons */
+    .giant-choices {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    @media (max-width: 600px) {
+      .giant-choices { grid-template-columns: 1fr; }
+    }
+
+    .giant-btn {
+      padding: 20px 14px;
+      border-radius: 22px;
+      border: 3px solid transparent;
+      font-family: inherit;
+      font-size: 1.5rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      position: relative;
+    }
+
+    .giant-btn:hover:not(:disabled) {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.22);
+    }
+
+    .giant-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .giant-btn.opt-there { background: #dbeafe; color: #1e3a8a; border-color: #3b82f6; }
+    .giant-btn.opt-theyre { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    .giant-btn.opt-their { background: #dcfce7; color: #14532d; border-color: #22c55e; }
+
+    .kbd-key-hint {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.85);
+      color: #475569;
+      padding: 2px 7px;
+      border-radius: 7px;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+    }
+
+    .btn {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-confirm { background: linear-gradient(135deg, #16a34a, #059669); color: #ffffff; border-color: #15803d; }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #ffffff; border-color: #1d4ed8; }
+    .btn-audio { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+
+    .win-card {
+      background: linear-gradient(135deg, #fefce8, #dcfce7);
+      border: 3px solid #22c55e;
+      border-radius: 24px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 560px;
+    }
+  </style>
+</head>
+<body>
+  <puffin-header mode="subpage" lang="en" page="english.html"></puffin-header>
+
+  <main>
+    <div class="top-bar">
+      <a href="index.html?lang=en" class="back-pill">← Back to English Hub</a>
+      <div class="mode-switch" role="group" aria-label="Play or Exam mode">
+        <button type="button" class="mode-btn active" id="btnModePlay">🎮 Scopri &amp; Gioca</button>
+        <button type="button" class="mode-btn" id="btnModeExam">🏆 Esame Medaglia</button>
+      </div>
+    </div>
+
+    <section class="cheat-sheet-wrap" id="cheatSheetBar" aria-label="Homophones Cheat Sheet">
+      <div class="cheat-sheet-head" id="cheatSheetToggle" role="button" tabindex="0">
+        <span>💡 Trick Cheat-Sheet (THERE · THEIR · THEY'RE)</span>
+        <span id="cheatChevron">▾</span>
+      </div>
+      <div class="cheat-grid" id="cheatGrid"></div>
+    </section>
+
+    <section class="stage-card">
+      <div class="stats-strip" id="statsStrip">
+        <span id="hudLeft">🔥 Streak: 0 · 🏆 Best: 0</span>
+        <span id="hudCenter">⭐ Stars: 0</span>
+        <span id="hudRight">🇬🇧 Homophones</span>
+      </div>
+
+      <div class="feedback-banner hidden" id="feedbackBanner" role="status" aria-live="polite">
+        <div class="feedback-avatar-wrap">
+          <img class="feedback-avatar" id="feedbackAvatar" src="images/avatar-ale.png" alt="Ale">
+          <span class="feedback-mark ok" id="feedbackMark">✓</span>
+        </div>
+        <div id="feedbackText"></div>
+      </div>
+
+      <div id="stageContent" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;"></div>
+    </section>
+  </main>
+
+  <puffin-footer lang="en"></puffin-footer>
+
+  <script src="telemetry.js"></script>
+  <script src="profile-switcher.js?v=3"></script>
+  <script src="english-data.js"></script>
+  <script>
+    (function () {
+      const BEST_STREAK_KEY = 'puffin_en_homophones_best_v1';
+      const EXAM_LEN = 10;
+      const DATA = window.ENGLISH_DATA || { RULES: {}, SENTENCES: [] };
+      const qs = new URLSearchParams(window.location.search);
+
+      const state = {
+        mode: qs.get('mode') === 'exam' ? 'exam' : 'play',
+        qIndex: 0,
+        deck: null,
+        streak: 0,
+        stars: 0,
+        bestStreak: loadBestStreak(),
+        cheatOpen: true,
+        exam: resetExamState()
+      };
+
+      let autoAdvanceTimer = null;
+      let activeKeydown = null;
+      let currentAudio = null;
+
+      function loadBestStreak() {
+        try { return Math.max(0, Number(localStorage.getItem(BEST_STREAK_KEY)) || 0); } catch (_) { return 0; }
+      }
+
+      function saveBestStreak(val) {
+        try { localStorage.setItem(BEST_STREAK_KEY, String(val)); } catch (_) {}
+      }
+
+      function resetExamState(deckLen = 0) {
+        return {
+          playId: `play_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          startedAt: new Date().toISOString(),
+          deckLen: deckLen || 0,
+          points: 0,
+          correct: 0,
+          total: 0,
+          rightAnswers: [],
+          wrongAnswers: [],
+          submitted: false,
+          submittedScoreId: null
+        };
+      }
+
+      function clearTimersAndKeys() {
+        if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
+        if (activeKeydown) { window.removeEventListener('keydown', activeKeydown); activeKeydown = null; }
+      }
+
+      function scheduleAutoAdvance(fn, delayMs = 1100) {
+        if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = setTimeout(() => { autoAdvanceTimer = null; fn(); }, delayMs);
+      }
+
+      function getDeck() {
+        if (!state.deck) {
+          if (state.mode === 'exam' && typeof DATA.buildEnglishExamDeck === 'function') {
+            state.deck = DATA.buildEnglishExamDeck(EXAM_LEN);
+          } else {
+            const copy = [...(DATA.SENTENCES || [])];
+            for (let i = copy.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            state.deck = state.mode === 'exam' ? copy.slice(0, Math.min(EXAM_LEN, copy.length)) : copy;
+          }
+        }
+        return state.deck;
+      }
+
+      function playChime(ok) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = ok ? 'sine' : 'sawtooth';
+          osc.frequency.setValueAtTime(ok ? 587 : 210, ctx.currentTime);
+          if (ok) osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.19);
+        } catch (_) {}
+      }
+
+      function playEnAudio(item) {
+        if (!item) return;
+        const path = `audio/en/${item.audioSlug}.mp3`;
+        try {
+          if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+          const a = new Audio(path);
+          currentAudio = a;
+          a.play().catch(() => {
+            try {
+              if ('speechSynthesis' in window) {
+                const u = new SpeechSynthesisUtterance(item.fullSentence);
+                u.lang = 'en-GB';
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(u);
+              }
+            } catch (_) {}
+          });
+        } catch (_) {}
+      }
+
+      function getChildAvatar() {
+        try {
+          const user = (window.PuffinLogin && typeof window.PuffinLogin.getCurrentUser === 'function' && window.PuffinLogin.getCurrentUser()) || 'ale';
+          if (String(user).toLowerCase().includes('seb')) return { src: 'images/avatar-seby.png', name: 'Seby' };
+        } catch (_) {}
+        return { src: 'images/avatar-ale.png', name: 'Ale' };
+      }
+
+      function showFeedback(ok, message) {
+        const banner = document.getElementById('feedbackBanner');
+        const avatarEl = document.getElementById('feedbackAvatar');
+        const markEl = document.getElementById('feedbackMark');
+        const textEl = document.getElementById('feedbackText');
+        const child = getChildAvatar();
+
+        banner.classList.remove('hidden', 'is-ok', 'is-err');
+        banner.classList.add(ok ? 'is-ok' : 'is-err');
+        avatarEl.src = child.src;
+        avatarEl.alt = child.name;
+        avatarEl.classList.remove('nod-yes', 'shake-no');
+        void avatarEl.offsetWidth;
+        avatarEl.classList.add(ok ? 'nod-yes' : 'shake-no');
+        markEl.className = `feedback-mark ${ok ? 'ok' : 'err'}`;
+        markEl.textContent = ok ? '✓' : '✗';
+        textEl.innerHTML = message;
+      }
+
+      function hideFeedback() {
+        document.getElementById('feedbackBanner').classList.add('hidden');
+      }
+
+      function renderCheatSheet() {
+        const wrap = document.getElementById('cheatSheetBar');
+        if (state.mode === 'exam') {
+          wrap.style.display = 'none';
+          return;
+        }
+        wrap.style.display = 'flex';
+        const grid = document.getElementById('cheatGrid');
+        grid.style.display = state.cheatOpen ? 'grid' : 'none';
+        document.getElementById('cheatChevron').textContent = state.cheatOpen ? '▾' : '▸';
+        const rules = DATA.RULES || {};
+        const order = ['there', "they're", 'their'];
+        grid.innerHTML = order.map((k) => {
+          const r = rules[k] || { label: k.toUpperCase(), icon: '💡', short: '', trick: '' };
+          return `
+            <div class="cheat-card">
+              <strong>${r.icon} ${r.label} — ${r.short}</strong>
+              <span>${r.trick}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function updateHud(deckLen) {
+        if (typeof deckLen === 'number' && deckLen > 0) state.exam.deckLen = deckLen;
+        const strip = document.getElementById('statsStrip');
+        if (state.mode === 'exam') {
+          strip.classList.add('is-exam');
+          const total = state.exam.deckLen || EXAM_LEN;
+          const cur = Math.min(state.qIndex + 1, total);
+          document.getElementById('hudLeft').textContent = `⭐ Points: ${state.exam.points}`;
+          document.getElementById('hudCenter').textContent = `Question ${cur} / ${total} · ✅ Correct: ${state.exam.correct}`;
+          document.getElementById('hudRight').textContent = `🔥 Streak: ${state.streak}`;
+        } else {
+          strip.classList.remove('is-exam');
+          document.getElementById('hudLeft').textContent = `🔥 Streak: ${state.streak} · 🏆 Best: ${state.bestStreak}`;
+          document.getElementById('hudCenter').textContent = `⭐ Stars: ${state.stars}`;
+          document.getElementById('hudRight').textContent = '🇬🇧 Practice Mode';
+        }
+      }
+
+      function submitScore() {
+        if (state.mode !== 'exam' || state.exam.submitted || state.exam.total === 0) return;
+        state.exam.submitted = true;
+        const endedIso = new Date().toISOString();
+        const durationSec = Math.max(1, Math.round((Date.parse(endedIso) - Date.parse(state.exam.startedAt)) / 1000));
+
+        const snapshot = {
+          playId: state.exam.playId,
+          stage: 'english-homophones',
+          score: state.exam.points,
+          correct: state.exam.correct,
+          total: state.exam.deckLen || state.exam.total,
+          rightAnswers: [...state.exam.rightAnswers],
+          wrongAnswers: [...state.exam.wrongAnswers],
+          submittedScoreId: null
+        };
+        window.__SLINGUAZZO_LAST_EXAM = snapshot;
+
+        if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
+          try {
+            const curUser = (typeof window.PuffinLogin.getCurrentUser === 'function' && window.PuffinLogin.getCurrentUser()) || null;
+            const userStr = typeof curUser === 'string'
+              ? curUser
+              : String((curUser && (curUser.guest_name || curUser.username || curUser.name || curUser.id)) || '');
+            const isBot = Boolean(
+              (curUser && typeof curUser === 'object' && curUser.role === 'bot')
+              || /bot/i.test(userStr)
+            );
+            const res = window.PuffinLogin.submitScore({
+              appId: 'ale-french',
+              score: state.exam.points,
+              mode: 'english-homophones',
+              started_at: state.exam.startedAt,
+              ended_at: endedIso,
+              duration_sec: durationSec,
+              extra: {
+                play_id: state.exam.playId,
+                is_bot: isBot,
+                language: 'en',
+                app_version: window.ALE_FRENCH_VERSION || '2.1.0',
+                correct: state.exam.correct,
+                total: state.exam.deckLen || state.exam.total,
+                right_answers: state.exam.rightAnswers,
+                wrong_answers: state.exam.wrongAnswers
+              }
+            });
+            if (res && typeof res.then === 'function') {
+              res.then((data) => {
+                const sid = data && (data.id || data.score_id || data.scoreId || (data.score && data.score.id));
+                if (sid) {
+                  state.exam.submittedScoreId = sid;
+                  snapshot.submittedScoreId = sid;
+                }
+              }).catch(() => {});
+            }
+          } catch (_) {}
+        }
+      }
+
+      function renderComplete(container, deckLen) {
+        clearTimersAndKeys();
+        submitScore();
+        const total = deckLen || EXAM_LEN;
+        const correct = state.mode === 'exam' ? state.exam.correct : total;
+        const pct = Math.round((correct / Math.max(1, total)) * 100);
+        const medal = pct >= 90 ? '🥇 Gold' : (pct >= 70 ? '🥈 Silver' : '🥉 Bronze');
+
+        const mistakesHtml = state.mode === 'exam' && state.exam.wrongAnswers.length > 0
+          ? `<div style="text-align:left;background:#fff1f2;border:2px solid #fecdd3;border-radius:14px;padding:12px 16px;width:100%;max-width:480px">
+              <strong style="color:#be123c">📝 To review (${state.exam.wrongAnswers.length}):</strong>
+              <ul style="margin:6px 0 0 18px;color:#881337;font-size:0.9rem">
+                ${state.exam.wrongAnswers.map((m) => `<li><strong>${m.expected}</strong> (you picked: ${m.chosen})</li>`).join('')}
+              </ul>
+            </div>`
+          : '';
+
+        container.innerHTML = `
+          <div class="win-card" id="roundCompleteCard">
+            <h3 style="color:#15803d;font-size:1.55rem">🏆 ${state.mode === 'exam' ? 'Exam Complete!' : 'Round Complete!'}</h3>
+            <div style="font-size:2rem;font-weight:700">${medal}</div>
+            <p style="font-size:1.15rem;font-weight:700">
+              Score: <strong>${correct} / ${total}</strong> (${pct}%)${state.mode === 'exam' ? ` · ⭐ ${state.exam.points} pts` : ''}
+            </p>
+            ${mistakesHtml}
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+              <button type="button" class="btn btn-confirm" id="btnRetry">🔄 Play Again (new order)</button>
+              <a href="index.html?lang=en" class="btn btn-primary" style="text-decoration:none">🏠 Back to English Hub</a>
+            </div>
+          </div>
+        `;
+
+        container.querySelector('#btnRetry').addEventListener('click', () => {
+          state.deck = null;
+          state.qIndex = 0;
+          state.exam = resetExamState();
+          hideFeedback();
+          render();
+        });
+      }
+
+      function advanceNext() {
+        clearTimersAndKeys();
+        state.qIndex += 1;
+        hideFeedback();
+        render();
+      }
+
+      function render() {
+        clearTimersAndKeys();
+        renderCheatSheet();
+        document.getElementById('btnModePlay').classList.toggle('active', state.mode === 'play');
+        document.getElementById('btnModeExam').classList.toggle('active', state.mode === 'exam');
+
+        const deck = getDeck();
+        updateHud(deck.length);
+        const container = document.getElementById('stageContent');
+
+        if (!deck.length) {
+          container.innerHTML = '<p>Loading English sentences...</p>';
+          return;
+        }
+
+        if (state.qIndex >= deck.length) {
+          renderComplete(container, deck.length);
+          return;
+        }
+
+        const item = deck[state.qIndex];
+        let answered = false;
+
+        container.innerHTML = `
+          <div class="story-emoji">${item.emoji || '🇬🇧'}</div>
+          <div class="sentence-box" id="sentenceBox">
+            ${item.before}<span class="gap-pill" id="gapPill">___</span>${item.after}
+          </div>
+          <div class="giant-choices" id="giantChoices">
+            <button type="button" class="giant-btn opt-there" data-choice="there">
+              <span class="kbd-key-hint">1</span>
+              <span>THERE</span>
+            </button>
+            <button type="button" class="giant-btn opt-theyre" data-choice="they're">
+              <span class="kbd-key-hint">2</span>
+              <span>THEY'RE</span>
+            </button>
+            <button type="button" class="giant-btn opt-their" data-choice="their">
+              <span class="kbd-key-hint">3</span>
+              <span>THEIR</span>
+            </button>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+            <button type="button" class="btn btn-audio" id="btnReplayEn" style="display:none">🔊 Listen again</button>
+            <button type="button" class="btn btn-primary" id="btnNextEn">Next →</button>
+          </div>
+        `;
+
+        function handleChoice(chosen) {
+          if (answered) return;
+          answered = true;
+          container.querySelectorAll('.giant-btn').forEach((b) => { b.disabled = true; });
+
+          const expected = String(item.answer || '').toLowerCase();
+          const ok = chosen === expected;
+          const gapPill = container.querySelector('#gapPill');
+          if (gapPill) {
+            gapPill.textContent = item.before === '' ? (expected.charAt(0).toUpperCase() + expected.slice(1)) : expected;
+            gapPill.classList.add(ok ? 'filled-ok' : 'filled-err');
+          }
+          const replayBtn = container.querySelector('#btnReplayEn');
+          if (replayBtn) replayBtn.style.display = 'inline-flex';
+
+          playChime(ok);
+          playEnAudio(item);
+
+          if (ok) {
+            state.streak += 1;
+            state.stars += 1;
+            if (state.streak > state.bestStreak) {
+              state.bestStreak = state.streak;
+              saveBestStreak(state.bestStreak);
+            }
+          } else {
+            state.streak = 0;
+          }
+
+          if (state.mode === 'exam') {
+            state.exam.total += 1;
+            if (ok) {
+              state.exam.correct += 1;
+              state.exam.points += 10;
+              state.exam.rightAnswers.push(item.fullSentence);
+            } else {
+              state.exam.wrongAnswers.push({ expected: item.fullSentence, chosen });
+            }
+          }
+          updateHud(deck.length);
+
+          const rule = (DATA.RULES && DATA.RULES[expected]) || { icon: '💡', trick: '' };
+          showFeedback(ok, ok
+            ? `Brilliant! <strong>${item.fullSentence}</strong><br><small>${rule.icon} ${item.explanation || rule.trick}</small>`
+            : `Not quite! The right word is <strong>${expected.toUpperCase()}</strong>: <em>${item.fullSentence}</em><br><small>${rule.icon} ${item.explanation || rule.trick}</small>`);
+
+          if (state.mode === 'exam' || ok) {
+            scheduleAutoAdvance(advanceNext, 1100);
+          }
+        }
+
+        container.querySelectorAll('[data-choice]').forEach((btn) => {
+          btn.addEventListener('click', () => handleChoice(btn.dataset.choice));
+        });
+
+        container.querySelector('#btnReplayEn').addEventListener('click', () => playEnAudio(item));
+        container.querySelector('#btnNextEn').addEventListener('click', advanceNext);
+
+        activeKeydown = (e) => {
+          if (answered || e.metaKey || e.ctrlKey || e.altKey) return;
+          if (e.key === '1') { e.preventDefault(); handleChoice('there'); }
+          else if (e.key === '2') { e.preventDefault(); handleChoice("they're"); }
+          else if (e.key === '3') { e.preventDefault(); handleChoice('their'); }
+        };
+        window.addEventListener('keydown', activeKeydown);
+      }
+
+      document.getElementById('cheatSheetToggle').addEventListener('click', () => {
+        state.cheatOpen = !state.cheatOpen;
+        renderCheatSheet();
+      });
+
+      function setMode(nextMode) {
+        state.mode = nextMode;
+        state.deck = null;
+        state.qIndex = 0;
+        state.exam = resetExamState();
+        hideFeedback();
+        try {
+          window.history.replaceState(null, '', `english.html?mode=${encodeURIComponent(nextMode)}`);
+        } catch (_) {}
+        render();
+      }
+
+      document.getElementById('btnModePlay').addEventListener('click', () => setMode('play'));
+      document.getElementById('btnModeExam').addEventListener('click', () => setMode('exam'));
+
+      render();
+    })();
+  </script>
+</body>
+</html>

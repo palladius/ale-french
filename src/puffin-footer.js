@@ -4,7 +4,7 @@
   const GITHUB_REPO_URL = 'https://github.com/palladius/ale-french';
 
   function detectFooterLang(pathname, search, explicitLang) {
-    if (explicitLang && ['fr', 'de', 'it'].includes(explicitLang)) return explicitLang;
+    if (explicitLang && ['fr', 'de', 'it', 'en'].includes(explicitLang)) return explicitLang;
     const p = String(pathname || '');
     const qs = new URLSearchParams(String(search || ''));
     const qLang = qs.get('lang');
@@ -12,10 +12,12 @@
     if (isHome) {
       if (qLang === 'de') return 'de';
       if (qLang === 'it') return 'it';
+      if (qLang === 'en') return 'en';
       return 'fr';
     }
-    if (p.endsWith('german.html') || p.includes('/german/') || p.includes('/l/de') || p.includes('/lang/de')) return 'de';
+    if (p.endsWith('german.html') || p.endsWith('german-p3.html') || p.includes('/german/') || p.includes('/l/de') || p.includes('/lang/de')) return 'de';
     if (p.endsWith('italian.html') || p.includes('/italian/') || p.includes('/l/it') || p.includes('/lang/it')) return 'it';
+    if (p.endsWith('english.html') || p.includes('/english/') || p.includes('/l/en') || p.includes('/lang/en')) return 'en';
     return 'fr';
   }
 
@@ -41,6 +43,15 @@
         </span>
         <button type="button" class="papa-audio-btn" onclick="event.stopPropagation(); window.__puffinSpeakFooter && window.__puffinSpeakFooter('papà', 'it-IT')">
           🔊 papà
+        </button>
+      `;
+    } else if (lang === 'en') {
+      phraseHtml = `
+        <span class="love-footer-phrase" onclick="window.__puffinSpeakFooter && window.__puffinSpeakFooter('Made with love by Dad', 'en-GB')" title="Listen in English">
+          🇬🇧 Made with ❤️ by
+        </span>
+        <button type="button" class="papa-audio-btn" onclick="event.stopPropagation(); window.__puffinSpeakFooter && window.__puffinSpeakFooter('Dad', 'en-GB')">
+          🔊 Dad
         </button>
       `;
     } else if (lang === 'de') {

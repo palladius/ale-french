@@ -1,0 +1,224 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "voiceName": "Aoede",
+  "lang": "en-GB",
+  "clips": {
+    "en-there-1": {
+      "slug": "en-there-1",
+      "text": "Look over there! A friendly green dragon is waving from the castle tower.",
+      "file": "audio/en/en-there-1.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:23.185Z",
+      "sha256": "d3a85d115dd3197c54f587a70386108bdac3f459eb775d03ac5025d9ed1b3487"
+    },
+    "en-there-3": {
+      "slug": "en-there-3",
+      "text": "Put the glowing magic sword right there next to the dungeon gate.",
+      "file": "audio/en/en-there-3.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:23.332Z",
+      "sha256": "28a6b7e156e290aaa661b615cf2a86bc7336b9c32d2d2947bffb099d3262867b"
+    },
+    "en-there-4": {
+      "slug": "en-there-4",
+      "text": "There are three little puffins splashing happily in Zurich lake.",
+      "file": "audio/en/en-there-4.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:23.608Z",
+      "sha256": "348d093dcf05c799dd4c00bcd87649e76e97ebb09e2a578cdaabaeb196c9cb5b"
+    },
+    "en-there-6": {
+      "slug": "en-there-6",
+      "text": "Is there a golden key inside the Mystery House diary?",
+      "file": "audio/en/en-there-6.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:23.750Z",
+      "sha256": "5272130103b46cdfeb01745640e99e17cc750c1ba2ba25e1511e7ae5024091ce"
+    },
+    "en-there-2": {
+      "slug": "en-there-2",
+      "text": "There is a secret trapdoor hidden beneath Mrs. Cole's dusty rug.",
+      "file": "audio/en/en-there-2.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:23.890Z",
+      "sha256": "634641bf723e9d775a8f897cb874590d66bbcb62d9d1b835cfbed8eadbe729fd"
+    },
+    "en-there-5": {
+      "slug": "en-there-5",
+      "text": "Wait right there while Dad pulls the crispy pizza from the hot oven!",
+      "file": "audio/en/en-there-5.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:24.027Z",
+      "sha256": "0ff8d0ba60fb418d06e761ab5dd8439aab747df4bab4652a12cc002d834f0b71"
+    },
+    "en-there-8": {
+      "slug": "en-there-8",
+      "text": "There was a tiny hedgehog hiding behind the classroom bookshelf.",
+      "file": "audio/en/en-there-8.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:26.709Z",
+      "sha256": "526bafe814e06ca232a06846f6e65a15a187a9d1d04e150e9b6175c69aefa0df"
+    },
+    "en-there-7": {
+      "slug": "en-there-7",
+      "text": "We rode our tandem bike all the way there before lunchtime.",
+      "file": "audio/en/en-there-7.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:26.965Z",
+      "sha256": "eec6813a70837059679e1e44ae8a9dce619b2b88588655d10746fdcc0fca47d8"
+    },
+    "en-their-1": {
+      "slug": "en-their-1",
+      "text": "Ale and Seby parked their speedy tandem bike beside the lake.",
+      "file": "audio/en/en-their-1.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:27.082Z",
+      "sha256": "d9cfabf2ea6935ff8ccbe5410b64d95d926bcae50630e7100b7acf6430a13854"
+    },
+    "en-their-2": {
+      "slug": "en-their-2",
+      "text": "The cheeky dragons dropped their shiny map on the dungeon floor.",
+      "file": "audio/en/en-their-2.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:27.286Z",
+      "sha256": "413b6f79829b4fc79e9f2e1261fe94ca4cc76f48d9b47e0cde6ad7ef70e5e14b"
+    },
+    "en-their-3": {
+      "slug": "en-their-3",
+      "text": "All the children opened their colourful notebooks in the classroom.",
+      "file": "audio/en/en-their-3.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:27.394Z",
+      "sha256": "2092065e127637f591aeac978a851a4026941fd770efbc3926db125d26613f0a"
+    },
+    "en-their-4": {
+      "slug": "en-their-4",
+      "text": "The hungry puffins carried their silver fish back to the cliff.",
+      "file": "audio/en/en-their-4.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:27.611Z",
+      "sha256": "c75c51aa739a0143af5ceeda351137ffb9196cfa51227fa6850ac9887633e254"
+    },
+    "en-their-5": {
+      "slug": "en-their-5",
+      "text": "Did the knights polish their magic swords before the quest?",
+      "file": "audio/en/en-their-5.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:30.034Z",
+      "sha256": "a5f8819ff4fcc85400c7cd0bb3844acfb1eb65b3e28e517cc7b3eda9cc0d0fb0"
+    },
+    "en-their-6": {
+      "slug": "en-their-6",
+      "text": "The twins baked their favourite pepperoni pizza in the stone oven.",
+      "file": "audio/en/en-their-6.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:30.465Z",
+      "sha256": "6adf1bd6780df0280fb8900f3460c36e0c4098d68e0458646ebca04328db1b17"
+    },
+    "en-theyre-2": {
+      "slug": "en-theyre-2",
+      "text": "Listen! they're singing a funny song on the school playground.",
+      "file": "audio/en/en-theyre-2.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:31.450Z",
+      "sha256": "87f19b512072a2016ccc4eb882ff5f0c6c29e28c87e5b1bb0d05ba6b8fbad5f6"
+    },
+    "en-their-7": {
+      "slug": "en-their-7",
+      "text": "Mrs. Cole found their lost compass inside the Mystery House attic.",
+      "file": "audio/en/en-their-7.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:31.603Z",
+      "sha256": "45d7fd7edbbcdcba209233a85d742fcfe575deada96162c2e5fdaebe4143e504"
+    },
+    "en-their-8": {
+      "slug": "en-their-8",
+      "text": "The brave explorers packed their warm scarves for the snowy hike.",
+      "file": "audio/en/en-their-8.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:31.727Z",
+      "sha256": "6a74b8b14e5c3618fbbc0e31b4775b6b765938e22a81f136b8471b0eb7c92855"
+    },
+    "en-theyre-1": {
+      "slug": "en-theyre-1",
+      "text": "They're exploring the dark dungeon with a bright yellow torch!",
+      "file": "audio/en/en-theyre-1.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:31.853Z",
+      "sha256": "f0828e72e10f35a90d8df927ea09d2af36434a7e402debb90b0db05d3810c28b"
+    },
+    "en-theyre-3": {
+      "slug": "en-theyre-3",
+      "text": "Look at the puffins — they're diving straight into the chilly blue water.",
+      "file": "audio/en/en-theyre-3.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:33.928Z",
+      "sha256": "ea370043562158d1fd7b6a661b00f01fa0bff846fa214dc3f94f27b12b30b74f"
+    },
+    "en-theyre-4": {
+      "slug": "en-theyre-4",
+      "text": "Hurry up, because they're slicing the hot Margherita pizza right now!",
+      "file": "audio/en/en-theyre-4.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:34.425Z",
+      "sha256": "f651894a5b460cb3b9f45c36ce3287d98f6e62e80446bb480b0429c99c41e13a"
+    },
+    "en-theyre-5": {
+      "slug": "en-theyre-5",
+      "text": "They're cycling past Zurich lake on a bright red tandem bike.",
+      "file": "audio/en/en-theyre-5.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:34.834Z",
+      "sha256": "937f6da0429dc9103cca468371140708c40e75b776ba613e6d730d557828e83b"
+    },
+    "en-theyre-6": {
+      "slug": "en-theyre-6",
+      "text": "Do you think they're ready to solve Mrs. Cole's midnight riddle?",
+      "file": "audio/en/en-theyre-6.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:35.301Z",
+      "sha256": "2417df4a97139395dfb5e8e66674d385186f28bfb8d47d6abcfe0d722b5bd6e7"
+    },
+    "en-theyre-8": {
+      "slug": "en-theyre-8",
+      "text": "Don't worry about the knights — they're already safe inside the fortress.",
+      "file": "audio/en/en-theyre-8.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:35.578Z",
+      "sha256": "73190026ffea5512ae4c8f8d6e40ff477c1e9702b2bc293e6680eccea7efef44"
+    },
+    "en-theyre-7": {
+      "slug": "en-theyre-7",
+      "text": "They're painting emerald dragons on the classroom art wall.",
+      "file": "audio/en/en-theyre-7.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-06T19:57:35.708Z",
+      "sha256": "f80a03ce32af178ac16c9a01d38bb2105c388783b080467fe72628ed0e3dc999"
+    }
+  },
+  "updatedAt": "2026-12-06T19:57:52.979Z"
+}

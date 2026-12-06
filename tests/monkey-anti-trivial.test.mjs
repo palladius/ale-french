@@ -17,6 +17,7 @@ const { generateSpellingChoices } = require(path.join(ROOT_DIR, 'card-spelling.j
 const MOTS_DATA = require(path.join(ROOT_DIR, 'mots-caches-data.js'));
 const MOTS_ENGINE = require(path.join(ROOT_DIR, 'mots-caches-engine.js'));
 const COURSES_DATA = require(path.join(ROOT_DIR, 'liste-courses-data.js'));
+const ENGLISH_DATA = require(path.join(ROOT_DIR, 'english-data.js'));
 
 // Deterministic PRNG so monkey tests are 100% reproducible with zero flakiness
 function makeRng(seed = 20261203) {
@@ -367,4 +368,50 @@ test('GHI #6 (La Liste des Courses): Bot A random-typing accuracy near 0% + 10-r
   assert.equal(orderSigs.size, 10, `Expected 10/10 distinct deck orders, got ${orderSigs.size}`);
   assert.ok(subsetSigs.size >= 9, `Expected >= 9/10 distinct subsets, got ${subsetSigs.size}`);
   assert.ok(uniqueCovered.size >= 30, `Expected >= 30/${words.length} unique words covered across 10 runs, got ${uniqueCovered.size}`);
+});
+
+test("GHI #1 (English There / They're / Their): Bot A random < 45%, Bot B constant < 40%, 0 leaks, 10-run variability", () => {
+  const sentences = ENGLISH_DATA.SENTENCES;
+  assert.ok(Array.isArray(sentences) && sentences.length >= 24, `Expected >= 24 English sentences, got ${sentences && sentences.length}`);
+
+  const opts = ['there', 'their', "they're"];
+  // Zero answer leaks in before/after prompt text
+  for (const s of sentences) {
+    const promptText = `${s.before || ''} ${s.after || ''}`;
+    assert.ok(
+      !new RegExp(`\\b${s.answer.replace("'", "['’]")}\\b`, 'i').test(promptText),
+      `GHI #1 answer leak: '${s.answer}' appears in prompt '${promptText}'`
+    );
+  }
+
+  // Bot B (Constant-Button Bot): strictly < 40% (exact 8/24 = 33.3% each)
+  assertNoConstantOptionDominates("GHI #1 English There/Their/They're", sentences, opts, (s) => s.answer, 0.40);
+
+  // Bot A (Random Clicker, 500 trials): < 45%
+  const rng = makeRng(10101);
+  const TRIALS = 500;
+  let wins = 0;
+  for (let t = 0; t < TRIALS; t++) {
+    const item = pickRandom(rng, sentences);
+    if (pickRandom(rng, opts) === item.answer) wins++;
+  }
+  assert.ok(wins / TRIALS < 0.45, `English homophones random accuracy ${(wins / TRIALS * 100).toFixed(1)}% must be < 45%`);
+
+  // 10-run variability check using buildEnglishExamDeck(10, rng)
+  const orderSigs = new Set();
+  const subsetSigs = new Set();
+  const uniqueCovered = new Set();
+  for (let run = 0; run < 10; run++) {
+    const runRng = makeRng(11100 + run * 157);
+    const deck = ENGLISH_DATA.buildEnglishExamDeck(10, runRng);
+    assert.equal(deck.length, 10, 'Exam deck must be fixed 10 sentences');
+    const ids = deck.map((d) => d.id);
+    assert.equal(new Set(ids).size, 10, 'Zero duplicates allowed in English exam deck');
+    orderSigs.add(ids.join('|'));
+    subsetSigs.add([...ids].sort().join('|'));
+    for (const id of ids) uniqueCovered.add(id);
+  }
+  assert.equal(orderSigs.size, 10, `Expected 10/10 distinct orders, got ${orderSigs.size}`);
+  assert.ok(subsetSigs.size >= 8, `Expected >= 8/10 distinct subsets, got ${subsetSigs.size}`);
+  assert.ok(uniqueCovered.size >= 19, `Expected >= 19/24 unique sentences covered across 10 runs, got ${uniqueCovered.size}`);
 });

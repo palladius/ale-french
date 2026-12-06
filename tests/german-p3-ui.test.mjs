@@ -26,7 +26,7 @@ test('1. german-p3.html mounts unified <puffin-header> & <puffin-footer> (0 whit
   const html = fs.readFileSync(filePath, 'utf8');
   assert.match(html, /<puffin-header\s+mode="subpage"\s+lang="de"\s+page="german-p3\.html"/, 'must mount <puffin-header> for german-p3.html');
   assert.match(html, /<puffin-footer\b/, 'must mount <puffin-footer>');
-  assert.match(html, /src="src\/puffin-header\.js\?v=4"/, 'must load src/puffin-header.js?v=4');
+  assert.match(html, /src="src\/puffin-header\.js\?v=5"/, 'must load src/puffin-header.js?v=5');
   assert.match(html, /src="src\/puffin-footer\.js"/, 'must load src/puffin-footer.js');
   assert.match(html, /src="german-p3-data\.js"/, 'must load german-p3-data.js');
   assert.doesNotMatch(html, /<header[\s>]/i, 'must NOT have hand-coded <header>');

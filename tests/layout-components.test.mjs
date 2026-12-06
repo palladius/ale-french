@@ -98,8 +98,8 @@ test('5. puffin-login.js guards un-upgraded custom element before calling el.get
 
 test('6. critic-it regressions: IT hub CTA, IT Feeling Lucky, /l/italian/ route, and italian.html quiz & audio fixes', () => {
   const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
-  // IT switchLabel must point to French, not Italian
-  assert.match(indexHtml, /it:\s*\{[\s\S]*?switchLabel:\s*['"]Passa al Francese 🇫🇷 →['"]/, 'IT hub switchLabel must say Passa al Francese');
+  // IT switchLabel must point to English (4-language cycle FR -> DE -> IT -> EN -> FR)
+  assert.match(indexHtml, /it:\s*\{[\s\S]*?switchLabel:\s*['"]Passa all\\'Inglese 🇬🇧 →['"]/, 'IT hub switchLabel must say Passa all\'Inglese');
   // Feeling Lucky must scope to activeLang
   assert.match(indexHtml, /LUCKY_POOLS|activeLang === 'it'/, 'Feeling Lucky must pick from activeLang pool');
   // IT Articoli card must not reuse French "le la les" image
@@ -130,7 +130,7 @@ test('7. Single-row compact header on desktop & split-screen (>=900px FR/DE, >=7
 
   for (const page of MAIN_PAGES) {
     const html = fs.readFileSync(path.join(ROOT_DIR, page), 'utf8');
-    assert.match(html, /src="src\/puffin-header\.js\?v=4"/, `${page} must cache-bust puffin-header.js with ?v=4`);
+    assert.match(html, /src="src\/puffin-header\.js\?v=5"/, `${page} must cache-bust puffin-header.js with ?v=5`);
   }
 });
 

@@ -17,7 +17,7 @@
   };
 
   function detectLangFromLocation(pathname, search, explicitLang) {
-    if (explicitLang && ['fr', 'de', 'it'].includes(explicitLang)) return explicitLang;
+    if (explicitLang && ['fr', 'de', 'it', 'en'].includes(explicitLang)) return explicitLang;
     const p = String(pathname || '');
     const qs = new URLSearchParams(String(search || ''));
     const qLang = qs.get('lang');
@@ -25,16 +25,18 @@
     if (isHome) {
       if (qLang === 'de') return 'de';
       if (qLang === 'it') return 'it';
+      if (qLang === 'en') return 'en';
       return 'fr';
     }
     if (p.endsWith('german.html') || p.endsWith('german-p3.html') || p.includes('/german/') || p.includes('/l/de') || p.includes('/lang/de')) return 'de';
     if (p.endsWith('italian.html') || p.includes('/italian/') || p.includes('/l/it') || p.includes('/lang/it')) return 'it';
+    if (p.endsWith('english.html') || p.includes('/english/') || p.includes('/l/en') || p.includes('/lang/en')) return 'en';
     return 'fr';
   }
 
   function buildSliderHTML(activeLang) {
     return `
-      <div id="lang-slider-control" class="lang-slider is-${activeLang}" role="group" aria-label="Scegli lingua: Francese, Tedesco o Italiano">
+      <div id="lang-slider-control" class="lang-slider is-${activeLang}" role="group" aria-label="Scegli lingua: Francese, Tedesco, Italiano o Inglese">
         <span class="lang-slider-thumb" aria-hidden="true"></span>
         <button type="button" class="lang-slider-btn ${activeLang === 'fr' ? 'active' : ''}" data-lang="fr" title="Francese 🇫🇷">
           <span class="lang-slider-flag">🇫🇷</span><span>FR</span>
@@ -44,6 +46,9 @@
         </button>
         <button type="button" class="lang-slider-btn ${activeLang === 'it' ? 'active' : ''}" data-lang="it" title="Italiano 🇮🇹">
           <span class="lang-slider-flag">🇮🇹</span><span>IT</span>
+        </button>
+        <button type="button" class="lang-slider-btn ${activeLang === 'en' ? 'active' : ''}" data-lang="en" title="English 🇬🇧">
+          <span class="lang-slider-flag">🇬🇧</span><span>EN</span>
         </button>
       </div>
     `;
@@ -70,6 +75,9 @@
         it: [
           { href: 'italian.html?tab=verbs', label: 'Verbi IT', icon: ICONS.verbes },
           { href: 'italian.html?tab=articles', label: 'Articoli IT', icon: ICONS.articles }
+        ],
+        en: [
+          { href: 'english.html', label: "There · They're · Their", icon: ICONS.verbes }
         ]
       };
       const items = heroLinks[lang] || heroLinks.fr;
@@ -109,6 +117,15 @@
           <a href="index.html?lang=it" class="nav-tab nav-tab-home" aria-label="Home" title="Home">${ICONS.home}<span class="home-label">Home</span></a>
           <button type="button" class="nav-tab active" data-tab="verbs">${ICONS.verbes}<span>Verbi</span></button>
           <button type="button" class="nav-tab" data-tab="articles">${ICONS.articles}<span>Articoli</span></button>
+        </div>
+      `;
+    }
+
+    if (lang === 'en') {
+      return `
+        <div class="nav-tabs" id="enNavTabs">
+          <a href="index.html?lang=en" class="nav-tab nav-tab-home" aria-label="Home" title="Home">${ICONS.home}<span class="home-label">Home</span></a>
+          <a href="english.html" class="nav-tab active">${ICONS.verbes}<span>There · They're · Their</span></a>
         </div>
       `;
     }
@@ -234,6 +251,13 @@
         { label: 'Verbi & Articoli', href: null }
       ];
     }
+    if (p === 'english.html') {
+      return [
+        { label: 'Slinguazzo', href: 'index.html?lang=en' },
+        { label: 'English', href: 'index.html?lang=en' },
+        { label: "There · They're · Their", href: null }
+      ];
+    }
     if (p === 'parents.html') {
       return [
         { label: 'Slinguazzo', href: 'index.html?lang=it' },
@@ -355,6 +379,9 @@
       header.puffin-sub-header.lang-fr { border-bottom-color: #3b82f6 !important; }
       header.puffin-sub-header.lang-de { border-bottom-color: #f59e0b !important; }
       header.puffin-sub-header.lang-it { border-bottom-color: #10b981 !important; }
+      header.puffin-sub-header.lang-en { border-bottom-color: #3b82f6 !important; }
+      header .lang-slider-btn { padding: 3px 6px !important; font-size: 0.7rem !important; gap: 2px !important; }
+      header .lang-slider-flag { font-size: 0.82rem !important; }
 
       header.puffin-sub-header .hero-banner-bg {
         position: absolute;
