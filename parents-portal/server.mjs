@@ -18,7 +18,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const VERSION_PATH = path.resolve(__dirname, '..', 'VERSION');
-const APP_VERSION = fs.existsSync(VERSION_PATH) ? fs.readFileSync(VERSION_PATH, 'utf8').trim() : '2.0.7';
+const APP_VERSION = fs.existsSync(VERSION_PATH) ? fs.readFileSync(VERSION_PATH, 'utf8').trim() : '2.1.0';
 const RUNTIME_ENV = process.env.NODE_ENV || 'development';
 
 const DEFAULT_SCORES_URL =
