@@ -146,10 +146,13 @@ test('4. p3-cross.html, liste-courses.html, italian.html, index.html Hub cards, 
     'fr-syllabes', 'fr-contraires',
     'de-suchsel', 'de-luecken',
     'it-crucipuzzle', 'it-parole-buchi', 'it-sillabe', 'it-contrari', 'it-punteggiatura',
-    'en-word-search', 'en-spelling', 'en-opposites', 'en-sentences'
+    'en-homophones'
   ];
   for (const cid of expectedCards) {
     assert.ok(indexHtml.includes(`id: '${cid}'`), `index.html must include Hub card "${cid}"`);
+  }
+  for (const hiddenEn of ['en-word-search', 'en-spelling', 'en-opposites', 'en-sentences']) {
+    assert.ok(!indexHtml.includes(`id: '${hiddenEn}'`), `English Hub must stay small (only en-homophones); unexpected "${hiddenEn}"`);
   }
 
   const routes = [

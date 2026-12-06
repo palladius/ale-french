@@ -275,7 +275,7 @@ def audit_hub_and_standalone_shell(page: Page, base_url: str, page_errors: list[
     if not all([it_hub["hasCrucipuzzle"], it_hub["hasParoleBuchi"], it_hub["hasSillabe"], it_hub["hasContrari"], it_hub["hasPunteggiatura"]]):
         raise AssertionError(f"Card cross-pollination IT mancanti su index.html?lang=it! {it_hub}")
 
-    # Verify English Hub (`index.html?lang=en`) + all 4 new EN cards + 4-language slider single-row intact at 960x900 & 1280x800 + uiLang toggle
+    # Verify English Hub (`index.html?lang=en`) stays compact (ONLY There/They're/Their) + 4-language slider single-row intact at 960x900 & 1280x800 + uiLang toggle
     page.goto(f"{base_url}/index.html?lang=en", wait_until="networkidle")
     login_as_bot(page)
     page.wait_for_timeout(250)
@@ -291,16 +291,12 @@ def audit_hub_and_standalone_shell(page: Page, base_url: str, page_errors: list[
             return {
                 hasEnCard: text.includes("There") && text.includes("Their") && html.includes('english.html'),
                 enImgLoaded: Boolean(img && img.complete && img.naturalWidth > 0),
-                hasWordSearch: html.includes('en-word-search.jpg'),
-                hasSpelling: html.includes('en-spelling.jpg'),
-                hasOpposites: html.includes('en-opposites.jpg'),
-                hasSentences: html.includes('en-sentences.jpg'),
                 cardCount: document.querySelectorAll('.hub-card').length
             };
         }"""
     )
-    if not all([en_hub["hasEnCard"], en_hub["enImgLoaded"], en_hub["hasWordSearch"], en_hub["hasSpelling"], en_hub["hasOpposites"], en_hub["hasSentences"]]):
-        raise AssertionError(f"Card/immagini EN mancanti su index.html?lang=en! {en_hub}")
+    if not (en_hub["hasEnCard"] and en_hub["enImgLoaded"] and en_hub["cardCount"] == 1):
+        raise AssertionError(f"Hub EN deve avere SOLO la card There/They're/Their! {en_hub}")
 
     # Test uiLang toggle it <-> en
     ui_toggle_ok = page.evaluate(
