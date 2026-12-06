@@ -1696,7 +1696,7 @@
 
       if (currentQuestionIndex === 0 || roundQuestions.length === 0) {
         const pool = [
-          ...SEBY_DATA.couleurs.map(c => ({ id: c.id, fr: c.fr, it: c.it, icon: c.icon, hex: c.hex, type: 'colore' })),
+          ...SEBY_DATA.couleurs.map(c => ({ id: c.id, fr: c.fr, it: c.it, icon: c.icon, hex: c.hex, border: c.border, type: 'colore' })),
           ...SEBY_DATA.formes.map(f => ({ id: f.id, fr: f.fr, it: f.it, icon: f.icon, type: 'forma' }))
         ];
         roundQuestions = pool.sort(() => 0.5 - Math.random()).slice(0, TOTAL_QUESTIONS_PER_ROUND);
@@ -1713,7 +1713,7 @@
       questionHintsUsed = 0;
 
       const otherItems = [
-        ...SEBY_DATA.couleurs.map(c => ({ id: c.id, fr: c.fr, it: c.it, icon: c.icon, hex: c.hex, type: 'colore' })),
+        ...SEBY_DATA.couleurs.map(c => ({ id: c.id, fr: c.fr, it: c.it, icon: c.icon, hex: c.hex, border: c.border, type: 'colore' })),
         ...SEBY_DATA.formes.map(f => ({ id: f.id, fr: f.fr, it: f.it, icon: f.icon, type: 'forma' }))
       ].filter(x => x.id !== currentQuestion.id).sort(() => 0.5 - Math.random()).slice(0, 3);
 
@@ -1726,8 +1726,8 @@
             <span class="game-step-badge">Sfida ${currentQuestionIndex + 1} di ${TOTAL_QUESTIONS_PER_ROUND} 🎨</span>
           </div>
 
-          <h3 style="font-size: 1.45rem; color: #065f46; margin-bottom: 4px;">Ascolta e trova il colore o la forma!</h3>
-          <p style="color: #64748b; font-size: 0.95rem;">Tocca per ascoltare la voce:</p>
+          <h3 style="font-size: 1.45rem; color: #065f46; margin-bottom: 4px;">Ascolta e tocca il colore o la forma giusta!</h3>
+          <p style="color: #64748b; font-size: 0.95rem;">Tocca per ascoltare la voce (niente suggerimenti scritti!):</p>
 
           <button class="quiz-audio-prompt-btn" onclick="speakFr('${escapeSingleQuotes(currentQuestion.fr)}')">
             🔊
@@ -1735,12 +1735,11 @@
 
           <div class="quiz-options-grid">
             ${options.map(opt => `
-              <button class="quiz-opt-btn" onclick="checkCouleurAnswer(this, '${escapeSingleQuotes(opt.fr)}', '${escapeSingleQuotes(currentQuestion.fr)}')">
-                <span style="font-size: 2.4rem;">${opt.icon}</span>
-                <div style="text-align: left;">
-                  <div style="font-size: 1.25rem;">${opt.fr}</div>
-                  <div style="font-size: 0.85rem; color: #64748b; font-weight: normal;">${opt.it}</div>
-                </div>
+              <button class="quiz-opt-btn" style="justify-content:center;padding:18px;" data-couleur-id="${opt.id}" onclick="checkCouleurAnswer(this, '${escapeSingleQuotes(opt.fr)}', '${escapeSingleQuotes(currentQuestion.fr)}')">
+                ${opt.type === 'colore'
+                  ? `<span class="couleur-swatch-btn" style="display:inline-block;width:64px;height:64px;border-radius:16px;background:${opt.hex};border:3px solid ${opt.border || 'rgba(15,23,42,0.2)'};box-shadow:0 4px 10px rgba(0,0,0,0.14);"></span>`
+                  : `<span style="font-size:3rem;line-height:1;">${opt.icon}</span>`}
+                <span class="couleur-reveal-word" style="display:none;font-size:1.15rem;font-weight:700;margin-left:10px;">${opt.fr}</span>
               </button>
             `).join('')}
           </div>
@@ -1756,6 +1755,8 @@
       if (questionAnswered) return;
       const fb = document.getElementById('game-feedback-msg');
       const isCorrect = (chosen === correct);
+      const revealSpan = btn && btn.querySelector ? btn.querySelector('.couleur-reveal-word') : null;
+      if (revealSpan) revealSpan.style.display = 'inline';
 
       if (typeof recordFrenchTelemetry === 'function') {
         const now = (typeof performance !== 'undefined') ? performance.now() : Date.now();

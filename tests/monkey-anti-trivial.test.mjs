@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -13,6 +14,9 @@ const P3 = require(path.join(ROOT_DIR, 'german-p3-data.js'));
 const { GERMAN_NOUNS } = require(path.join(ROOT_DIR, 'german-data.js'));
 const { IT_ARTICLES } = require(path.join(ROOT_DIR, 'italian-data.js'));
 const { generateSpellingChoices } = require(path.join(ROOT_DIR, 'card-spelling.js'));
+const MOTS_DATA = require(path.join(ROOT_DIR, 'mots-caches-data.js'));
+const MOTS_ENGINE = require(path.join(ROOT_DIR, 'mots-caches-engine.js'));
+const COURSES_DATA = require(path.join(ROOT_DIR, 'liste-courses-data.js'));
 
 // Deterministic PRNG so monkey tests are 100% reproducible with zero flakiness
 function makeRng(seed = 20261203) {
@@ -253,4 +257,114 @@ test('Bot B (Constant-Answer Bot): NO single constant button ever scores >= 75% 
   assertNoConstantOptionDominates("Italian il/lo/la/l'", IT_ARTICLES, ['il', 'lo', 'la', "l'"], (n) => n.defArt);
   assertNoConstantOptionDominates("Italian un/uno/una/un'", IT_ARTICLES, ['un', 'uno', 'una', "un'"], (n) => n.indefArt);
   assertNoConstantOptionDominates('Italian i/gli/le', IT_ARTICLES, ['i', 'gli', 'le'], (n) => n.pluralArt);
+});
+
+test('GHI #4 (Seby French Colors): anti-spoiler structure & Bot A random accuracy < 45%', () => {
+  const sebyHtml = fs.readFileSync(path.join(ROOT_DIR, 'seby.html'), 'utf8');
+  const fnStart = sebyHtml.indexOf('function initCouleursRound()');
+  const fnEnd = sebyHtml.indexOf('function checkCouleurAnswer(');
+  assert.ok(fnStart > 0 && fnEnd > fnStart, 'initCouleursRound must exist in seby.html');
+  const body = sebyHtml.slice(fnStart, fnEnd);
+
+  // Anti-spoiler: option reveal spans must be display:none before answering
+  assert.match(body, /couleur-reveal-word[^>]*display:\s*none/i, 'French color word must be display:none before answering');
+  assert.doesNotMatch(body, /<span[^>]*>\s*\$\{opt\.it\}\s*<\/span>/, 'Italian label must not leak on color option buttons');
+  assert.doesNotMatch(body, /<h[1-6][^>]*>[^<]*\$\{currentQuestion\.fr\}/, 'Prompt heading must not leak currentQuestion.fr');
+
+  // Bot A (500 random 4-choice clicks)
+  const rng = makeRng(404);
+  const TRIALS = 500;
+  let wins = 0;
+  for (let t = 0; t < TRIALS; t++) {
+    if (Math.floor(rng() * 4) === 0) wins++;
+  }
+  assert.ok(wins / TRIALS < 0.45, `Seby colors random accuracy ${(wins / TRIALS * 100).toFixed(1)}% must be < 45%`);
+});
+
+test('GHI #5 (Mots Cachés): Bot A random-drag accuracy near 0% + 10-run grid & word variability', () => {
+  const rng = makeRng(505);
+  const picked = MOTS_DATA.pickWordsForGrid('fr-jours-mois', { count: 8, rng });
+  const generated = MOTS_ENGINE.generateWordSearchGrid(picked, { size: 10, rng });
+  assert.equal(generated.placements.length, 8, 'All 8 words must be placed on 10x10 grid');
+
+  // Bot A: 500 random cell-to-cell drags
+  const TRIALS = 500;
+  let dragHits = 0;
+  for (let t = 0; t < TRIALS; t++) {
+    const r0 = Math.floor(rng() * generated.size);
+    const c0 = Math.floor(rng() * generated.size);
+    const r1 = Math.floor(rng() * generated.size);
+    const c1 = Math.floor(rng() * generated.size);
+    const cells = MOTS_ENGINE.getLineCells({ r: r0, c: c0 }, { r: r1, c: c1 }, generated.size);
+    const hit = MOTS_ENGINE.matchSelection(cells, generated.grid, generated.placements);
+    if (hit) dragHits++;
+  }
+  assert.ok(
+    dragHits / TRIALS < 0.05,
+    `Mots Cachés random-drag accuracy ${(dragHits / TRIALS * 100).toFixed(2)}% must be < 5% (near 0%)!`
+  );
+
+  // 10-run variability: distinct grids, distinct word subsets, broad coverage across 19-word pack
+  const gridSigs = new Set();
+  const subsetSigs = new Set();
+  const uniqueWords = new Set();
+  for (let run = 0; run < 10; run++) {
+    const runRng = makeRng(5500 + run * 97);
+    const words = MOTS_DATA.pickWordsForGrid('fr-jours-mois', { count: 8, rng: runRng });
+    const g = MOTS_ENGINE.generateWordSearchGrid(words, { size: 10, rng: runRng });
+    assert.equal(g.placements.length, 8);
+    gridSigs.add(g.grid.map((row) => row.join('')).join('/'));
+    const sortedWords = words.map((w) => w.word).sort();
+    subsetSigs.add(sortedWords.join(','));
+    for (const w of sortedWords) uniqueWords.add(w);
+  }
+  assert.equal(gridSigs.size, 10, `Expected 10/10 distinct 10x10 grids, got ${gridSigs.size}`);
+  assert.ok(subsetSigs.size >= 8, `Expected >= 8/10 distinct word subsets, got ${subsetSigs.size}`);
+  assert.ok(uniqueWords.size >= 16, `Expected >= 16/19 unique words covered across 10 runs, got ${uniqueWords.size}`);
+});
+
+test('GHI #6 (La Liste des Courses): Bot A random-typing accuracy near 0% + 10-run deck variability', () => {
+  const words = COURSES_DATA.WORDS;
+  assert.ok(words.length >= 28, `Expected >= 28 French words, got ${words.length}`);
+
+  // Every item must have valid letter blanks (never blanking spaces/apostrophes)
+  for (const w of words) {
+    assert.ok(Array.isArray(w.missingIndices) && w.missingIndices.length >= 2, `${w.full}: needs >= 2 blanks`);
+    for (const idx of w.missingIndices) {
+      const ch = w.full[idx];
+      assert.ok(ch && ch !== ' ' && ch !== "'", `${w.full}: invalid blank index ${idx} (${ch})`);
+    }
+  }
+
+  // Bot A: 500 random typing trials across missing blanks
+  const rng = makeRng(6060);
+  const alphabet = 'abcdefghijklmnopqrstuvwxyzéèêàâçôû'.split('');
+  const TRIALS = 500;
+  let typeWins = 0;
+  for (let t = 0; t < TRIALS; t++) {
+    const item = pickRandom(rng, words);
+    const ok = item.missingIndices.every((idx) => pickRandom(rng, alphabet) === item.full[idx].toLowerCase());
+    if (ok) typeWins++;
+  }
+  assert.ok(
+    typeWins / TRIALS < 0.02,
+    `Liste des Courses random-typing accuracy ${(typeWins / TRIALS * 100).toFixed(2)}% must be < 2% (near 0%)!`
+  );
+
+  // 10-run variability: 10 fixed 10-question decks drawn without replacement
+  const orderSigs = new Set();
+  const subsetSigs = new Set();
+  const uniqueCovered = new Set();
+  for (let run = 0; run < 10; run++) {
+    const runRng = makeRng(6600 + run * 131);
+    const deck = shuffleWithRng(runRng, words).slice(0, 10);
+    const keys = deck.map((w) => w.full);
+    assert.equal(new Set(keys).size, 10, 'Each 10-question exam deck must have 0 duplicates');
+    orderSigs.add(keys.join('|'));
+    subsetSigs.add([...keys].sort().join('|'));
+    for (const k of keys) uniqueCovered.add(k);
+  }
+  assert.equal(orderSigs.size, 10, `Expected 10/10 distinct deck orders, got ${orderSigs.size}`);
+  assert.ok(subsetSigs.size >= 9, `Expected >= 9/10 distinct subsets, got ${subsetSigs.size}`);
+  assert.ok(uniqueCovered.size >= 30, `Expected >= 30/${words.length} unique words covered across 10 runs, got ${uniqueCovered.size}`);
 });

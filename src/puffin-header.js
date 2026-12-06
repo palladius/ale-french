@@ -175,6 +175,20 @@
         { label: 'Spazio Seby (A1)', href: null }
       ];
     }
+    if (p === 'mots-caches.html') {
+      return [
+        { label: 'Slinguazzo', href: 'index.html?lang=fr' },
+        { label: 'Français', href: 'index.html?lang=fr' },
+        { label: 'Mots Cachés', href: null }
+      ];
+    }
+    if (p === 'liste-courses.html') {
+      return [
+        { label: 'Slinguazzo', href: 'index.html?lang=fr' },
+        { label: 'Français', href: 'index.html?lang=fr' },
+        { label: 'La Liste des Courses', href: null }
+      ];
+    }
     if (p === 'german.html') {
       const lv = qs.get('level');
       const lvNames = { '0': 'Esplora', '1': 'der / die / das', '2': 'Categorie', '3': 'Plurali', '4': 'Laute', '5': 'Tastiera' };

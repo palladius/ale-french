@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔍 Jeu: Mots cachés — Slinguazzo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="profile-switcher.css?v=4">
+  <script type="module" src="src/puffin-login.js?v=4"></script>
+  <script src="src/device-mode.js?v=1"></script>
+  <script src="src/puffin-header.js?v=4"></script>
+  <script src="src/puffin-footer.js?v=1"></script>
+  <style>
+    :root {
+      --bg-top: #eef6ff;
+      --bg-bot: #f0fdf4;
+      --surface: #ffffff;
+      --border: #dbeafe;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --blue-dark: #1e40af;
+      --sage: #2e6f5b;
+      --coral: #e11d48;
+      --green: #16a34a;
+      --amber: #f59e0b;
+      --radius: 22px;
+      --shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Fredoka', 'Lexend', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 16px 36px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Hero Strip (semantic section, not a duplicate banner tag) */
+    .mc-hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 9px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 10px 22px -12px rgba(29, 78, 216, 0.45);
+    }
+
+    .mc-hero-left {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      min-width: 220px;
+      flex: 1;
+    }
+
+    .mc-hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .mc-hero h1 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.15;
+    }
+
+    .mc-hero p {
+      font-size: 0.84rem;
+      color: #e0f2fe;
+      width: 100%;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.26);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+    }
+
+    /* Controls Bar */
+    .mc-controls {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.12);
+    }
+
+    .pack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pack-pill {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .pack-pill:hover {
+      border-color: var(--blue);
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .pack-pill.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .pack-lang-tag {
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .pack-pill.active .pack-lang-tag {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .mc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .size-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .size-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .size-btn.active {
+      background: #ffffff;
+      color: #1d4ed8;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    }
+
+    .btn {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+      text-decoration: none;
+    }
+
+    .btn:hover { transform: translateY(-1px); border-color: #94a3b8; }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+
+    .btn-hint {
+      background: #fef3c7;
+      border-color: #fbbf24;
+      color: #92400e;
+    }
+    .btn-hint:hover { background: #fde68a; }
+
+    /* Exam HUD */
+    .exam-hud {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(90deg, #1e1b4b, #312e81);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px -10px rgba(30, 27, 75, 0.55);
+    }
+
+    .exam-hud-badge {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+    }
+
+    /* Main Workspace Layout */
+    .mc-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .mc-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Grid Card */
+    .mc-board-card {
+      background: var(--surface);
+      border: 2.5px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mc-live-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 32px;
+      flex-wrap: wrap;
+    }
+
+    .mc-selection-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1e40af;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      min-height: 34px;
+      transition: all 0.15s;
+    }
+
+    .mc-selection-preview.idle {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #64748b;
+      letter-spacing: 0.01em;
+      font-weight: 500;
+      font-size: 0.88rem;
+    }
+
+    .mc-selection-preview.match {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #166534;
+    }
+
+    .mc-selection-preview.miss {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .mc-progress-pill {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      color: #166534;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mc-grid-wrap {
+      position: relative;
+      width: 100%;
+      max-width: min(440px, 50vh);
+      aspect-ratio: 1 / 1;
+      border: 2.5px solid #475569;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+    }
+
+    .mc-grid {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(var(--grid-size, 10), 1fr);
+      grid-template-rows: repeat(var(--grid-size, 10), 1fr);
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .mc-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.05rem, 3.1vw, 1.55rem);
+      font-weight: 700;
+      color: #0f172a;
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      position: relative;
+      transition: transform 0.1s ease, color 0.12s ease;
+    }
+
+    .mc-cell.last-col { border-right: none; }
+    .mc-cell.last-row { border-bottom: none; }
+
+    .mc-cell.selecting {
+      color: #1e3a8a;
+      transform: scale(1.12);
+    }
+
+    .mc-cell.tap-anchor {
+      box-shadow: inset 0 0 0 3px #2563eb;
+      background: rgba(37, 99, 235, 0.14);
+      border-radius: 6px;
+    }
+
+    .mc-cell.hint-pulse {
+      animation: hintPulse 0.9s ease-in-out 3;
+      background: rgba(251, 191, 36, 0.38);
+      color: #92400e;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+    }
+
+    .mc-overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .mc-touch-tip {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Word List Card */
+    .mc-sidebar {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mc-sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 2px dashed #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .mc-sidebar-head h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--sage);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mc-word-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 860px) {
+      .mc-word-list {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+    }
+
+    .mc-word-item {
+      border: 2px solid #f1f5f9;
+      background: #fff7f8;
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+
+    .mc-word-item:hover {
+      border-color: #fda4af;
+      transform: translateX(2px);
+    }
+
+    .mc-word-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .mc-word-emoji {
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .mc-word-text-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .mc-word-label {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--coral);
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    .mc-word-it {
+      font-size: 0.76rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .mc-word-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-size: 0.9rem;
+    }
+
+    .mc-word-item.found {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .mc-word-item.found .mc-word-label {
+      text-decoration: line-through;
+      text-decoration-thickness: 2.5px;
+      text-decoration-color: #2563eb;
+      color: #15803d;
+    }
+
+    .mc-found-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Victory Card */
+    .mc-victory {
+      display: none;
+      background: linear-gradient(135deg, #fefce8 0%, #dcfce7 55%, #dbeafe 100%);
+      border: 3px solid #22c55e;
+      border-radius: 26px;
+      padding: 26px 24px;
+      text-align: center;
+      box-shadow: 0 18px 36px -14px rgba(22, 163, 74, 0.35);
+      animation: popIn 0.28s ease-out;
+    }
+
+    .mc-victory.visible {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .mc-victory h2 {
+      font-size: 1.85rem;
+      color: #14532d;
+    }
+
+    .mc-victory-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .mc-stat-chip {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #bbf7d0;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 700;
+      color: #1e293b;
+      font-size: 0.94rem;
+    }
+
+    .mc-victory-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <puffin-header mode="subpage" lang="fr" page="mots-caches.html"></puffin-header>
+
+  <main>
+    <section class="mc-hero" aria-label="Intestazione Mots cachés">
+      <div class="mc-hero-left">
+        <span class="mc-hero-pill" id="mcPackBadge">📅 Compiti Ale · 8 direzioni</span>
+        <h1>🔍 Jeu: Mots cachés</h1>
+        <p id="mcHeroSubtitle">Trascina il dito o il mouse in orizzontale, verticale o diagonale per cerchiare le parole nascoste!</p>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Modalità di gioco">
+        <button type="button" class="mode-btn active" id="btnModePlay">🎨 Scopri &amp; Gioca</button>
+        <button type="button" class="mode-btn" id="btnModeExam">🏆 Esame Medaglia</button>
+      </div>
+    </section>
+
+    <section class="mc-controls" aria-label="Tema e impostazioni griglia">
+      <div class="pack-pills" id="packPills"></div>
+      <div class="mc-actions">
+        <div class="size-switch" role="group" aria-label="Dimensione griglia">
+          <button type="button" class="size-btn active" id="btnSize10" data-size="10">10×10</button>
+          <button type="button" class="size-btn" id="btnSize8" data-size="8">8×8 Facile</button>
+        </div>
+        <button type="button" class="btn btn-hint" id="btnHint">💡 Indizio</button>
+        <button type="button" class="btn btn-primary" id="btnNewGrid">🎲 Nuova Griglia</button>
+      </div>
+    </section>
+
+    <section class="exam-hud" id="examHud" aria-live="polite">
+      <span id="examHudScore">⭐ Punti: 0</span>
+      <span id="examHudProgress">Parole trovate: 0 / 8</span>
+      <span id="examHudTimer">⏱️ 00:00</span>
+      <span class="exam-hud-badge" id="examHudBadge">🎯 Modalità Esame Medaglia</span>
+    </section>
+
+    <section class="mc-victory" id="roundCompleteCard" aria-live="assertive">
+      <h2 id="victoryTitle">🏆 Grille Completata!</h2>
+      <p id="victorySubtitle">Fantastico! Hai trovato tutte le parole nascoste!</p>
+      <div class="mc-victory-stats" id="victoryStats"></div>
+      <div class="mc-victory-actions">
+        <button type="button" class="btn btn-primary" id="btnPlayAgain">🎲 Gioca un'altra Griglia</button>
+        <a href="index.html?lang=fr" class="btn">🏠 Torna alla Home</a>
+      </div>
+    </section>
+
+    <section class="mc-workspace">
+      <div class="mc-board-card">
+        <div class="mc-live-bar">
+          <div class="mc-selection-preview idle" id="mcSelectionPreview">👆 Trascina su una parola (o tocca inizio → fine)</div>
+          <div class="mc-progress-pill" id="mcProgressPill">0 / 8 trovate</div>
+        </div>
+        <div class="mc-grid-wrap" id="mcGridWrap">
+          <svg class="mc-overlay-svg" id="mcOverlaySvg" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="mc-grid" id="mcGrid" role="grid" aria-label="Griglia Mots cachés"></div>
+        </div>
+        <p class="mc-touch-tip">↔️ Orizzontale · ↕️ Verticale · ↗️↘️ Diagonale (anche al contrario!)</p>
+      </div>
+
+      <aside class="mc-sidebar" aria-label="Parole da trovare">
+        <div class="mc-sidebar-head">
+          <h2 id="sidebarTitle">📝 Parole da trovare</h2>
+          <span id="sidebarCount" style="font-size:0.84rem;font-weight:700;color:#64748b">0/8</span>
+        </div>
+        <div class="mc-word-list" id="mcWordList"></div>
+      </aside>
+    </section>
+  </main>
+
+  <puffin-footer lang="fr"></puffin-footer>
+
+  <script src="audio-player.js"></script>
+  <script src="telemetry.js"></script>
+  <script src="profile-switcher.js?v=3"></script>
+  <script src="mots-caches-data.js"></script>
+  <script src="mots-caches-engine.js"></script>
+  <script>
+    (function () {
+      const DATA = window.MOTS_CACHES_DATA;
+      const ENGINE = window.MOTS_CACHES_ENGINE;
+
+      // Ale's iconic blue pen first, followed by vivid semi-transparent highlighters
+      const PEN_PALETTE = [
+        { fill: 'rgba(37, 99, 235, 0.30)',  stroke: '#1d4ed8' },
+        { fill: 'rgba(16, 185, 129, 0.30)', stroke: '#047857' },
+        { fill: 'rgba(245, 158, 11, 0.32)', stroke: '#b45309' },
+        { fill: 'rgba(236, 72, 153, 0.28)', stroke: '#be185d' },
+        { fill: 'rgba(139, 92, 246, 0.30)', stroke: '#6d28d9' },
+        { fill: 'rgba(6, 182, 212, 0.30)',  stroke: '#0e7490' },
+        { fill: 'rgba(249, 115, 22, 0.30)', stroke: '#c2410c' },
+        { fill: 'rgba(20, 184, 166, 0.30)', stroke: '#0f766e' }
+      ];
+
+      const qs = new URLSearchParams(window.location.search);
+      const initialPack = qs.get('pack') || 'fr-jours-mois';
+      const initialSize = qs.get('size') === '8' ? 8 : 10;
+      const initialMode = qs.get('mode') === 'exam' ? 'exam' : 'play';
+
+      const state = {
+        packId: DATA.getPackById(initialPack).id,
+        size: initialSize,
+        mode: initialMode,
+        grid: [],
+        placements: [],
+        found: new Set(),
+        foundStrokes: [],
+        hintsUsed: 0,
+        wrongDrags: 0,
+        lastAudioUrl: null,
+        timerHandle: null,
+        startedAtMs: Date.now(),
+        exam: makeFreshExamState(),
+        // Pointer drag & tap-fallback state
+        isDragging: false,
+        dragStart: null,
+        dragCurrent: null,
+        dragMoved: false,
+        activePointerId: null,
+        tapAnchor: null
+      };
+
+      let currentAudioEl = null;
+
+      function makeFreshExamState() {
+        return {
+          playId: `play_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          startedAt: new Date().toISOString(),
+          points: 0,
+          submitted: false,
+          submittedScoreId: null
+        };
+      }
+
+      function syncUrl() {
+        try {
+          const next = new URL(window.location.href);
+          next.searchParams.set('pack', state.packId);
+          next.searchParams.set('size', String(state.size));
+          next.searchParams.set('mode', state.mode);
+          window.history.replaceState({}, '', next.toString());
+        } catch (_) {}
+      }
+
+      function updateDebugSnapshot() {
+        const pack = DATA.getPackById(state.packId);
+        window.__MOTS_CACHES_DEBUG = {
+          packId: state.packId,
+          lang: pack.lang,
+          mode: state.mode,
+          size: state.size,
+          playId: state.exam.playId,
+          grid: state.grid.map((row) => row.slice()),
+          placements: state.placements.map((p) => ({
+            word: p.word,
+            display: p.display,
+            normalized: p.normalized,
+            direction: p.direction,
+            start: p.start,
+            end: p.end,
+            cells: p.cells.map((c) => ({ r: c.r, c: c.c })),
+            audioSlug: p.audioSlug
+          })),
+          found: Array.from(state.found),
+          remaining: state.placements.filter((p) => !state.found.has(p.normalized)).map((p) => p.normalized),
+          lastAudioUrl: state.lastAudioUrl
+        };
+      }
+
+      function playChime(type) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const notes = type === 'win' ? [523, 659, 784, 1046] : [587, 784];
+          notes.forEach((freq, idx) => {
+            const t = ctx.currentTime + idx * 0.09;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.14, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.19);
+          });
+        } catch (_) {}
+      }
+
+      function speakFallback(text, lang) {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          const langCode = lang === 'de' ? 'de-DE' : (lang === 'it' ? 'it-IT' : 'fr-FR');
+          u.lang = langCode;
+          u.rate = 0.85;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const match = voices.find((v) => String(v.lang || '').toLowerCase().startsWith(lang));
+          if (match) u.voice = match;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      function playWordAudio(wordObj) {
+        if (!wordObj) return;
+        const pack = DATA.getPackById(state.packId);
+        const text = wordObj.display || wordObj.word || '';
+        const slug = wordObj.audioSlug || DATA.phraseToSlug(text);
+
+        if (pack.lang === 'fr' && slug) {
+          const url = `audio/fr-games/${slug}.mp3`;
+          state.lastAudioUrl = url;
+          updateDebugSnapshot();
+          try {
+            if (currentAudioEl) {
+              currentAudioEl.pause();
+              currentAudioEl.currentTime = 0;
+            }
+            const audio = new Audio(url);
+            currentAudioEl = audio;
+            audio.play().catch(() => {
+              speakFallback(text, 'fr');
+            });
+            return;
+          } catch (_) {
+            speakFallback(text, 'fr');
+            return;
+          }
+        }
+
+        if (pack.lang === 'de' && typeof window.playGermanAudio === 'function') {
+          try {
+            window.playGermanAudio(text);
+            return;
+          } catch (_) {}
+        }
+        speakFallback(text, pack.lang);
+      }
+
+      function renderPackPills() {
+        const container = document.getElementById('packPills');
+        container.innerHTML = DATA.PACKS.map((p) => `
+          <button type="button" class="pack-pill ${p.id === state.packId ? 'active' : ''}" data-pack="${p.id}">
+            <span>${p.emoji}</span>
+            <span>${p.title}</span>
+            <span class="pack-lang-tag">${p.lang}</span>
+          </button>
+        `).join('');
+
+        container.querySelectorAll('.pack-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.packId = btn.dataset.pack;
+            startNewGame();
+          });
+        });
+      }
+
+      function updateModeButtons() {
+        document.getElementById('btnModePlay').classList.toggle('active', state.mode === 'play');
+        document.getElementById('btnModeExam').classList.toggle('active', state.mode === 'exam');
+        document.getElementById('btnSize10').classList.toggle('active', state.size === 10);
+        document.getElementById('btnSize8').classList.toggle('active', state.size === 8);
+      }
+
+      function formatTimer(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function updateHud() {
+        const total = state.placements.length;
+        const foundCount = state.found.size;
+        document.getElementById('mcProgressPill').textContent = `${foundCount} / ${total} trovate`;
+        document.getElementById('sidebarCount').textContent = `${foundCount}/${total}`;
+
+        const hud = document.getElementById('examHud');
+        if (state.mode !== 'exam') {
+          hud.style.display = 'none';
+          return;
+        }
+        hud.style.display = 'flex';
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - state.startedAtMs) / 1000));
+        document.getElementById('examHudScore').textContent = `⭐ Punti: ${state.exam.points}`;
+        document.getElementById('examHudProgress').textContent = `Parole trovate: ${foundCount} / ${total}`;
+        document.getElementById('examHudTimer').textContent = `⏱️ ${formatTimer(elapsedSec)}`;
+        document.getElementById('examHudBadge').textContent = state.hintsUsed > 0
+          ? `💡 Indizi usati: ${state.hintsUsed}`
+          : '🎯 Modalità Esame Medaglia';
+      }
+
+      function setPreviewMessage(text, variant = 'idle') {
+        const el = document.getElementById('mcSelectionPreview');
+        el.textContent = text;
+        el.className = `mc-selection-preview ${variant}`;
+      }
+
+      function buildStrokeSvgMarkup(cells, palette, isLive) {
+        if (!cells || cells.length === 0) return '';
+        const first = cells[0];
+        const last = cells[cells.length - 1];
+        const x1 = first.c * 100 + 50;
+        const y1 = first.r * 100 + 50;
+        const x2 = last.c * 100 + 50;
+        const y2 = last.r * 100 + 50;
+        const strokeWidth = isLive ? 72 : 68;
+
+        if (isLive) {
+          return `
+            <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+              stroke="rgba(37, 99, 235, 0.30)" stroke-width="${strokeWidth}" stroke-linecap="round" />
+          `;
+        }
+        return `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+            stroke="${palette.stroke}" stroke-width="${strokeWidth + 6}" stroke-linecap="round" opacity="0.22" />
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+            stroke="${palette.fill}" stroke-width="${strokeWidth - 4}" stroke-linecap="round" />
+        `;
+      }
+
+      function renderOverlaySvg(liveCells = null) {
+        const svg = document.getElementById('mcOverlaySvg');
+        const vb = state.size * 100;
+        svg.setAttribute('viewBox', `0 0 ${vb} ${vb}`);
+        let html = '';
+        for (const st of state.foundStrokes) {
+          html += buildStrokeSvgMarkup(st.cells, st.palette, false);
+        }
+        if (liveCells && liveCells.length > 0) {
+          html += buildStrokeSvgMarkup(liveCells, PEN_PALETTE[0], true);
+        }
+        svg.innerHTML = html;
+      }
+
+      function renderGrid() {
+        const gridEl = document.getElementById('mcGrid');
+        gridEl.style.setProperty('--grid-size', String(state.size));
+        let html = '';
+        for (let r = 0; r < state.size; r++) {
+          for (let c = 0; c < state.size; c++) {
+            const letter = state.grid[r][c];
+            const classes = ['mc-cell'];
+            if (c === state.size - 1) classes.push('last-col');
+            if (r === state.size - 1) classes.push('last-row');
+            html += `<div class="${classes.join(' ')}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="Riga ${r + 1} Colonna ${c + 1} Lettera ${letter}">${letter}</div>`;
+          }
+        }
+        gridEl.innerHTML = html;
+        renderOverlaySvg(null);
+      }
+
+      function renderWordList() {
+        const listEl = document.getElementById('mcWordList');
+        listEl.innerHTML = state.placements.map((p) => {
+          const isFound = state.found.has(p.normalized);
+          return `
+            <button type="button" class="mc-word-item ${isFound ? 'found' : ''}" data-word="${p.normalized}" aria-label="Ascolta ${p.display}">
+              <span class="mc-word-left">
+                <span class="mc-word-emoji">${p.emoji || '✨'}</span>
+                <span class="mc-word-text-wrap">
+                  <span class="mc-word-label">${p.display}</span>
+                  ${isFound && p.it ? `<span class="mc-word-it">${p.it}</span>` : ''}
+                </span>
+              </span>
+              <span class="mc-word-right">
+                <span title="Ascolta pronuncia">🔊</span>
+                ${isFound ? '<span class="mc-found-check" aria-label="Trovata">✓</span>' : ''}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.mc-word-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const norm = btn.dataset.word;
+            const placement = state.placements.find((p) => p.normalized === norm);
+            if (placement) playWordAudio(placement);
+          });
+        });
+      }
+
+      function highlightSelectingCells(cells) {
+        const gridEl = document.getElementById('mcGrid');
+        gridEl.querySelectorAll('.mc-cell.selecting').forEach((el) => el.classList.remove('selecting'));
+        if (!cells || cells.length === 0) return;
+        for (const { r, c } of cells) {
+          const cellEl = gridEl.querySelector(`.mc-cell[data-r="${r}"][data-c="${c}"]`);
+          if (cellEl) cellEl.classList.add('selecting');
+        }
+      }
+
+      function updateTapAnchorVisual() {
+        const gridEl = document.getElementById('mcGrid');
+        gridEl.querySelectorAll('.mc-cell.tap-anchor').forEach((el) => el.classList.remove('tap-anchor'));
+        if (state.tapAnchor) {
+          const el = gridEl.querySelector(`.mc-cell[data-r="${state.tapAnchor.r}"][data-c="${state.tapAnchor.c}"]`);
+          if (el) el.classList.add('tap-anchor');
+        }
+      }
+
+      function getCellFromPoint(clientX, clientY) {
+        const gridEl = document.getElementById('mcGrid');
+        const rect = gridEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        const relX = Math.max(0, Math.min(rect.width - 0.001, clientX - rect.left));
+        const relY = Math.max(0, Math.min(rect.height - 0.001, clientY - rect.top));
+        const c = Math.max(0, Math.min(state.size - 1, Math.floor((relX / rect.width) * state.size)));
+        const r = Math.max(0, Math.min(state.size - 1, Math.floor((relY / rect.height) * state.size)));
+        return { r, c };
+      }
+
+      function submitExamScore() {
+        if (state.mode !== 'exam' || state.exam.submitted) return;
+        state.exam.submitted = true;
+        const pack = DATA.getPackById(state.packId);
+        const endedIso = new Date().toISOString();
+        const durationSec = Math.max(1, Math.round((Date.parse(endedIso) - Date.parse(state.exam.startedAt)) / 1000));
+        const total = state.placements.length;
+        const correct = state.found.size;
+
+        const examSnapshot = {
+          playId: state.exam.playId,
+          mode: `french-mots-caches-${state.packId}`,
+          packId: state.packId,
+          lang: pack.lang,
+          score: state.exam.points,
+          correct,
+          total,
+          rightAnswers: Array.from(state.found),
+          wrongAnswers: [],
+          hintsUsed: state.hintsUsed,
+          submittedScoreId: null
+        };
+        window.__SLINGUAZZO_LAST_EXAM = examSnapshot;
+
+        if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
+          try {
+            const curUser = (typeof window.PuffinLogin.getCurrentUser === 'function' && window.PuffinLogin.getCurrentUser()) || null;
+            const userStr = typeof curUser === 'string'
+              ? curUser
+              : String((curUser && (curUser.guest_name || curUser.username || curUser.name || curUser.id)) || '');
+            const isBot = Boolean(
+              (curUser && typeof curUser === 'object' && curUser.role === 'bot')
+              || /bot/i.test(userStr)
+            );
+            const res = window.PuffinLogin.submitScore({
+              appId: 'ale-french',
+              score: state.exam.points,
+              mode: `french-mots-caches-${state.packId}`,
+              started_at: state.exam.startedAt,
+              ended_at: endedIso,
+              duration_sec: durationSec,
+              extra: {
+                play_id: state.exam.playId,
+                is_bot: isBot,
+                language: pack.lang,
+                pack_id: state.packId,
+                grid_size: state.size,
+                app_version: window.ALE_FRENCH_VERSION || '2.1.0',
+                correct,
+                total,
+                hints_used: state.hintsUsed,
+                wrong_drags: state.wrongDrags,
+                right_answers: Array.from(state.found)
+              }
+            });
+            if (res && typeof res.then === 'function') {
+              res.then((data) => {
+                const sid = data && (data.id || data.score_id || data.scoreId || (data.score && data.score.id));
+                if (sid) {
+                  state.exam.submittedScoreId = sid;
+                  examSnapshot.submittedScoreId = sid;
+                }
+              }).catch(() => {});
+            }
+          } catch (_) {}
+        }
+      }
+
+      function showVictory() {
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+        playChime('win');
+        submitExamScore();
+
+        const elapsedSec = Math.max(1, Math.floor((Date.now() - state.startedAtMs) / 1000));
+        const total = state.placements.length;
+        const medal = state.hintsUsed === 0 ? '🥇 Oro' : (state.hintsUsed <= 2 ? '🥈 Argento' : '🥉 Bronzo');
+        const pack = DATA.getPackById(state.packId);
+
+        document.getElementById('victoryTitle').textContent = '🏆 Grille Completata!';
+        document.getElementById('victorySubtitle').textContent = state.mode === 'exam'
+          ? `Bravo! Hai completato l'esame Mots cachés (${pack.title}) con medaglia ${medal}!`
+          : `Fantastico! Hai trovato tutte le ${total} parole di ${pack.title}!`;
+
+        const statsHtml = [
+          `<span class="mc-stat-chip">✅ ${total} / ${total} parole</span>`,
+          `<span class="mc-stat-chip">⏱️ ${formatTimer(elapsedSec)}</span>`,
+          `<span class="mc-stat-chip">${medal}</span>`
+        ];
+        if (state.mode === 'exam') {
+          statsHtml.unshift(`<span class="mc-stat-chip">⭐ ${state.exam.points} punti</span>`);
+        }
+        document.getElementById('victoryStats').innerHTML = statsHtml.join('');
+        document.getElementById('roundCompleteCard').classList.add('visible');
+        document.getElementById('roundCompleteCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function evaluateSelection(cells) {
+        const remaining = state.placements.filter((p) => !state.found.has(p.normalized));
+        const matched = ENGINE.matchSelection(cells, state.grid, remaining);
+
+        if (matched) {
+          const placement = state.placements.find((p) => p.normalized === matched.normalized);
+          state.found.add(matched.normalized);
+          const palette = PEN_PALETTE[(state.found.size - 1) % PEN_PALETTE.length];
+          state.foundStrokes.push({
+            normalized: matched.normalized,
+            cells: cells.slice(),
+            palette
+          });
+
+          const wordPoints = state.hintsUsed > 0 ? 12 : 15;
+          state.exam.points += wordPoints;
+
+          renderOverlaySvg(null);
+          renderWordList();
+          updateHud();
+          updateDebugSnapshot();
+
+          const itSuffix = placement && placement.it && placement.it !== placement.display
+            ? ` (${placement.it})`
+            : '';
+          setPreviewMessage(`✅ Bravo! ${matched.display}${itSuffix}`, 'match');
+          playChime('found');
+          playWordAudio(placement || matched);
+
+          if (typeof window.recordFrenchTelemetry === 'function') {
+            try {
+              window.recordFrenchTelemetry({
+                item: matched.display,
+                mode: `french-mots-caches-${state.packId}`,
+                correct: true
+              });
+            } catch (_) {}
+          }
+
+          if (state.found.size === state.placements.length) {
+            setTimeout(showVictory, 350);
+          }
+        } else {
+          state.wrongDrags++;
+          const spelled = cells.map(({ r, c }) => state.grid[r][c]).join('');
+          setPreviewMessage(`❌ ${spelled} — riprova!`, 'miss');
+          renderOverlaySvg(null);
+        }
+      }
+
+      function wireGridPointerEvents() {
+        const gridEl = document.getElementById('mcGrid');
+
+        gridEl.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          const cell = getCellFromPoint(e.clientX, e.clientY);
+          if (!cell) return;
+          e.preventDefault();
+
+          state.isDragging = true;
+          state.dragStart = cell;
+          state.dragCurrent = cell;
+          state.dragMoved = false;
+          state.activePointerId = e.pointerId;
+
+          try { gridEl.setPointerCapture(e.pointerId); } catch (_) {}
+
+          highlightSelectingCells([cell]);
+          renderOverlaySvg([cell]);
+          setPreviewMessage(state.grid[cell.r][cell.c], '');
+        });
+
+        gridEl.addEventListener('pointermove', (e) => {
+          if (!state.isDragging) return;
+          const cell = getCellFromPoint(e.clientX, e.clientY);
+          if (!cell) return;
+          if (cell.r !== state.dragStart.r || cell.c !== state.dragStart.c) {
+            state.dragMoved = true;
+          }
+          state.dragCurrent = cell;
+          const line = ENGINE.getLineCells(state.dragStart, cell, state.size);
+          highlightSelectingCells(line);
+          renderOverlaySvg(line);
+          const letters = line.map(({ r, c }) => state.grid[r][c]).join(' ');
+          setPreviewMessage(letters, '');
+        });
+
+        function finishPointer(e) {
+          if (!state.isDragging) return;
+          const endCell = getCellFromPoint(e.clientX, e.clientY) || state.dragCurrent || state.dragStart;
+          const startCell = state.dragStart;
+          const moved = state.dragMoved || (endCell.r !== startCell.r || endCell.c !== startCell.c);
+
+          state.isDragging = false;
+          state.dragStart = null;
+          state.dragCurrent = null;
+          if (state.activePointerId !== null) {
+            try { gridEl.releasePointerCapture(state.activePointerId); } catch (_) {}
+            state.activePointerId = null;
+          }
+          highlightSelectingCells([]);
+
+          if (!moved) {
+            // Tap-start -> Tap-end accessibility fallback
+            if (!state.tapAnchor) {
+              state.tapAnchor = startCell;
+              updateTapAnchorVisual();
+              renderOverlaySvg(null);
+              setPreviewMessage(`📍 Inizio: ${state.grid[startCell.r][startCell.c]} — tocca l'ultima lettera!`, 'idle');
+            } else if (state.tapAnchor.r === startCell.r && state.tapAnchor.c === startCell.c) {
+              state.tapAnchor = null;
+              updateTapAnchorVisual();
+              renderOverlaySvg(null);
+              setPreviewMessage('👆 Trascina su una parola (o tocca inizio → fine)', 'idle');
+            } else {
+              const line = ENGINE.getLineCells(state.tapAnchor, startCell, state.size);
+              state.tapAnchor = null;
+              updateTapAnchorVisual();
+              evaluateSelection(line);
+            }
+            return;
+          }
+
+          // Real drag selection
+          state.tapAnchor = null;
+          updateTapAnchorVisual();
+          const line = ENGINE.getLineCells(startCell, endCell, state.size);
+          evaluateSelection(line);
+        }
+
+        gridEl.addEventListener('pointerup', finishPointer);
+        gridEl.addEventListener('pointercancel', finishPointer);
+      }
+
+      function giveHint() {
+        const remaining = state.placements.filter((p) => !state.found.has(p.normalized));
+        if (remaining.length === 0) return;
+        const target = remaining[0];
+        state.hintsUsed++;
+        const first = target.cells[0];
+        const cellEl = document.querySelector(`#mcGrid .mc-cell[data-r="${first.r}"][data-c="${first.c}"]`);
+        if (cellEl) {
+          cellEl.classList.remove('hint-pulse');
+          void cellEl.offsetWidth;
+          cellEl.classList.add('hint-pulse');
+        }
+        setPreviewMessage(`💡 "${target.display}" inizia nella riga ${first.r + 1}, colonna ${first.c + 1}!`, 'idle');
+        playWordAudio(target);
+        updateHud();
+      }
+
+      function startNewGame() {
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+        const pack = DATA.getPackById(state.packId);
+        const wordCount = state.size === 8 ? Math.min(6, pack.defaultCount || 6) : (pack.defaultCount || 8);
+        const picked = DATA.pickWordsForGrid(state.packId, {
+          count: wordCount,
+          maxLength: state.size
+        });
+        const generated = ENGINE.generateWordSearchGrid(picked, {
+          size: state.size,
+          directions: ENGINE.ALL_8
+        });
+
+        state.grid = generated.grid;
+        state.placements = generated.placements;
+        state.found = new Set();
+        state.foundStrokes = [];
+        state.hintsUsed = 0;
+        state.wrongDrags = 0;
+        state.tapAnchor = null;
+        state.startedAtMs = Date.now();
+        state.exam = makeFreshExamState();
+
+        document.getElementById('roundCompleteCard').classList.remove('visible');
+        document.getElementById('mcPackBadge').textContent = `${pack.emoji} ${pack.badge} · 8 direzioni`;
+        document.getElementById('mcHeroSubtitle').textContent = `${pack.subtitle} — Trascina in orizzontale, verticale o diagonale!`;
+        document.getElementById('sidebarTitle').textContent = `${pack.emoji} ${pack.title}`;
+        setPreviewMessage('👆 Trascina su una parola (o tocca inizio → fine)', 'idle');
+
+        renderPackPills();
+        updateModeButtons();
+        renderGrid();
+        renderWordList();
+        updateHud();
+        syncUrl();
+        updateDebugSnapshot();
+
+        if (state.mode === 'exam') {
+          state.timerHandle = setInterval(updateHud, 1000);
+        }
+      }
+
+      // Wire top controls
+      document.getElementById('btnModePlay').addEventListener('click', () => {
+        if (state.mode === 'play') return;
+        state.mode = 'play';
+        startNewGame();
+      });
+      document.getElementById('btnModeExam').addEventListener('click', () => {
+        if (state.mode === 'exam') return;
+        state.mode = 'exam';
+        startNewGame();
+      });
+      document.getElementById('btnSize10').addEventListener('click', () => {
+        if (state.size === 10) return;
+        state.size = 10;
+        startNewGame();
+      });
+      document.getElementById('btnSize8').addEventListener('click', () => {
+        if (state.size === 8) return;
+        state.size = 8;
+        startNewGame();
+      });
+      document.getElementById('btnHint').addEventListener('click', giveHint);
+      document.getElementById('btnNewGrid').addEventListener('click', startNewGame);
+      document.getElementById('btnPlayAgain').addEventListener('click', startNewGame);
+
+      wireGridPointerEvents();
+      startNewGame();
+    })();
+  </script>
+</body>
+</html>

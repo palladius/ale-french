@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🛒 La Liste des Courses (Tastiera) — Slinguazzo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="profile-switcher.css">
+  <script type="module" src="src/puffin-login.js?v=4"></script>
+  <script src="src/device-mode.js?v=1"></script>
+  <script src="src/puffin-header.js?v=4"></script>
+  <script src="src/puffin-footer.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --ok-fg: #15803d;
+      --ok-bg: #dcfce7;
+      --ok-bd: #22c55e;
+      --err-fg: #b91c1c;
+      --err-bg: #fee2e2;
+      --err-bd: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #fff7ed 0%, #f8fafc 260px);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 10px 16px;
+      box-shadow: 0 8px 20px -8px rgba(29, 78, 216, 0.35);
+    }
+
+    .back-pill {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .back-pill:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.24);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+    }
+
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .cat-btn {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .cat-btn.active {
+      background: #ea580c;
+      color: #ffffff;
+      border-color: #c2410c;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.26);
+    }
+
+    .notebook-card {
+      background: #fffdf7;
+      border: 2.5px solid #fed7aa;
+      border-radius: 26px;
+      padding: 24px 22px;
+      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+      position: relative;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 34px,
+        rgba(148, 163, 184, 0.14) 35px
+      );
+    }
+
+    .exam-hud {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fefce8;
+      border: 2px solid #fde047;
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #713f12;
+    }
+
+    .feedback-banner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 16px;
+      border-radius: 18px;
+      border: 2.5px solid transparent;
+      font-size: 0.98rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .feedback-banner.hidden { display: none; }
+    .feedback-banner.is-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
+    .feedback-banner.is-err { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-fg); }
+
+    .feedback-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .item-emoji {
+      font-size: 4.2rem;
+      line-height: 1;
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.12));
+    }
+
+    .item-it {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #334155;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      padding: 5px 16px;
+      border-radius: 999px;
+    }
+
+    .word-slots-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 8px;
+      max-width: 100%;
+    }
+
+    .slot-fixed {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f172a;
+      min-width: 24px;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .slot-space {
+      width: 18px;
+      display: inline-block;
+    }
+
+    .blank-input {
+      width: 48px;
+      height: 56px;
+      border: 3px solid #3b82f6;
+      border-radius: 14px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-family: inherit;
+      font-size: 1.85rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: all 0.14s ease;
+    }
+
+    .blank-input:focus {
+      border-color: #ea580c;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.24);
+      transform: scale(1.06);
+    }
+
+    .blank-input.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .blank-input.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .accent-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 12px;
+      background: #ffffff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+    }
+
+    .accent-key {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      border: 2px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-family: inherit;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+
+    .accent-key:hover { background: #dbeafe; transform: translateY(-2px); }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-confirm { background: linear-gradient(135deg, #16a34a, #059669); color: #ffffff; border-color: #15803d; }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #ffffff; border-color: #1d4ed8; }
+    .btn-audio { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+
+    .win-card {
+      background: linear-gradient(135deg, #fefce8, #dcfce7);
+      border: 3px solid #22c55e;
+      border-radius: 24px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 560px;
+    }
+  </style>
+</head>
+<body>
+  <puffin-header mode="subpage" lang="fr" page="liste-courses.html"></puffin-header>
+
+  <main>
+    <div class="top-bar">
+      <a href="index.html?lang=fr" class="back-pill">← Torna agli Esercizi FR</a>
+      <div class="mode-switch" role="group" aria-label="Modalità gioco o esame">
+        <button type="button" class="mode-btn active" id="btnModePlay">🎮 Scopri &amp; Gioca</button>
+        <button type="button" class="mode-btn" id="btnModeExam">🏆 Esame Medaglia</button>
+      </div>
+    </div>
+
+    <div class="cat-tabs" id="catTabs" role="tablist" aria-label="Categorie francesi"></div>
+
+    <section class="notebook-card" id="notebookCard">
+      <div class="exam-hud" id="examHud" style="display:none">
+        <span id="examHudScore">⭐ Punti: 0</span>
+        <span id="examHudProgress">Domanda 1 / 10</span>
+        <span>⌨️ La Liste des Courses</span>
+      </div>
+
+      <div class="feedback-banner hidden" id="feedbackBanner" role="status" aria-live="polite">
+        <img class="feedback-avatar" id="feedbackAvatar" src="images/avatar-ale.png" alt="Ale">
+        <div id="feedbackText"></div>
+      </div>
+
+      <div id="stageContent" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;"></div>
+    </section>
+  </main>
+
+  <puffin-footer lang="fr"></puffin-footer>
+
+  <script src="audio-player.js"></script>
+  <script src="telemetry.js"></script>
+  <script src="profile-switcher.js?v=3"></script>
+  <script src="liste-courses-data.js"></script>
+  <script>
+    (function () {
+      const DATA = window.LISTE_COURSES_DATA || { CATEGORIES: [], WORDS: [] };
+      const EXAM_LEN = 10;
+      const ACCENTS = ['é', 'è', 'ê', 'à', 'â', 'ç', 'ô', 'û'];
+      const qs = new URLSearchParams(window.location.search);
+
+      const state = {
+        mode: qs.get('mode') === 'exam' ? 'exam' : 'play',
+        category: qs.get('cat') || 'all',
+        qIndex: 0,
+        deck: null,
+        exam: resetExamState()
+      };
+
+      let autoAdvanceTimer = null;
+      let activeKeydown = null;
+      let currentAudio = null;
+
+      function resetExamState(deckLen = 0) {
+        return {
+          playId: `play_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          startedAt: new Date().toISOString(),
+          deckLen: deckLen || 0,
+          points: 0,
+          correct: 0,
+          total: 0,
+          rightAnswers: [],
+          wrongAnswers: [],
+          submitted: false,
+          submittedScoreId: null
+        };
+      }
+
+      function clearTimersAndKeys() {
+        if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
+        if (activeKeydown) { window.removeEventListener('keydown', activeKeydown); activeKeydown = null; }
+      }
+
+      function scheduleAutoAdvance(fn, delayMs = 1100) {
+        if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = setTimeout(() => { autoAdvanceTimer = null; fn(); }, delayMs);
+      }
+
+      function buildUniqueDeck(items) {
+        const seen = new Set();
+        const unique = [];
+        for (const it of (items || [])) {
+          const k = String(it.full || '').toLowerCase();
+          if (!seen.has(k)) {
+            seen.add(k);
+            unique.push(it);
+          }
+        }
+        for (let i = unique.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [unique[i], unique[j]] = [unique[j], unique[i]];
+        }
+        if (state.mode === 'exam') {
+          return unique.slice(0, Math.min(EXAM_LEN, unique.length));
+        }
+        return unique;
+      }
+
+      function getActivePool() {
+        const all = DATA.WORDS || [];
+        if (state.category === 'all') return all;
+        const filtered = all.filter((w) => w.category === state.category);
+        return filtered.length >= 4 ? filtered : all;
+      }
+
+      function getDeck() {
+        if (!state.deck) {
+          state.deck = buildUniqueDeck(getActivePool());
+        }
+        return state.deck;
+      }
+
+      function playChime(ok) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = ok ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(ok ? 660 : 240, ctx.currentTime);
+          if (ok) osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.19);
+        } catch (_) {}
+      }
+
+      function playFrGameAudio(item) {
+        if (!item) return;
+        const path = typeof DATA.getAudioPath === 'function'
+          ? DATA.getAudioPath(item.audioSlug || item.full)
+          : `audio/fr-games/${item.audioSlug}.mp3`;
+        try {
+          if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+          const a = new Audio(path);
+          currentAudio = a;
+          a.play().catch(() => {
+            if (typeof window.playFrenchAudio === 'function') window.playFrenchAudio(item.full);
+          });
+        } catch (_) {
+          if (typeof window.playFrenchAudio === 'function') window.playFrenchAudio(item.full);
+        }
+      }
+
+      function showFeedback(ok, msg) {
+        const banner = document.getElementById('feedbackBanner');
+        const textEl = document.getElementById('feedbackText');
+        banner.classList.remove('hidden', 'is-ok', 'is-err');
+        banner.classList.add(ok ? 'is-ok' : 'is-err');
+        textEl.innerHTML = `${ok ? '✅' : '❌'} ${msg}`;
+      }
+
+      function hideFeedback() {
+        document.getElementById('feedbackBanner').classList.add('hidden');
+      }
+
+      function updateHud(deckLen) {
+        const hud = document.getElementById('examHud');
+        if (typeof deckLen === 'number' && deckLen > 0) state.exam.deckLen = deckLen;
+        if (state.mode !== 'exam') {
+          hud.style.display = 'none';
+          return;
+        }
+        hud.style.display = 'flex';
+        const total = state.exam.deckLen || EXAM_LEN;
+        const cur = Math.min(state.qIndex + 1, total);
+        document.getElementById('examHudScore').textContent = `⭐ Punti: ${state.exam.points}`;
+        document.getElementById('examHudProgress').textContent = `Domanda ${cur} / ${total} · ✅ Giuste: ${state.exam.correct}`;
+      }
+
+      function submitScore() {
+        if (state.mode !== 'exam' || state.exam.submitted || state.exam.total === 0) return;
+        state.exam.submitted = true;
+        const endedIso = new Date().toISOString();
+        const durationSec = Math.max(1, Math.round((Date.parse(endedIso) - Date.parse(state.exam.startedAt)) / 1000));
+
+        const snapshot = {
+          playId: state.exam.playId,
+          stage: 'liste-courses',
+          category: state.category,
+          score: state.exam.points,
+          correct: state.exam.correct,
+          total: state.exam.deckLen || state.exam.total,
+          rightAnswers: [...state.exam.rightAnswers],
+          wrongAnswers: [...state.exam.wrongAnswers],
+          submittedScoreId: null
+        };
+        window.__SLINGUAZZO_LAST_EXAM = snapshot;
+
+        if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
+          try {
+            const curUser = (typeof window.PuffinLogin.getCurrentUser === 'function' && window.PuffinLogin.getCurrentUser()) || null;
+            const userStr = typeof curUser === 'string'
+              ? curUser
+              : String((curUser && (curUser.guest_name || curUser.username || curUser.name || curUser.id)) || '');
+            const isBot = Boolean(
+              (curUser && typeof curUser === 'object' && curUser.role === 'bot')
+              || /bot/i.test(userStr)
+            );
+            const res = window.PuffinLogin.submitScore({
+              appId: 'ale-french',
+              score: state.exam.points,
+              mode: 'french-liste-courses',
+              started_at: state.exam.startedAt,
+              ended_at: endedIso,
+              duration_sec: durationSec,
+              extra: {
+                play_id: state.exam.playId,
+                is_bot: isBot,
+                language: 'fr',
+                category: state.category,
+                app_version: window.ALE_FRENCH_VERSION || '2.1.0',
+                correct: state.exam.correct,
+                total: state.exam.deckLen || state.exam.total,
+                right_answers: state.exam.rightAnswers,
+                wrong_answers: state.exam.wrongAnswers
+              }
+            });
+            if (res && typeof res.then === 'function') {
+              res.then((data) => {
+                const sid = data && (data.id || data.score_id || data.scoreId || (data.score && data.score.id));
+                if (sid) {
+                  state.exam.submittedScoreId = sid;
+                  snapshot.submittedScoreId = sid;
+                }
+              }).catch(() => {});
+            }
+          } catch (_) {}
+        }
+      }
+
+      function renderComplete(container, deckLen) {
+        clearTimersAndKeys();
+        submitScore();
+        const total = deckLen || EXAM_LEN;
+        const correct = state.mode === 'exam' ? state.exam.correct : total;
+        const pct = Math.round((correct / Math.max(1, total)) * 100);
+        const medal = pct >= 90 ? '🥇 Oro' : (pct >= 70 ? '🥈 Argento' : '🥉 Bronzo');
+
+        const mistakesHtml = state.mode === 'exam' && state.exam.wrongAnswers.length > 0
+          ? `<div style="text-align:left;background:#fff1f2;border:2px solid #fecdd3;border-radius:14px;padding:12px 16px;width:100%;max-width:460px">
+              <strong style="color:#be123c">📝 Da ripassare (${state.exam.wrongAnswers.length}):</strong>
+              <ul style="margin:6px 0 0 18px;color:#881337;font-size:0.9rem">
+                ${state.exam.wrongAnswers.map((m) => `<li><strong>${m.expected}</strong> (avevi scritto: ${m.chosen})</li>`).join('')}
+              </ul>
+            </div>`
+          : '';
+
+        container.innerHTML = `
+          <div class="win-card" id="roundCompleteCard">
+            <h3 style="color:#15803d;font-size:1.55rem">🏆 ${state.mode === 'exam' ? 'Esame Completato!' : 'Lista Completata!'}</h3>
+            <div style="font-size:2rem;font-weight:700">${medal}</div>
+            <p style="font-size:1.15rem;font-weight:700">
+              Risultato: <strong>${correct} / ${total}</strong> (${pct}%)${state.mode === 'exam' ? ` · ⭐ ${state.exam.points} punti` : ''}
+            </p>
+            ${mistakesHtml}
+            <div class="actions-row">
+              <button type="button" class="btn btn-confirm" id="btnRetry">🔄 Riprova (nuovo ordine)</button>
+              <a href="index.html?lang=fr" class="btn btn-primary" style="text-decoration:none">🏠 Torna agli Esercizi FR</a>
+            </div>
+          </div>
+        `;
+        container.querySelector('#btnRetry').addEventListener('click', () => {
+          state.deck = null;
+          state.qIndex = 0;
+          state.exam = resetExamState();
+          hideFeedback();
+          render();
+        });
+      }
+
+      function renderCatTabs() {
+        const tabsEl = document.getElementById('catTabs');
+        const items = [{ id: 'all', label: '✨ Tutte (Mix 40)' }, ...(DATA.CATEGORIES || [])];
+        tabsEl.innerHTML = items.map((c) => `
+          <button type="button" class="cat-btn ${state.category === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>
+        `).join('');
+        tabsEl.querySelectorAll('[data-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.category = btn.dataset.cat;
+            state.deck = null;
+            state.qIndex = 0;
+            state.exam = resetExamState();
+            hideFeedback();
+            render();
+          });
+        });
+      }
+
+      function advanceNext() {
+        clearTimersAndKeys();
+        state.qIndex += 1;
+        hideFeedback();
+        render();
+      }
+
+      function render() {
+        clearTimersAndKeys();
+        renderCatTabs();
+        document.getElementById('btnModePlay').classList.toggle('active', state.mode === 'play');
+        document.getElementById('btnModeExam').classList.toggle('active', state.mode === 'exam');
+
+        const deck = getDeck();
+        updateHud(deck.length);
+        const container = document.getElementById('stageContent');
+
+        if (state.qIndex >= deck.length) {
+          renderComplete(container, deck.length);
+          return;
+        }
+
+        const item = deck[state.qIndex];
+        const missingSet = new Set(item.missingIndices || []);
+        const missingOrdered = [...(item.missingIndices || [])].sort((a, b) => a - b);
+        let answered = false;
+        let lastFocusedIdx = 0;
+
+        let blankPos = 0;
+        const slotsHtml = item.full.split('').map((ch, idx) => {
+          if (ch === ' ') return '<span class="slot-space"></span>';
+          if (missingSet.has(idx)) {
+            const p = blankPos++;
+            return `<input type="text" class="blank-input" data-blank-pos="${p}" data-char-idx="${idx}" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Lettera mancante ${p + 1}">`;
+          }
+          return `<span class="slot-fixed">${ch}</span>`;
+        }).join('');
+
+        container.innerHTML = `
+          <p style="font-size:0.95rem;color:#475569;font-weight:600">
+            Completa le lettere mancanti con la tastiera! (${state.qIndex + 1}/${deck.length})
+          </p>
+          <div class="item-emoji">${item.emoji}</div>
+          <div class="item-it" id="itemPromptIt">${item.it}</div>
+          ${state.mode !== 'exam' ? '<button type="button" class="btn btn-audio" id="btnSpeakWord">🔊 Ascolta in francese</button>' : ''}
+          <div class="word-slots-row" id="wordSlotsRow">${slotsHtml}</div>
+          <div class="accent-bar" aria-label="Accenti francesi">
+            ${ACCENTS.map((acc) => `<button type="button" class="accent-key" data-acc="${acc}">${acc}</button>`).join('')}
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-confirm" id="btnVerify">✓ Verifica</button>
+            <button type="button" class="btn btn-primary" id="btnNext">Prossima →</button>
+          </div>
+        `;
+
+        const inputs = Array.from(container.querySelectorAll('.blank-input'));
+
+        function buildTypedWord() {
+          const chars = item.full.split('');
+          inputs.forEach((inp) => {
+            const ci = Number(inp.dataset.charIdx);
+            chars[ci] = inp.value || '_';
+          });
+          return chars.join('');
+        }
+
+        function evaluateWord() {
+          if (answered) return;
+          const allFilled = inputs.every((inp) => inp.value.trim().length === 1);
+          if (!allFilled) return;
+          answered = true;
+
+          let allOk = true;
+          inputs.forEach((inp) => {
+            const ci = Number(inp.dataset.charIdx);
+            const expectedCh = item.full[ci].toLowerCase();
+            const gotCh = inp.value.trim().toLowerCase();
+            const match = gotCh === expectedCh;
+            inp.classList.add(match ? 'is-correct' : 'is-wrong');
+            inp.disabled = true;
+            if (!match) allOk = false;
+          });
+
+          const built = buildTypedWord();
+          playChime(allOk);
+          playFrGameAudio(item);
+
+          if (state.mode === 'exam') {
+            state.exam.total += 1;
+            if (allOk) {
+              state.exam.correct += 1;
+              state.exam.points += 10;
+              state.exam.rightAnswers.push(item.full);
+            } else {
+              state.exam.wrongAnswers.push({ expected: item.full, chosen: built });
+            }
+            updateHud(deck.length);
+          }
+
+          showFeedback(allOk, allOk
+            ? `Bravissimo! <strong>${item.full}</strong> (${item.it})!`
+            : `Quasi! Si scrive <strong>${item.full}</strong> (avevi scritto <em>${built}</em>).`);
+
+          if (state.mode === 'exam' || allOk) {
+            scheduleAutoAdvance(advanceNext, 1100);
+          }
+        }
+
+        function setBlankChar(pos, ch) {
+          if (answered || !inputs[pos]) return;
+          const clean = String(ch || '').slice(-1).toLowerCase();
+          inputs[pos].value = clean;
+          const ci = Number(inputs[pos].dataset.charIdx);
+          if (state.mode === 'play' && clean === item.full[ci].toLowerCase()) {
+            inputs[pos].classList.add('is-correct');
+          } else {
+            inputs[pos].classList.remove('is-correct', 'is-wrong');
+          }
+          if (pos + 1 < inputs.length) {
+            lastFocusedIdx = pos + 1;
+            inputs[pos + 1].focus();
+          } else {
+            evaluateWord();
+          }
+        }
+
+        inputs.forEach((inp, pos) => {
+          inp.addEventListener('focus', () => { lastFocusedIdx = pos; });
+          inp.addEventListener('input', () => {
+            if (answered) return;
+            const v = inp.value.trim();
+            if (v) setBlankChar(pos, v.slice(-1));
+          });
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !inp.value && pos > 0) {
+              e.preventDefault();
+              inputs[pos - 1].value = '';
+              inputs[pos - 1].classList.remove('is-correct', 'is-wrong');
+              lastFocusedIdx = pos - 1;
+              inputs[pos - 1].focus();
+            } else if (e.key === 'Enter') {
+              e.preventDefault();
+              evaluateWord();
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-acc]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (answered) return;
+            const targetIdx = inputs[lastFocusedIdx] && !inputs[lastFocusedIdx].value
+              ? lastFocusedIdx
+              : Math.max(0, inputs.findIndex((x) => !x.value));
+            setBlankChar(targetIdx, btn.dataset.acc);
+          });
+        });
+
+        activeKeydown = (e) => {
+          if (answered || e.metaKey || e.ctrlKey || e.altKey) return;
+          if (inputs.includes(e.target)) return;
+          if (e.key === 'Backspace') {
+            e.preventDefault();
+            const filledIdx = inputs.map((x) => Boolean(x.value)).lastIndexOf(true);
+            if (filledIdx >= 0) {
+              inputs[filledIdx].value = '';
+              lastFocusedIdx = filledIdx;
+              inputs[filledIdx].focus();
+            }
+          } else if (e.key.length === 1 && /[a-zA-Zàâçéèêëîïôûùüÿœæ]/.test(e.key)) {
+            e.preventDefault();
+            const nextEmpty = inputs.findIndex((x) => !x.value);
+            if (nextEmpty >= 0) setBlankChar(nextEmpty, e.key);
+          } else if (e.key === 'Enter') {
+            evaluateWord();
+          }
+        };
+        window.addEventListener('keydown', activeKeydown);
+
+        const speakBtn = container.querySelector('#btnSpeakWord');
+        if (speakBtn) speakBtn.addEventListener('click', () => playFrGameAudio(item));
+        container.querySelector('#btnVerify').addEventListener('click', evaluateWord);
+        container.querySelector('#btnNext').addEventListener('click', advanceNext);
+
+        if (inputs[0]) {
+          setTimeout(() => { try { inputs[0].focus(); } catch (_) {} }, 0);
+        }
+      }
+
+      function setMode(nextMode) {
+        state.mode = nextMode;
+        state.deck = null;
+        state.qIndex = 0;
+        state.exam = resetExamState();
+        hideFeedback();
+        try {
+          window.history.replaceState(null, '', `liste-courses.html?mode=${encodeURIComponent(nextMode)}&cat=${encodeURIComponent(state.category)}`);
+        } catch (_) {}
+        render();
+      }
+
+      document.getElementById('btnModePlay').addEventListener('click', () => setMode('play'));
+      document.getElementById('btnModeExam').addEventListener('click', () => setMode('exam'));
+
+      render();
+    })();
+  </script>
+</body>
+</html>

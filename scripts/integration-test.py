@@ -227,11 +227,36 @@ def audit_hub_and_standalone_shell(page: Page, base_url: str, page_errors: list[
         raise AssertionError("Bottone '⭐ Segna tappa completata' nascosto anche in Play Mode!")
 
     check_header_not_white(page, "german-p3.html")
+
+    # Verify French Hub (`index.html?lang=fr`) has GHI #5 Mots Cachés + GHI #6 La Liste des Courses (with keyboard badge)
+    page.goto(f"{base_url}/index.html?lang=fr", wait_until="networkidle")
+    login_as_bot(page)
+    page.wait_for_timeout(250)
+    check_header_not_white(page, "index.html?lang=fr")
+    broken_fr = check_images_loaded(page, "main")
+    if broken_fr:
+        raise AssertionError(f"Immagini rotte su index.html?lang=fr: {broken_fr}")
+    fr_hub = page.evaluate(
+        """() => {
+            const text = document.body.innerText || '';
+            const html = document.body.innerHTML || '';
+            return {
+                hasMotsCaches: text.includes('Mots Cachés') && html.includes('mots-caches.html'),
+                hasListeCourses: text.includes('Liste des Courses') && html.includes('liste-courses.html'),
+                hasKeyboardBadge: text.includes('Tastiera'),
+                cardCount: document.querySelectorAll('.hub-card').length
+            };
+        }"""
+    )
+    if not (fr_hub["hasMotsCaches"] and fr_hub["hasListeCourses"] and fr_hub["hasKeyboardBadge"]):
+        raise AssertionError(f"Card FR mancanti su index.html?lang=fr! {fr_hub}")
+
     if page_errors:
         raise AssertionError(f"pageerror durante audit Hub/Shell: {page_errors}")
 
     print(
         f"  ✅ Hub DE pulito ({hub_check['cardCount']} card standalone, Quest P3 nascosta) | "
+        f"Hub FR OK ({fr_hub['cardCount']} card incl. Mots Cachés + Liste des Courses ⌨️) | "
         f"Header OK | Segna tappa nascosto in Esame ✅"
     )
 
@@ -315,8 +340,8 @@ def verify_firestore_and_summary(
         )
 
     card_text = page.locator("#roundCompleteCard").inner_text()
-    if "Esame Completato" not in card_text:
-        raise AssertionError(f"Schermata finale non mostra 'Esame Completato': {card_text}")
+    if "Esame Completato" not in card_text and "Grille Completata" not in card_text:
+        raise AssertionError(f"Schermata finale non mostra completamento: {card_text}")
 
     ev = capture.wait_for_score(play_id)
     status = ev["status"]
@@ -977,6 +1002,319 @@ def run_exam_lesetraining(page: Page, base_url: str, capture: FirestoreScoreCapt
     verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
 
 
+def run_exam_seby_couleurs(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    """GHI #4: Verify Seby French Colors has ZERO French answer word spoilers before answering."""
+    page.goto(f"{base_url}/seby.html?cat=couleurs&mode=game", wait_until="domcontentloaded")
+    login_as_bot(page)
+    page.wait_for_selector("#couleurs-game-stage .quiz-opt-btn", state="visible", timeout=8000)
+    check_header_not_white(page, "seby.html?cat=couleurs&mode=game")
+
+    ver, _ = get_app_version_and_play_id(page)
+    print(f"\n=== [GHI #4 Anti-Spoiler] French Seby Couleurs & Formes (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+
+    rounds_to_check = 5
+    for q_idx in range(1, rounds_to_check + 1):
+        dom_q = page.evaluate(
+            """() => {
+                const stage = document.getElementById('couleurs-game-stage');
+                const promptVisibleText = stage ? stage.innerText : '';
+                const buttons = Array.from(stage.querySelectorAll('.quiz-opt-btn')).map((btn, idx) => {
+                    const reveal = btn.querySelector('.couleur-reveal-word');
+                    const revealHidden = !reveal || getComputedStyle(reveal).display === 'none';
+                    const onclick = btn.getAttribute('onclick') || '';
+                    return {
+                        idx,
+                        visibleText: (btn.innerText || '').trim(),
+                        revealText: reveal ? reveal.textContent.trim() : '',
+                        revealHidden,
+                        onclick
+                    };
+                });
+                return { promptVisibleText, buttons };
+            }"""
+        )
+        if len(dom_q["buttons"]) < 4:
+            raise AssertionError(f"Seby Couleurs Q{q_idx}: attesi 4 bottoni, trovati {len(dom_q['buttons'])}")
+
+        # Parse expected answer from onclick: checkCouleurAnswer(this, 'chosen', 'correct')
+        correct_btn_idx = None
+        expected_word = ""
+        for b in dom_q["buttons"]:
+            if not b["revealHidden"]:
+                raise AssertionError(f"SPOILER GHI #4! Word '{b['revealText']}' visibile sul bottone prima di rispondere!")
+            if b["revealText"] and re.search(rf"\b{re.escape(b['revealText'])}\b", dom_q["promptVisibleText"], re.IGNORECASE):
+                raise AssertionError(
+                    f"SPOILER GHI #4! Parola francese '{b['revealText']}' trovata nel testo visibile prima di rispondere! "
+                    f"Testo: {dom_q['promptVisibleText']!r}"
+                )
+            m = re.search(r"checkCouleurAnswer\(this,\s*'([^']+)',\s*'([^']+)'\)", b["onclick"])
+            if m:
+                chosen_arg, correct_arg = m.group(1), m.group(2)
+                if chosen_arg == correct_arg:
+                    correct_btn_idx = b["idx"]
+                    expected_word = correct_arg
+
+        if correct_btn_idx is None:
+            raise AssertionError(f"Impossibile trovare bottone corretto in Seby Couleurs Q{q_idx}: {dom_q}")
+
+        prev_step = page.locator("#couleurs-game-stage .game-step-badge").inner_text()
+        page.locator("#couleurs-game-stage .quiz-opt-btn").nth(correct_btn_idx).click()
+
+        # Verify reveal appears AFTER answering
+        revealed_after = page.evaluate(
+            """(idx) => {
+                const btn = document.querySelectorAll('#couleurs-game-stage .quiz-opt-btn')[idx];
+                const rev = btn && btn.querySelector('.couleur-reveal-word');
+                return rev ? { visible: getComputedStyle(rev).display !== 'none', text: rev.textContent.trim() } : { visible: false, text: '' };
+            }""",
+            correct_btn_idx,
+        )
+        if not revealed_after["visible"] or expected_word.lower() not in revealed_after["text"].lower():
+            raise AssertionError(f"Parola '{expected_word}' NON rivelata dopo risposta in Seby Couleurs: {revealed_after}")
+
+        print(
+            f"{q_idx:02d}/{rounds_to_check:02d} | swatch_only=✅ (0 leaked FR words) | "
+            f"clicked='{expected_word}' -> revealed='{revealed_after['text']}' ✅ OK"
+        )
+
+        if q_idx < rounds_to_check:
+            page.wait_for_function(
+                """(prevStep) => {
+                    const el = document.querySelector('#couleurs-game-stage .game-step-badge');
+                    return el && el.textContent.trim() !== prevStep.trim();
+                }""",
+                arg=prev_step,
+                timeout=4500,
+            )
+
+    print(f"🏁 DONE [GHI #4 Seby Couleurs] {rounds_to_check}/{rounds_to_check} round anti-spoiler verificati (0 parole francesi leaked!) ✅")
+
+
+def run_exam_mots_caches(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    """GHI #5: Real Playwright mouse drag/swipe across H, V & diagonal placements + MP3 HTTP 200 + Firestore."""
+    capture.reset()
+    audio_statuses: dict[str, int] = {}
+
+    def on_audio_resp(resp: Response) -> None:
+        if "/audio/fr-games/" in resp.url and resp.url.endswith(".mp3"):
+            audio_statuses[resp.url] = resp.status
+
+    page.on("response", on_audio_resp)
+    try:
+        page.goto(f"{base_url}/mots-caches.html?pack=fr-jours-mois&size=10&mode=exam", wait_until="domcontentloaded")
+        login_as_bot(page)
+        page.wait_for_selector("#mcGrid .mc-cell", state="visible", timeout=8000)
+        check_header_not_white(page, "mots-caches.html?mode=exam")
+
+        # Verify compact above-the-fold layout: entire 10x10 grid fits inside 1280x900
+        grid_rect = page.evaluate(
+            """() => {
+                const r = document.getElementById('mcGridWrap').getBoundingClientRect();
+                return { top: r.top, bottom: r.bottom, width: r.width, height: r.height, vh: window.innerHeight };
+            }"""
+        )
+        if grid_rect["bottom"] > grid_rect["vh"] + 40:
+            raise AssertionError(f"Griglia 10x10 Mots Cachés esce dallo schermo! {grid_rect}")
+
+        ver, _ = get_app_version_and_play_id(page)
+        debug = page.evaluate("() => window.__MOTS_CACHES_DEBUG")
+        placements = debug["placements"]
+        play_id = debug["playId"]
+        total_words = len(placements)
+        if total_words < 6:
+            raise AssertionError(f"Mots Cachés: troppe poche parole piazzate ({total_words})")
+
+        # Verify direction variety (at least 2 distinct orientation families H/V/D)
+        dir_families = set()
+        for pl in placements:
+            d = pl["direction"]
+            dir_families.add("H" if d in ("E", "W") else ("V" if d in ("N", "S") else "D"))
+        if len(dir_families) < 2:
+            raise AssertionError(f"Mots Cachés: direzioni troppo monotoni ({dir_families})")
+
+        seen: list[str] = []
+        lines: list[str] = []
+
+        for idx, pl in enumerate(placements, start=1):
+            start_r, start_c = pl["start"]["r"], pl["start"]["c"]
+            end_r, end_c = pl["end"]["r"], pl["end"]["c"]
+            start_box = page.locator(f'#mcGrid .mc-cell[data-r="{start_r}"][data-c="{start_c}"]').bounding_box()
+            end_box = page.locator(f'#mcGrid .mc-cell[data-r="{end_r}"][data-c="{end_c}"]').bounding_box()
+            if not start_box or not end_box:
+                raise AssertionError(f"Celle mancanti per {pl}")
+
+            sx = start_box["x"] + start_box["width"] / 2
+            sy = start_box["y"] + start_box["height"] / 2
+            ex = end_box["x"] + end_box["width"] / 2
+            ey = end_box["y"] + end_box["height"] / 2
+
+            # Real mouse pointer drag across the grid!
+            page.mouse.move(sx, sy)
+            page.mouse.down()
+            page.mouse.move(ex, ey, steps=8)
+            page.mouse.up()
+
+            # Wait for word to be marked found
+            page.wait_for_function(
+                """(norm) => (window.__MOTS_CACHES_DEBUG?.found || []).includes(norm)""",
+                arg=pl["normalized"],
+                timeout=3000,
+            )
+            page.wait_for_timeout(160)
+
+            slug = pl["audioSlug"]
+            matched_audio_status = None
+            for url, st in audio_statuses.items():
+                if url.endswith(f"/{slug}.mp3"):
+                    matched_audio_status = st
+                    break
+            if matched_audio_status is not None and matched_audio_status not in (200, 206):
+                raise AssertionError(f"Audio MP3 {slug}.mp3 ha restituito HTTP {matched_audio_status}!")
+
+            seen.append(pl["normalized"])
+            audio_tag = f"HTTP {matched_audio_status}" if matched_audio_status else "cached/ok"
+            lines.append(
+                f"{idx:02d}/{total_words:02d} | drag=({start_r},{start_c})->({end_r},{end_c}) [{pl['direction']}] "
+                f"| word={pl['display']} | audio={audio_tag} -> ✅ FOUND"
+            )
+
+        page.wait_for_selector("#roundCompleteCard.visible", state="visible", timeout=5000)
+
+        # Ensure at least one audio MP3 actually loaded with HTTP 200/206
+        ok_mp3s = [u for u, s in audio_statuses.items() if s in (200, 206)]
+        if not ok_mp3s:
+            raise AssertionError(f"Nessun file MP3 /audio/fr-games/*.mp3 caricato con HTTP 200! ({audio_statuses})")
+
+        print(f"\n=== [play_id={play_id}] French Mots Cachés (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+        for ln in lines:
+            print(ln)
+        verify_firestore_and_summary(page, capture, total_words, total_words, seen)
+    finally:
+        page.remove_listener("response", on_audio_resp)
+
+
+def run_exam_liste_courses(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    """GHI #6: Full 10-question keyboard fill-in-the-blanks exam with auto-advance, French accents, MP3 HTTP 200 & Firestore."""
+    capture.reset()
+    audio_statuses: dict[str, int] = {}
+
+    def on_audio_resp(resp: Response) -> None:
+        if "/audio/fr-games/" in resp.url and resp.url.endswith(".mp3"):
+            audio_statuses[resp.url] = resp.status
+
+    page.on("response", on_audio_resp)
+    try:
+        page.goto(f"{base_url}/liste-courses.html?mode=exam", wait_until="domcontentloaded")
+        login_as_bot(page)
+        page.wait_for_selector("#examHud", state="visible", timeout=8000)
+        check_header_not_white(page, "liste-courses.html?mode=exam")
+
+        ver, _ = get_app_version_and_play_id(page)
+        _, fixed_total, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+        if fixed_total != 10:
+            raise AssertionError(f"Liste des Courses exam deve avere 10 domande fisse, trovato {fixed_total}!")
+
+        words_lookup = page.evaluate(
+            """() => (window.LISTE_COURSES_DATA?.WORDS || []).map(w => ({
+                full: w.full,
+                it: w.it,
+                emoji: w.emoji,
+                missingIndices: w.missingIndices,
+                audioSlug: w.audioSlug
+            }))"""
+        )
+        if len(words_lookup) < 28:
+            raise AssertionError(f"Pool LISTE_COURSES_DATA.WORDS troppo piccolo ({len(words_lookup)} < 28)!")
+
+        ACCENT_SET = {"é", "è", "ê", "à", "â", "ç", "ô", "û"}
+        intentional_wrong_idx = 2
+        seen: list[str] = []
+        correct_count = 0
+        lines: list[str] = []
+
+        for q_idx in range(1, fixed_total + 1):
+            hud_q, hud_tot, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+            if hud_tot != fixed_total or hud_q != q_idx:
+                raise AssertionError(f"HUD rotto in Liste des Courses: atteso {q_idx}/{fixed_total}, trovato {hud_q}/{hud_tot}")
+
+            # Anti-spoiler: NO audio spoiler button before answering in Exam Mode!
+            if page.locator("#btnSpeakWord").count() > 0:
+                raise AssertionError("SPOILER! #btnSpeakWord visibile prima della risposta in Exam Mode!")
+
+            dom_q = page.evaluate(
+                """() => {
+                    const itText = (document.getElementById('itemPromptIt')?.textContent || '').trim();
+                    const emoji = (document.querySelector('#stageContent .item-emoji')?.textContent || '').trim();
+                    const blanks = Array.from(document.querySelectorAll('#wordSlotsRow .blank-input')).map(el => ({
+                        pos: Number(el.dataset.blankPos),
+                        charIdx: Number(el.dataset.charIdx)
+                    }));
+                    const firstFocused = document.activeElement && document.activeElement.classList.contains('blank-input')
+                        && Number(document.activeElement.dataset.blankPos) === 0;
+                    const masked = Array.from(document.querySelectorAll('#wordSlotsRow > *')).map(el => {
+                        if (el.classList.contains('slot-space')) return ' ';
+                        if (el.classList.contains('blank-input')) return '_';
+                        return el.textContent;
+                    }).join('');
+                    return { itText, emoji, blanks, firstFocused, masked };
+                }"""
+            )
+            if not dom_q["blanks"]:
+                raise AssertionError(f"Nessun blank input trovato in Liste des Courses Q{q_idx}!")
+
+            matches = [
+                w for w in words_lookup
+                if w["it"].strip() == dom_q["itText"] and w["emoji"].strip() == dom_q["emoji"]
+            ]
+            if not matches:
+                matches = [w for w in words_lookup if w["it"].strip() == dom_q["itText"]]
+            if not matches:
+                raise AssertionError(f"Parola Liste des Courses non identificata da DOM: {dom_q}")
+            item = matches[0]
+            expected_full = item["full"]
+            seen.append(expected_full)
+
+            # Focus first blank (verify auto-focus worked or click fallback)
+            if not dom_q["firstFocused"]:
+                page.locator('#wordSlotsRow .blank-input[data-blank-pos="0"]').click()
+
+            typed_chars: list[str] = list(expected_full)
+            for b_i, b in enumerate(dom_q["blanks"]):
+                ci = b["charIdx"]
+                ch = expected_full[ci].lower()
+                if q_idx == intentional_wrong_idx and b_i == 0:
+                    ch = "z" if ch != "z" else "x"
+                typed_chars[ci] = ch
+                if ch in ACCENT_SET:
+                    page.locator(f'.accent-key[data-acc="{ch}"]').click()
+                else:
+                    page.keyboard.type(ch)
+
+            chosen_full = "".join(typed_chars)
+            is_ok = chosen_full.lower() == expected_full.lower()
+            if is_ok:
+                correct_count += 1
+
+            wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
+            status_mark = "✅ OK" if is_ok else "❌ WRONG"
+            lines.append(
+                f"{q_idx:02d}/{fixed_total:02d} | prompt={dom_q['masked']} ({dom_q['itText']}) "
+                f"| chosen={chosen_full} | expected={expected_full} -> {status_mark}"
+            )
+
+        ok_mp3s = [u for u, s in audio_statuses.items() if s in (200, 206)]
+        if not ok_mp3s:
+            raise AssertionError(f"Nessun file MP3 /audio/fr-games/*.mp3 caricato in Liste des Courses! ({audio_statuses})")
+
+        play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
+        print(f"\n=== [play_id={play_id}] French Liste des Courses (v{ver}) | player={BOT_DISPLAY_LABEL} ===")
+        for ln in lines:
+            print(ln)
+        verify_firestore_and_summary(page, capture, fixed_total, correct_count, seen)
+    finally:
+        page.remove_listener("response", on_audio_resp)
+
+
 def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
     print(f"\n🎲 [Test Variabilità — {runs} run consecutive per esame]")
     specs = [
@@ -1070,8 +1408,84 @@ def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
                 f"Set di domande troppo ripetitivi in {spec['label']}: solo {distinct_sets}/{runs} set diversi!"
             )
 
+    # French GHI #6 Liste des Courses — 10-run variability (40-word pool, 10-Q decks)
+    lc_orders: list[tuple[str, ...]] = []
+    lc_sets: list[frozenset[str]] = []
+    lc_seen: set[str] = set()
+    lc_pool_size = 0
+    for _ in range(runs):
+        page.goto(f"{base_url}/liste-courses.html?mode=exam", wait_until="domcontentloaded")
+        login_as_bot(page)
+        page.wait_for_selector("#examHudProgress", state="visible", timeout=8000)
+        if lc_pool_size == 0:
+            lc_pool_size = int(page.evaluate("() => (window.LISTE_COURSES_DATA?.WORDS || []).length"))
+        _, fixed_total, _ = parse_hud_progress(page.locator("#examHudProgress").inner_text())
+        if fixed_total != 10:
+            raise AssertionError(f"Variabilità Liste des Courses: atteso 10 domande fisse, trovato {fixed_total}")
+        run_keys: list[str] = []
+        for q_idx in range(1, fixed_total + 1):
+            k = page.evaluate(
+                "() => (document.getElementById('itemPromptIt')?.textContent || '').trim() + '|' + (document.querySelector('#stageContent .item-emoji')?.textContent || '').trim()"
+            )
+            run_keys.append(k)
+            if q_idx < fixed_total:
+                page.locator("#btnNext").click()
+        if len(set(run_keys)) != fixed_total:
+            raise AssertionError(f"Duplicati in un singolo run di Liste des Courses: {run_keys}")
+        lc_orders.append(tuple(run_keys))
+        lc_sets.append(frozenset(run_keys))
+        lc_seen.update(run_keys)
+
+    print(
+        f"  → French Liste des Courses (GHI #6): coperti {len(lc_seen)}/{lc_pool_size} unici "
+        f"| {len(set(lc_orders))}/{runs} ordini diversi | {len(set(lc_sets))}/{runs} set diversi ✅"
+    )
+    if len(lc_seen) < 26 or len(set(lc_orders)) < 8 or len(set(lc_sets)) < 7:
+        raise AssertionError(
+            f"Variabilità insufficiente in Liste des Courses: unique={len(lc_seen)}/{lc_pool_size}, "
+            f"orders={len(set(lc_orders))}/{runs}, sets={len(set(lc_sets))}/{runs}"
+        )
+
+    # French GHI #5 Mots Cachés — 10-run grid & word-subset variability
+    mc_grids: set[str] = set()
+    mc_sets: set[frozenset[str]] = set()
+    mc_seen: set[str] = set()
+    mc_pool_size = 0
+    for _ in range(runs):
+        page.goto(f"{base_url}/mots-caches.html?pack=fr-jours-mois&size=10&mode=exam", wait_until="domcontentloaded")
+        login_as_bot(page)
+        page.wait_for_selector("#mcGrid .mc-cell", state="visible", timeout=8000)
+        snap = page.evaluate(
+            """() => {
+                const dbg = window.__MOTS_CACHES_DEBUG;
+                const pack = window.MOTS_CACHES_DATA.getPackById('fr-jours-mois');
+                return {
+                    poolSize: pack.words.length,
+                    gridSig: dbg.grid.map(r => r.join('')).join('/'),
+                    words: dbg.placements.map(p => p.normalized)
+                };
+            }"""
+        )
+        mc_pool_size = snap["poolSize"]
+        mc_grids.add(snap["gridSig"])
+        mc_sets.add(frozenset(snap["words"]))
+        mc_seen.update(snap["words"])
+
+    print(
+        f"  → French Mots Cachés (GHI #5): coperti {len(mc_seen)}/{mc_pool_size} unici "
+        f"| {len(mc_grids)}/{runs} griglie diverse | {len(mc_sets)}/{runs} set diversi ✅"
+    )
+    if len(mc_grids) < 9 or len(mc_sets) < 7 or len(mc_seen) < 14:
+        raise AssertionError(
+            f"Variabilità insufficiente in Mots Cachés: grids={len(mc_grids)}/{runs}, "
+            f"sets={len(mc_sets)}/{runs}, unique={len(mc_seen)}/{mc_pool_size}"
+        )
+
 
 EXAMS = {
+    "seby-couleurs": run_exam_seby_couleurs,
+    "mots-caches": run_exam_mots_caches,
+    "liste-courses": run_exam_liste_courses,
     "adjektive": run_exam_adjektive,
     "stsp": run_exam_rechtschreiben_stsp,
     "ie": run_exam_rechtschreiben_ie,
@@ -1084,6 +1498,9 @@ EXAMS = {
 }
 
 DEFAULT_EXAM_ORDER = [
+    "seby-couleurs",
+    "mots-caches",
+    "liste-courses",
     "adjektive",
     "stsp",
     "ie",
