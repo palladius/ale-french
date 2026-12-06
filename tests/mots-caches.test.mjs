@@ -455,3 +455,79 @@ test('12. mots-caches.html multilingual upgrade & redirect routes for DE/IT/EN e
     assert.match(fs.readFileSync(full, 'utf8'), pattern, `${rel} must redirect to ${pattern}`);
   }
 });
+
+test('13. 6 new themed packs (FR/DE/IT Colors & Shapes, Animals, Food) exist with 16 words each & 0 self-spoilers', () => {
+  const data = require(path.join(ROOT_DIR, 'mots-caches-data.js'));
+  const langHint = require(path.join(ROOT_DIR, 'src', 'lang-hint.js'));
+
+  const expectedNewPacks = [
+    ['fr-couleurs-formes', 'fr', 16],
+    ['fr-animaux', 'fr', 16],
+    ['de-farben-formen', 'de', 16],
+    ['de-essen-trinken', 'de', 16],
+    ['it-colori-forme', 'it', 16],
+    ['it-cibo-animali', 'it', 16]
+  ];
+
+  for (const [packId, lang, minWords] of expectedNewPacks) {
+    const pack = data.getPackById(packId);
+    assert.equal(pack.id, packId, `Pack ${packId} must exist`);
+    assert.equal(pack.lang, lang, `Pack ${packId} must have lang=${lang}`);
+    assert.ok(pack.words.length >= minWords, `Pack ${packId} must have >= ${minWords} words (got ${pack.words.length})`);
+
+    for (const uiLang of ['it', 'en']) {
+      const hl = langHint.resolvePromptLanguage(lang, uiLang);
+      for (const w of pack.words) {
+        assert.ok(w.word.length <= 10, `${packId}/${w.display} exceeds 10x10`);
+        assert.equal(
+          langHint.hasSelfSpoiler(w[hl], w.display),
+          false,
+          `SELF-SPOILER in ${packId} (ui=${uiLang}, hl=${hl}): "${w.display}" vs "${w[hl]}"`
+        );
+      }
+    }
+  }
+});
+
+test('14. Dynamic Mix Tutto (fr-mix, de-mix, it-mix, en-mix) mixes multiple themes across 10 runs & mots-caches.html defaults to Mix', () => {
+  const data = require(path.join(ROOT_DIR, 'mots-caches-data.js'));
+  const engine = require(path.join(ROOT_DIR, 'mots-caches-engine.js'));
+  assert.equal(typeof data.getMixPack, 'function', 'Must export getMixPack');
+
+  for (const lang of ['fr', 'de', 'it', 'en']) {
+    const mixId = `${lang}-mix`;
+    const mixPack = data.getPackById(mixId);
+    assert.equal(mixPack.id, mixId, `getPackById(${mixId}) must return mix pack`);
+    assert.equal(mixPack.lang, lang);
+    assert.equal(mixPack.isMix, true);
+
+    const realPacks = data.getPacksByLang(lang);
+    assert.ok(realPacks.length >= 2, `${lang} must have >= 2 real packs`);
+
+    const subsetFingerprints = new Set();
+    const gridFingerprints = new Set();
+
+    for (let run = 0; run < 10; run++) {
+      const rng = makeRng(7700 + run * 313 + lang.charCodeAt(0));
+      const picked = data.pickWordsForGrid(mixId, { count: 8, maxLength: 10, rng });
+      assert.equal(picked.length, 8, `${mixId} run ${run} must pick 8 words`);
+
+      // Must draw from >= 2 distinct themed packs on EVERY single Mix Tutto run!
+      const themesHit = new Set(picked.map((w) => w.sourcePackId).filter(Boolean));
+      assert.ok(themesHit.size >= 2, `${mixId} run ${run} must mix >= 2 themes (got ${Array.from(themesHit)})`);
+
+      const res = engine.generateWordSearchGrid(picked, { size: 10, rng });
+      assert.equal(res.placements.length, 8, `${mixId} run ${run} must place 100% of 8 words`);
+      subsetFingerprints.add(picked.map((w) => w.word).sort().join(','));
+      gridFingerprints.add(res.grid.map((row) => row.join('')).join('/'));
+    }
+
+    assert.ok(subsetFingerprints.size >= 8, `${mixId} must produce >= 8 distinct subsets across 10 runs (got ${subsetFingerprints.size})`);
+    assert.equal(gridFingerprints.size, 10, `${mixId} must produce 10 distinct grids across 10 runs`);
+  }
+
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'mots-caches.html'), 'utf8');
+  assert.match(html, /-mix/, 'mots-caches.html must default to <lang>-mix when ?pack= is omitted');
+  assert.match(html, /Griglia generata al volo/, 'mots-caches.html must display dynamic generation badge in IT');
+  assert.match(html, /Freshly generated grid/, 'mots-caches.html must display dynamic generation badge in EN');
+});

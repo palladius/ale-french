@@ -1,4 +1,4 @@
-// mots-caches-data.js — 4-Language Word-Search Packs (FR, DE, IT, EN) with Anti-Self-Spoiler IT/EN hints
+// mots-caches-data.js — 4-Language Word-Search Packs (FR, DE, IT, EN) + Dynamic Mix Tutto + Anti-Self-Spoiler IT/EN hints
 (function (root) {
   const AUDIO_DIRS = {
     fr: 'audio/fr-games',
@@ -48,7 +48,125 @@
   }
 
   const PACKS = [
-    // ===================== FRENCH (FR) — 3 packs, 45 words =====================
+    // ===================== FRENCH (FR) — 5 packs, 77 words =====================
+    {
+      id: 'fr-couleurs-formes',
+      lang: 'fr',
+      title: 'Couleurs & Formes',
+      titleEn: 'Colors & Shapes',
+      subtitle: 'Colori e forme geometriche in francese',
+      subtitleEn: 'French colors & geometric shapes',
+      badge: 'Colori FR',
+      badgeEn: 'FR Colors',
+      emoji: '🎨',
+      accentColor: '#ec4899',
+      defaultCount: 8,
+      words: [
+        makeWord('rouge', 'rosso', 'red', '🔴'),
+        makeWord('bleu', 'blu', 'blue', '🔵'),
+        makeWord('vert', 'verde', 'green', '🟢'),
+        makeWord('jaune', 'giallo', 'yellow', '🟡'),
+        makeWord('violet', 'viola', 'purple', '🟣'),
+        makeWord('rose', 'rosa', 'pink', '🩷'),
+        makeWord('noir', 'nero', 'black', '⚫'),
+        makeWord('blanc', 'bianco', 'white', '⚪'),
+        makeWord('gris', 'grigio', 'grey', '🩶'),
+        makeWord('marron', 'colore cioccolato', 'brown', '🟤'),
+        makeWord('cercle', 'cerchio', 'circle', '⭕'),
+        makeWord('carré', 'quadrato', 'square', '🟦'),
+        makeWord('triangle', 'triangolo', '3-sided shape', '🔺'),
+        makeWord('étoile', 'stella', 'star', '⭐'),
+        makeWord('cœur', 'cuore', 'heart', '❤️'),
+        makeWord('losange', 'rombo', 'diamond shape', '🔷')
+      ]
+    },
+    {
+      id: 'fr-ecole-verbes',
+      lang: 'fr',
+      title: 'École & Verbes',
+      titleEn: 'School & Verbs',
+      subtitle: 'Oggetti scolastici e verbi di base',
+      subtitleEn: 'Classroom items & everyday French verbs',
+      badge: 'Scuola FR',
+      badgeEn: 'FR School',
+      emoji: '🎒',
+      accentColor: '#7c3aed',
+      defaultCount: 8,
+      words: [
+        makeWord('crayon', 'matita', 'pencil', '✏️'),
+        makeWord('cahier', 'quaderno', 'notebook', '📓'),
+        makeWord('table', 'tavolo', 'classroom desk', '🪑'),
+        makeWord('chaise', 'sedia', 'chair', '💺'),
+        makeWord('gomme', 'gomma', 'eraser', '🧽'),
+        makeWord('livre', 'libro', 'book', '📚'),
+        makeWord('stylo', 'penna', 'pen', '🖊️'),
+        makeWord('colle', 'colla', 'glue', '🧴'),
+        makeWord('chanter', 'cantare', 'to sing', '🎤'),
+        makeWord('manger', 'mangiare', 'to eat', '🍽️'),
+        makeWord('lire', 'leggere', 'to read', '📖'),
+        makeWord('courir', 'correre', 'to run', '🏃')
+      ]
+    },
+    {
+      id: 'fr-courses',
+      lang: 'fr',
+      title: 'La Liste des Courses',
+      titleEn: 'Grocery List',
+      subtitle: 'Cibo e spesa in francese',
+      subtitleEn: 'French food & grocery vocabulary',
+      badge: 'Cibo FR',
+      badgeEn: 'FR Food',
+      emoji: '🛒',
+      accentColor: '#059669',
+      defaultCount: 8,
+      words: [
+        makeWord('poulet', 'pollo', 'chicken', '🍗'),
+        makeWord('steak', 'bistecca', 'grilled beef', '🥩'),
+        makeWord('pomme', 'mela', 'apple', '🍎'),
+        makeWord('fromage', 'formaggio', 'cheese', '🧀'),
+        makeWord('pain', 'pane', 'bread', '🥖'),
+        makeWord('lait', 'latte', 'milk', '🥛'),
+        makeWord('beurre', 'burro', 'butter', '🧈'),
+        makeWord('tomate', 'pomodoro', 'tomato', '🍅'),
+        makeWord('carotte', 'carota', 'carrot', '🥕'),
+        makeWord('banane', 'banana', 'yellow fruit', '🍌'),
+        makeWord('orange', 'arancia', 'sweet citrus', '🍊'),
+        makeWord('sucre', 'zucchero', 'sugar', '🍬'),
+        makeWord('riz', 'riso', 'rice', '🍚'),
+        makeWord('pâtes', 'pasta', 'noodles', '🍝')
+      ]
+    },
+    {
+      id: 'fr-animaux',
+      lang: 'fr',
+      title: 'Les Animaux',
+      titleEn: 'Animals',
+      subtitle: 'Animali simpatici in francese',
+      subtitleEn: 'Friendly animals in French',
+      badge: 'Animali FR',
+      badgeEn: 'FR Animals',
+      emoji: '🐾',
+      accentColor: '#0891b2',
+      defaultCount: 8,
+      words: [
+        makeWord('chat', 'gatto', 'cat', '🐱'),
+        makeWord('chien', 'cane', 'dog', '🐶'),
+        makeWord('lapin', 'coniglio', 'rabbit', '🐰'),
+        makeWord('tortue', 'tartaruga', 'turtle', '🐢'),
+        makeWord('cheval', 'cavallo', 'horse', '🐴'),
+        makeWord('oiseau', 'uccello', 'bird', '🐦'),
+        makeWord('renard', 'volpe', 'fox', '🦊'),
+        makeWord('hibou', 'gufo', 'owl', '🦉'),
+        makeWord('requin', 'squalo', 'shark', '🦈'),
+        makeWord('dauphin', 'delfino', 'dolphin', '🐬'),
+        makeWord('papillon', 'farfalla', 'butterfly', '🦋'),
+        makeWord('souris', 'topo', 'mouse', '🐭'),
+        makeWord('ours', 'orso', 'bear', '🐻'),
+        makeWord('loup', 'lupo', 'wolf', '🐺'),
+        makeWord('abeille', 'ape', 'bee', '🐝'),
+        makeWord('canard', 'anatra', 'duck', '🦆')
+      ]
+    },
     {
       id: 'fr-jours-mois',
       lang: 'fr',
@@ -83,64 +201,39 @@
         makeWord('décembre', 'dicembre', 'December', '🎄')
       ]
     },
-    {
-      id: 'fr-courses',
-      lang: 'fr',
-      title: 'La Liste des Courses',
-      titleEn: 'Grocery List',
-      subtitle: 'Cibo e spesa in francese',
-      subtitleEn: 'French food & grocery vocabulary',
-      badge: 'Cibo FR',
-      badgeEn: 'FR Food',
-      emoji: '🛒',
-      accentColor: '#059669',
-      defaultCount: 8,
-      words: [
-        makeWord('poulet', 'pollo', 'chicken', '🍗'),
-        makeWord('steak', 'bistecca', 'grilled beef', '🥩'),
-        makeWord('pomme', 'mela', 'apple', '🍎'),
-        makeWord('fromage', 'formaggio', 'cheese', '🧀'),
-        makeWord('pain', 'pane', 'bread', '🥖'),
-        makeWord('lait', 'latte', 'milk', '🥛'),
-        makeWord('beurre', 'burro', 'butter', '🧈'),
-        makeWord('tomate', 'pomodoro', 'tomato', '🍅'),
-        makeWord('carotte', 'carota', 'carrot', '🥕'),
-        makeWord('banane', 'banana', 'yellow fruit', '🍌'),
-        makeWord('orange', 'arancia', 'sweet citrus', '🍊'),
-        makeWord('sucre', 'zucchero', 'sugar', '🍬'),
-        makeWord('riz', 'riso', 'rice', '🍚'),
-        makeWord('pâtes', 'pasta', 'noodles', '🍝')
-      ]
-    },
-    {
-      id: 'fr-ecole-verbes',
-      lang: 'fr',
-      title: 'École & Verbes',
-      titleEn: 'School & Verbs',
-      subtitle: 'Oggetti scolastici e verbi di base',
-      subtitleEn: 'Classroom items & everyday French verbs',
-      badge: 'Scuola FR',
-      badgeEn: 'FR School',
-      emoji: '🎒',
-      accentColor: '#7c3aed',
-      defaultCount: 8,
-      words: [
-        makeWord('crayon', 'matita', 'pencil', '✏️'),
-        makeWord('cahier', 'quaderno', 'notebook', '📓'),
-        makeWord('table', 'tavolo', 'classroom desk', '🪑'),
-        makeWord('chaise', 'sedia', 'chair', '💺'),
-        makeWord('gomme', 'gomma', 'eraser', '🧽'),
-        makeWord('livre', 'libro', 'book', '📚'),
-        makeWord('stylo', 'penna', 'pen', '🖊️'),
-        makeWord('colle', 'colla', 'glue', '🧴'),
-        makeWord('chanter', 'cantare', 'to sing', '🎤'),
-        makeWord('manger', 'mangiare', 'to eat', '🍽️'),
-        makeWord('lire', 'leggere', 'to read', '📖'),
-        makeWord('courir', 'correre', 'to run', '🏃')
-      ]
-    },
 
-    // ===================== GERMAN (DE) — 2 packs, 35 words =====================
+    // ===================== GERMAN (DE) — 4 packs, 67 words =====================
+    {
+      id: 'de-farben-formen',
+      lang: 'de',
+      title: 'Farben & Formen',
+      titleEn: 'Colors & Shapes',
+      subtitle: 'Colori e forme geometriche in tedesco',
+      subtitleEn: 'German colors & geometric shapes',
+      badge: 'Farben DE',
+      badgeEn: 'DE Colors',
+      emoji: '🎨',
+      accentColor: '#ec4899',
+      defaultCount: 8,
+      words: [
+        makeWord('rot', 'rosso', 'red', '🔴'),
+        makeWord('blau', 'blu', 'blue', '🔵'),
+        makeWord('grün', 'verde', 'green', '🟢'),
+        makeWord('gelb', 'giallo', 'yellow', '🟡'),
+        makeWord('lila', 'viola', 'purple', '🟣'),
+        makeWord('rosa', 'colore fenicottero', 'pink', '🩷'),
+        makeWord('schwarz', 'nero', 'black', '⚫'),
+        makeWord('weiß', 'bianco', 'white', '⚪'),
+        makeWord('braun', 'marrone', 'brown', '🟤'),
+        makeWord('grau', 'grigio', 'grey', '🩶'),
+        makeWord('Kreis', 'cerchio', 'circle', '⭕'),
+        makeWord('Quadrat', 'figura con 4 lati uguali', 'square', '🟦'),
+        makeWord('Dreieck', 'triangolo', 'triangle', '🔺'),
+        makeWord('Herz', 'cuore', 'heart', '❤️'),
+        makeWord('Raute', 'rombo', 'diamond shape', '🔷'),
+        makeWord('Kugel', 'sfera', 'sphere', '🔮')
+      ]
+    },
     {
       id: 'de-tiere-schule',
       lang: 'de',
@@ -170,6 +263,37 @@
         makeWord('Fisch', 'pesce', 'fish', '🐟'),
         makeWord('Buch', 'libro', 'book', '📚'),
         makeWord('Stift', 'matita', 'pencil', '✏️')
+      ]
+    },
+    {
+      id: 'de-essen-trinken',
+      lang: 'de',
+      title: 'Essen & Trinken',
+      titleEn: 'Food & Drink',
+      subtitle: 'Cibo e bevande in tedesco',
+      subtitleEn: 'German food & drink vocabulary',
+      badge: 'Essen DE',
+      badgeEn: 'DE Food',
+      emoji: '🍽️',
+      accentColor: '#059669',
+      defaultCount: 8,
+      words: [
+        makeWord('Brot', 'pane', 'bread', '🥖'),
+        makeWord('Käse', 'formaggio', 'cheese', '🧀'),
+        makeWord('Milch', 'latte', 'milk', '🥛'),
+        makeWord('Butter', 'burro', 'creamy dairy spread', '🧈'),
+        makeWord('Kuchen', 'torta', 'cake', '🍰'),
+        makeWord('Suppe', 'zuppa', 'soup', '🍲'),
+        makeWord('Nudeln', 'pasta', 'noodles', '🍝'),
+        makeWord('Reis', 'riso', 'rice', '🍚'),
+        makeWord('Salat', 'lattuga fresca', 'green lettuce', '🥗'),
+        makeWord('Birne', 'pera', 'pear', '🍐'),
+        makeWord('Kirsche', 'ciliegia', 'cherry', '🍒'),
+        makeWord('Banane', 'frutto giallo curvo', 'yellow curved fruit', '🍌'),
+        makeWord('Zucker', 'zucchero', 'sugar', '🍬'),
+        makeWord('Wasser', 'acqua', 'water', '💧'),
+        makeWord('Saft', 'succo di frutta', 'juice', '🧃'),
+        makeWord('Honig', 'miele', 'honey', '🍯')
       ]
     },
     {
@@ -207,7 +331,38 @@
       ]
     },
 
-    // ===================== ITALIAN (IT) — 2 packs, 35 words (EN hints!) =====================
+    // ===================== ITALIAN (IT) — 4 packs, 67 words (EN hints!) =====================
+    {
+      id: 'it-colori-forme',
+      lang: 'it',
+      title: 'Colori & Forme',
+      titleEn: 'Colors & Shapes',
+      subtitle: 'Colori e forme geometriche in italiano',
+      subtitleEn: 'Italian colors & geometric shapes',
+      badge: 'Colori IT',
+      badgeEn: 'IT Colors',
+      emoji: '🎨',
+      accentColor: '#ec4899',
+      defaultCount: 8,
+      words: [
+        makeWord('rosso', 'colore delle fragole', 'red', '🔴'),
+        makeWord('giallo', 'colore del limone', 'yellow', '🟡'),
+        makeWord('verde', 'colore dell’erba', 'green', '🟢'),
+        makeWord('azzurro', 'colore del cielo limpido', 'light blue', '🔵'),
+        makeWord('viola', 'colore delle melanzane', 'purple', '🟣'),
+        makeWord('bianco', 'colore della neve', 'white', '⚪'),
+        makeWord('nero', 'colore della notte', 'black', '⚫'),
+        makeWord('grigio', 'colore delle nuvole di pioggia', 'grey', '🩶'),
+        makeWord('marrone', 'colore del cioccolato', 'brown', '🟤'),
+        makeWord('arancio', 'colore delle carote', 'orange hue', '🟠'),
+        makeWord('cerchio', 'forma tonda senza angoli', 'circle', '⭕'),
+        makeWord('quadrato', 'figura con 4 lati uguali', 'square', '🟦'),
+        makeWord('triangolo', 'figura con 3 lati', 'triangle', '🔺'),
+        makeWord('cuore', 'simbolo dell’amore', 'heart', '❤️'),
+        makeWord('rombo', 'figura a punta come un aquilone', 'diamond shape', '🔷'),
+        makeWord('ovale', 'forma allungata come un uovo', 'egg shape', '🥚')
+      ]
+    },
     {
       id: 'it-natura-scuola',
       lang: 'it',
@@ -215,9 +370,9 @@
       titleEn: 'Nature & School',
       subtitle: 'Crucipuzzle italiano con indizi in inglese',
       subtitleEn: 'Italian nature & school word search',
-      badge: 'Crucipuzzle IT',
-      badgeEn: 'IT Puzzle',
-      emoji: '🌟',
+      badge: 'Scuola IT',
+      badgeEn: 'IT School',
+      emoji: '🎒',
       accentColor: '#16a34a',
       defaultCount: 8,
       words: [
@@ -237,6 +392,37 @@
         makeWord('quaderno', 'fogli a righe per i compiti', 'notebook', '📓'),
         makeWord('montagna', 'cima altissima con la neve', 'mountain', '⛰️'),
         makeWord('castello', 'fortezza antica con le torri', 'castle', '🏰')
+      ]
+    },
+    {
+      id: 'it-cibo-animali',
+      lang: 'it',
+      title: 'Cibo & Animali',
+      titleEn: 'Food & Animals',
+      subtitle: 'Cibi golosi e animali simpatici in italiano',
+      subtitleEn: 'Italian food & friendly animals',
+      badge: 'Cibo & Animali',
+      badgeEn: 'IT Food & Pets',
+      emoji: '🐾',
+      accentColor: '#0891b2',
+      defaultCount: 8,
+      words: [
+        makeWord('pollo', 'carne bianca arrosto', 'chicken', '🍗'),
+        makeWord('mela', 'frutto croccante del frutteto', 'apple', '🍎'),
+        makeWord('pane', 'fetta croccante del fornaio', 'bread', '🥖'),
+        makeWord('latte', 'bevanda bianca della colazione', 'milk', '🥛'),
+        makeWord('burro', 'crema gialla da spalmare', 'butter', '🧈'),
+        makeWord('formaggio', 'fetta saporita gialla', 'cheese', '🧀'),
+        makeWord('torta', 'dolce di compleanno con candeline', 'cake', '🍰'),
+        makeWord('gelato', 'cono freddo d’estate', 'ice cream', '🍦'),
+        makeWord('gatto', 'felino domestico che fa le fusa', 'cat', '🐱'),
+        makeWord('cane', 'amico fedele che scodinzola', 'dog', '🐶'),
+        makeWord('coniglio', 'animaletto con orecchie lunghe', 'rabbit', '🐰'),
+        makeWord('cavallo', 'animale veloce da cavalcare', 'horse', '🐴'),
+        makeWord('volpe', 'animale furbo dalla coda rossa', 'fox', '🦊'),
+        makeWord('orso', 'grande mammifero goloso di miele', 'bear', '🐻'),
+        makeWord('delfino', 'mammifero giocherellone del mare', 'dolphin', '🐬'),
+        makeWord('tartaruga', 'rettile lento col guscio duro', 'turtle', '🐢')
       ]
     },
     {
@@ -342,29 +528,134 @@
     }
   ];
 
-  function getPackById(id) {
-    return PACKS.find((p) => p.id === id) || PACKS[0];
+  const MIX_META = {
+    fr: {
+      subtitle: 'Mix dinamico: colori, forme, scuola, cibo, animali, giorni e mesi!',
+      subtitleEn: 'Fresh mix of French colors, shapes, school, food, animals & calendar!',
+      accentColor: '#2563eb'
+    },
+    de: {
+      subtitle: 'Mix dinamico: colori, forme, animali, scuola, cibo, giorni e mesi!',
+      subtitleEn: 'Fresh mix of German colors, shapes, animals, school, food & calendar!',
+      accentColor: '#ea580c'
+    },
+    it: {
+      subtitle: 'Mix dinamico: colori, forme, natura, scuola, cibo, animali e calendario!',
+      subtitleEn: 'Fresh mix of Italian colors, shapes, nature, school, food & calendar!',
+      accentColor: '#16a34a'
+    },
+    en: {
+      subtitle: 'Mix dinamico: avventura, giorni e mesi in inglese!',
+      subtitleEn: 'Fresh mix of English adventure, days & months!',
+      accentColor: '#1d4ed8'
+    }
+  };
+
+  function shuffleWithRng(arr, rng) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
   }
 
-  function getPacksByLang(lang) {
-    if (!lang || lang === 'all') return PACKS.slice();
-    return PACKS.filter((p) => p.lang === lang);
+  function getPacksByLang(lang, options = {}) {
+    const base = (!lang || lang === 'all')
+      ? PACKS.slice()
+      : PACKS.filter((p) => p.lang === lang);
+    if (options && options.includeMix && lang && lang !== 'all') {
+      return [getMixPack(lang), ...base];
+    }
+    return base;
+  }
+
+  function getMixPack(lang = 'fr') {
+    const targetLang = ['fr', 'de', 'it', 'en'].includes(String(lang).toLowerCase())
+      ? String(lang).toLowerCase()
+      : 'fr';
+    const realPacks = PACKS.filter((p) => p.lang === targetLang);
+    const seen = new Set();
+    const combined = [];
+    for (const p of realPacks) {
+      for (const w of p.words) {
+        if (seen.has(w.word)) continue;
+        seen.add(w.word);
+        combined.push({ ...w, sourcePackId: p.id });
+      }
+    }
+    const meta = MIX_META[targetLang] || MIX_META.fr;
+    return {
+      id: `${targetLang}-mix`,
+      lang: targetLang,
+      isMix: true,
+      title: 'Mix Tutto',
+      titleEn: 'Mix Everything',
+      subtitle: meta.subtitle,
+      subtitleEn: meta.subtitleEn,
+      badge: 'Mix Tutto',
+      badgeEn: 'All Themes',
+      emoji: '🎲',
+      accentColor: meta.accentColor,
+      defaultCount: 8,
+      words: combined
+    };
+  }
+
+  function getPackById(id) {
+    const mixMatch = /^([a-z]{2})-mix$/i.exec(String(id || ''));
+    if (mixMatch) {
+      return getMixPack(mixMatch[1].toLowerCase());
+    }
+    return PACKS.find((p) => p.id === id) || PACKS.find((p) => p.id === 'fr-jours-mois') || PACKS[0];
   }
 
   function pickWordsForGrid(packId, options = {}) {
     const pack = getPackById(packId);
     const maxLength = Number(options.maxLength) || 10;
     const rng = typeof options.rng === 'function' ? options.rng : Math.random;
+
+    if (pack.isMix) {
+      // Balanced multi-theme round-robin across all real packs of this language
+      const realPacks = shuffleWithRng(PACKS.filter((p) => p.lang === pack.lang), rng);
+      const buckets = realPacks
+        .map((p) => shuffleWithRng(
+          p.words
+            .filter((w) => w.word.length <= maxLength)
+            .map((w) => ({ ...w, sourcePackId: p.id })),
+          rng
+        ))
+        .filter((b) => b.length > 0);
+
+      const targetCount = Number(options.count) || pack.defaultCount || 8;
+      const picked = [];
+      const seen = new Set();
+      let round = 0;
+
+      while (picked.length < targetCount) {
+        let progressed = false;
+        const order = shuffleWithRng(buckets, rng);
+        for (const bucket of order) {
+          if (picked.length >= targetCount) break;
+          while (bucket.length > 0) {
+            const candidate = bucket.pop();
+            if (!seen.has(candidate.word)) {
+              seen.add(candidate.word);
+              picked.push(candidate);
+              progressed = true;
+              break;
+            }
+          }
+        }
+        round++;
+        if (!progressed || round > 32) break;
+      }
+      return shuffleWithRng(picked, rng);
+    }
+
     const eligible = pack.words.filter((w) => w.word.length <= maxLength);
     const targetCount = Math.min(Number(options.count) || pack.defaultCount || 8, eligible.length);
-
-    // Fisher-Yates shuffle for full run-to-run variety
-    const pool = eligible.slice();
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    return pool.slice(0, targetCount);
+    return shuffleWithRng(eligible, rng).slice(0, targetCount);
   }
 
   function getAudioEntriesByLang(lang) {
@@ -409,6 +700,7 @@
     AUDIO_DIRS,
     phraseToSlug,
     getAudioPath,
+    getMixPack,
     getPackById,
     getPacksByLang,
     pickWordsForGrid,

@@ -163,24 +163,36 @@
     .pack-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
     }
 
     .pack-pill {
-      border: 2px solid #cbd5e1;
+      border: 1.5px solid #cbd5e1;
       background: #f8fafc;
       color: #334155;
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       transition: all 0.15s ease;
+    }
+
+    .pack-pill.is-mix {
+      border-color: #a78bfa;
+      background: #f5f3ff;
+      color: #5b21b6;
+    }
+
+    .pack-pill.is-mix.active {
+      background: linear-gradient(135deg, #6d28d9, #2563eb);
+      border-color: #6d28d9;
+      color: #ffffff;
     }
 
     .pack-pill:hover {
@@ -656,7 +668,8 @@
   <main>
     <section class="mc-hero" id="mcHero" aria-label="Word search banner">
       <div class="mc-hero-left">
-        <span class="mc-hero-pill" id="mcPackBadge">📅 Compiti Ale · 8 direzioni</span>
+        <span class="mc-hero-pill" id="mcPackBadge">🎲 Mix Tutto · 8 direzioni</span>
+        <span class="mc-hero-pill" id="mcDynamicBadge">⚡ Griglia generata al volo</span>
         <h1 id="mcHeroTitle">🔍 Jeu: Mots cachés</h1>
         <p id="mcHeroSubtitle">Trascina il dito o il mouse in orizzontale, verticale o diagonale per cerchiare le parole nascoste!</p>
       </div>
@@ -784,6 +797,7 @@
           retryMsg: (w) => `❌ ${w} — riprova!`,
           bravoMsg: (w, h) => h ? `✅ Bravo! ${w} (${h})` : `✅ Bravo! ${w}`,
           dirTag: '8 direzioni',
+          dynamicBadge: '⚡ Griglia generata al volo',
           wordsLabel: (t) => `✅ ${t} / ${t} parole`,
           pointsLabel: (p) => `⭐ ${p} punti`,
           medals: ['🥇 Oro', '🥈 Argento', '🥉 Bronzo'],
@@ -822,6 +836,7 @@
           retryMsg: (w) => `❌ ${w} — try again!`,
           bravoMsg: (w, h) => h ? `✅ Awesome! ${w} (${h})` : `✅ Awesome! ${w}`,
           dirTag: '8 directions',
+          dynamicBadge: '⚡ Freshly generated grid',
           wordsLabel: (t) => `✅ ${t} / ${t} words`,
           pointsLabel: (p) => `⭐ ${p} pts`,
           medals: ['🥇 Gold', '🥈 Silver', '🥉 Bronze'],
@@ -863,14 +878,18 @@
         const paramLang = (qs.get('lang') || '').toLowerCase();
 
         if (paramPack) {
+          const mixMatch = /^([a-z]{2})-mix$/i.exec(paramPack);
+          if (mixMatch && VALID_LANGS.includes(mixMatch[1].toLowerCase())) {
+            const mLang = mixMatch[1].toLowerCase();
+            return { lang: mLang, packId: `${mLang}-mix` };
+          }
           const foundPack = DATA.PACKS.find((p) => p.id === paramPack);
           if (foundPack) {
             return { lang: foundPack.lang, packId: foundPack.id };
           }
         }
         const lang = VALID_LANGS.includes(paramLang) ? paramLang : 'fr';
-        const langPacks = DATA.getPacksByLang(lang);
-        return { lang, packId: (langPacks[0] || DATA.PACKS[0]).id };
+        return { lang, packId: `${lang}-mix` };
       }
 
       const qs = new URLSearchParams(window.location.search);
@@ -970,6 +989,7 @@
         const promptLang = LANG_HINT.resolvePromptLanguage(pack.lang, state.uiLang);
         window.__MOTS_CACHES_DEBUG = {
           packId: state.packId,
+          isMix: Boolean(pack.isMix),
           lang: pack.lang,
           uiLang: state.uiLang,
           promptLang,
@@ -988,6 +1008,7 @@
               end: p.end,
               cells: p.cells.map((c) => ({ r: c.r, c: c.c })),
               audioSlug: p.audioSlug,
+              sourcePackId: p.sourcePackId || state.packId,
               hintLang: h.lang,
               hintText: h.text
             };
@@ -1078,6 +1099,8 @@
         document.title = `${copy.heroTitle[pack.lang] || copy.heroTitle.fr} — Slinguazzo`;
         document.getElementById('mcHeroTitle').textContent = copy.heroTitle[pack.lang] || copy.heroTitle.fr;
         document.getElementById('mcPackBadge').textContent = `${pack.emoji} ${packBadge} · ${copy.dirTag}`;
+        const dynEl = document.getElementById('mcDynamicBadge');
+        if (dynEl) dynEl.textContent = copy.dynamicBadge;
         document.getElementById('mcHeroSubtitle').textContent = packSub;
         document.getElementById('sidebarTitle').textContent = `${pack.emoji} ${packTitle}`;
         document.getElementById('btnModePlay').textContent = copy.modePlay;
@@ -1092,14 +1115,16 @@
 
       function renderPackPills() {
         const container = document.getElementById('packPills');
-        const langPacks = DATA.getPacksByLang(state.lang);
+        const langPacks = DATA.getPacksByLang(state.lang, { includeMix: true });
         container.innerHTML = langPacks.map((p) => {
           const title = state.uiLang === 'en' ? (p.titleEn || p.title) : p.title;
+          const classes = ['pack-pill'];
+          if (p.isMix) classes.push('is-mix');
+          if (p.id === state.packId) classes.push('active');
           return `
-            <button type="button" class="pack-pill ${p.id === state.packId ? 'active' : ''}" data-pack="${p.id}">
+            <button type="button" class="${classes.join(' ')}" data-pack="${p.id}">
               <span>${p.emoji}</span>
               <span>${title}</span>
-              <span class="pack-lang-tag">${p.lang}</span>
             </button>
           `;
         }).join('');
@@ -1560,6 +1585,7 @@
             ...pl,
             it: src.it || pl.it || '',
             en: src.en || '',
+            sourcePackId: src.sourcePackId || state.packId,
             audioSlug: src.audioSlug || pl.audioSlug || DATA.phraseToSlug(pl.display),
             emoji: src.emoji || pl.emoji || '✨'
           };
