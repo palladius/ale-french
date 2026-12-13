@@ -274,7 +274,7 @@
       forms: ['io ho', 'tu hai', 'lui/lei ha', 'noi abbiamo', 'voi avete', 'loro hanno'],
       passatoRemoto: ['io ebbi', 'tu avesti', 'lui/lei ebbe', 'noi avemmo', 'voi aveste', 'loro ebbero'],
       kidTraps: ['avo', 'avi', 'aviamo', 'avono'],
-      prKidTraps: ['avetti', 'ebbiò', 'avemmo', 'ebbono']
+      prKidTraps: ['avetti', 'ebbiò', 'ebbetti', 'ebbono']
     },
     {
       inf: 'fare', group: 'Irregolare', img: 'images/faire.jpg',
@@ -316,7 +316,7 @@
       forms: ['io posso', 'tu puoi', 'lui/lei può', 'noi possiamo', 'voi potete', 'loro possono'],
       passatoRemoto: ['io potei', 'tu potesti', 'lui/lei poté', 'noi potemmo', 'voi poteste', 'loro poterono'],
       kidTraps: ['poto', 'possio', 'potiamo', 'potono'],
-      prKidTraps: ['possi', 'potetti', 'potò', 'poterono']
+      prKidTraps: ['possi', 'possetti', 'potò', 'potrono']
     },
     {
       inf: 'volere', group: 'Irregolare', img: 'images/de/der-loewe.jpg',
@@ -330,13 +330,13 @@
       forms: ['io bevo', 'tu bevi', 'lui/lei beve', 'noi beviamo', 'voi bevete', 'loro bevono'],
       passatoRemoto: ['io bevvi', 'tu bevesti', 'lui/lei bevve', 'noi bevemmo', 'voi beveste', 'loro bevvero'],
       kidTraps: ['bero', 'beri', 'beriamo', 'berono'],
-      prKidTraps: ['bevii', 'bevei', 'bevvè', 'bevvono']
+      prKidTraps: ['bevii', 'bevò', 'bevvè', 'bevvono']
     },
     {
       inf: 'leggere', group: '2ª (-ere)', img: 'images/lire.jpg',
       forms: ['io leggo', 'tu leggi', 'lui/lei legge', 'noi leggiamo', 'voi leggete', 'loro leggono'],
       passatoRemoto: ['io lessi', 'tu leggesti', 'lui/lei lesse', 'noi leggemmo', 'voi leggeste', 'loro lessero'],
-      kidTraps: ['leggio', 'leggei', 'leggono', 'leggate'],
+      kidTraps: ['leggio', 'leggei', 'leggiono', 'leggate'],
       prKidTraps: ['leggii', 'leggei', 'lessè', 'lessono']
     },
     {

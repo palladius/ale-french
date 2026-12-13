@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// T11: skip a clip ONLY if it carries the gemini-3.8-flash-tts marker AND its ID3 title equals the current text
+const { isUpToDateGeminiClip } = require('./lib/id3.cjs');
 const LISTE_COURSES = require('../liste-courses-data.js');
 const P3_CROSS = require('../p3-cross-data.js');
 const MOTS_CACHES = require('../mots-caches-data.js');
@@ -64,18 +66,6 @@ const LANG_CONFIG = {
   }
 };
 
-function hasGeminiMetadata(mp3Path) {
-  if (!fs.existsSync(mp3Path)) return false;
-  const stat = fs.statSync(mp3Path);
-  if (stat.size <= 1000) return false;
-  const buf = fs.readFileSync(mp3Path);
-  const text = buf.toString('latin1').toLowerCase();
-  return (
-    text.includes('created with gemini-3.8-flash-tts') ||
-    text.includes('created with gemini 3.8') ||
-    text.includes('gemini-3.8-flash-tts')
-  );
-}
 
 function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -127,7 +117,7 @@ async function synthesizePhrase(phrase, lang, voiceName) {
   const cfg = LANG_CONFIG[lang];
   if (!cfg) throw new Error(`Unsupported language: ${lang}`);
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
   const payload = {
     contents: [
       {
@@ -152,7 +142,7 @@ async function synthesizePhrase(phrase, lang, voiceName) {
     try {
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
         body: JSON.stringify(payload)
       });
       if (!res.ok) {
@@ -255,9 +245,9 @@ async function main() {
       const mp3Path = path.join(ROOT_DIR, item.relPath);
       const { manifest } = manifests.get(item.dir);
 
-      if (hasGeminiMetadata(mp3Path)) {
+      if (isUpToDateGeminiClip(mp3Path, item.text)) {
         skipped++;
-        if (!manifest.clips[item.slug]) {
+        if (!manifest.clips[item.slug] || manifest.clips[item.slug].text !== item.text) {
           manifest.clips[item.slug] = {
             slug: item.slug,
             text: item.text,

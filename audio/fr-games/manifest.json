@@ -1038,15 +1038,6 @@
       "createdAt": "2026-12-06T20:18:59.009Z",
       "sha256": "0e8faac7063adaea8522623040e7bb82b4c3591cc08c0a7a713567d216bccb08"
     },
-    "doux": {
-      "slug": "doux",
-      "text": "doux",
-      "file": "audio/fr-games/doux.mp3",
-      "model": "gemini-3.8-flash-tts",
-      "voiceName": "Aoede",
-      "createdAt": "2026-12-06T20:18:59.157Z",
-      "sha256": "64af5da1cdcf230ee830e9b64b09cf08a1a689c61a2fd7d46e6aec62379b3f62"
-    },
     "ancien": {
       "slug": "ancien",
       "text": "ancien",
@@ -1092,15 +1083,6 @@
       "createdAt": "2026-12-06T20:19:00.705Z",
       "sha256": "c467f3aa9db4e1b02f1aaaac69b809d8443a5fe19d08f48e35e1b4a967ecdf3b"
     },
-    "loin": {
-      "slug": "loin",
-      "text": "loin",
-      "file": "audio/fr-games/loin.mp3",
-      "model": "gemini-3.8-flash-tts",
-      "voiceName": "Aoede",
-      "createdAt": "2026-12-06T20:19:00.778Z",
-      "sha256": "2aab6375ee9883d309e1cbc3083861cf54d9d33ed44128cbdbbb2faccbf3ce6a"
-    },
     "faible": {
       "slug": "faible",
       "text": "faible",
@@ -1118,15 +1100,6 @@
       "voiceName": "Aoede",
       "createdAt": "2026-12-06T20:19:00.918Z",
       "sha256": "0c20ee03b47f3ea80b7fed43158242a560f4971c962587569dda80f8a3f30594"
-    },
-    "calme": {
-      "slug": "calme",
-      "text": "calme",
-      "file": "audio/fr-games/calme.mp3",
-      "model": "gemini-3.8-flash-tts",
-      "voiceName": "Aoede",
-      "createdAt": "2026-12-06T20:19:01.398Z",
-      "sha256": "96362f6cb61b5051028c1d77cfcd7830fbdb8e9d189f912db84489128c36662b"
     },
     "bruyant": {
       "slug": "bruyant",
@@ -1307,15 +1280,6 @@
       "voiceName": "Aoede",
       "createdAt": "2026-12-06T20:19:07.263Z",
       "sha256": "abdfab50a28bcc6af7bb8bf66a345eb622e4e83debc5c254e51e6ce83a052ae2"
-    },
-    "arrete-tout-de-suite-au-feu-rouge": {
-      "slug": "arrete-tout-de-suite-au-feu-rouge",
-      "text": "Arrête tout de suite au feu rouge!",
-      "file": "audio/fr-games/arrete-tout-de-suite-au-feu-rouge.mp3",
-      "model": "gemini-3.8-flash-tts",
-      "voiceName": "Aoede",
-      "createdAt": "2026-12-06T20:19:07.424Z",
-      "sha256": "696d4991c3552ce1ba610a59c1b6585899f327f62ad438570c851f390418c5a5"
     },
     "depeche-toi-le-bus-va-partir": {
       "slug": "depeche-toi-le-bus-va-partir",
@@ -1568,7 +1532,61 @@
       "voiceName": "Aoede",
       "createdAt": "2026-12-06T20:48:24.641Z",
       "sha256": "18128a7cbfae81733095c529498bcc16ea8bfe4edbc67dbc7882eeb66857e93d"
+    },
+    "mou": {
+      "slug": "mou",
+      "text": "mou",
+      "file": "audio/fr-games/mou.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:55.856Z",
+      "sha256": "c3363c5665cbd2c22903a8328a8dad5fa1b7eed700f8fa0a639d79656a51334f"
+    },
+    "lointain": {
+      "slug": "lointain",
+      "text": "lointain",
+      "file": "audio/fr-games/lointain.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:55.928Z",
+      "sha256": "ef29fc3ed0ba99d5b24e0f72c27c6918a26bfbdf3811ca4ff07a0c88d9b9057d"
+    },
+    "sucre-sweet": {
+      "slug": "sucre-sweet",
+      "text": "sucré",
+      "file": "audio/fr-games/sucre-sweet.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:56.001Z",
+      "sha256": "d28cf21175dfc522f3a237c3a01cb16152dcacad8e589998e6a3366ba1961539"
+    },
+    "silencieux": {
+      "slug": "silencieux",
+      "text": "silencieux",
+      "file": "audio/fr-games/silencieux.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:56.354Z",
+      "sha256": "1670affa6cd970a155dd4c5fe999f95daf78809900b6dc2b8de0a9934dde5fe7"
+    },
+    "arrete-toi-tout-de-suite-au-feu-rouge": {
+      "slug": "arrete-toi-tout-de-suite-au-feu-rouge",
+      "text": "Arrête-toi tout de suite au feu rouge!",
+      "file": "audio/fr-games/arrete-toi-tout-de-suite-au-feu-rouge.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:57.077Z",
+      "sha256": "ce61d8dd87a4232b1c1609ceecd14c1dd537e4e4d31d0f56684a079175ad0ba9"
+    },
+    "amer": {
+      "slug": "amer",
+      "text": "amer",
+      "file": "audio/fr-games/amer.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:54:14.085Z",
+      "sha256": "29aba08c7c42654a44d3c54bf0f517f8877c5070909c194e8edbf70340da82db"
     }
   },
-  "updatedAt": "2026-12-06T20:49:01.017Z"
+  "updatedAt": "2026-12-13T14:54:14.087Z"
 }

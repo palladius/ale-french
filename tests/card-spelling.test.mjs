@@ -116,7 +116,7 @@ test('4. Medio vs Difficile end-of-word evaluation (evaluateWord)', async () => 
 
 test('5. cards.html loads card-spelling.js, renders 3 difficulty modes, and includes the 4-color Google Accent Pad', () => {
   const cardsHtml = fs.readFileSync(path.join(ROOT_DIR, 'cards.html'), 'utf8');
-  assert.match(cardsHtml, /<script\s+src=["']card-spelling\.js["']><\/script>/);
+  assert.match(cardsHtml, /<script\s+src=["']card-spelling\.js(?:\?v=[0-9a-z]+)?["']><\/script>/);
   assert.match(cardsHtml, /setSpellingDifficulty\s*\(\s*['"]facile['"]/);
   assert.match(cardsHtml, /setSpellingDifficulty\s*\(\s*['"]moyen['"]/);
   assert.match(cardsHtml, /setSpellingDifficulty\s*\(\s*['"]difficile['"]/);

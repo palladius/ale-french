@@ -88,7 +88,7 @@ test('2. italian-data.js includes tricky irregular verbs with realistic kid-mist
 
 test('3. italian.html loads italian-data.js, exposes all 3 article challenge modes, and renders grammar ruleHint explanations', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'italian.html'), 'utf8');
-  assert.match(html, /<script\s+src="italian-data\.js(?:\?v=\d+)?"><\/script>/, 'italian.html must load italian-data.js');
+  assert.match(html, /<script\s+src="italian-data\.js(?:\?v=[0-9a-z]+)?"><\/script>/, 'italian.html must load italian-data.js');
   assert.match(html, /Determinativi/, 'italian.html must expose Determinativi (il/lo/la/l\') mode');
   assert.match(html, /Indeterminativi/, 'italian.html must expose Indeterminativi (un/uno/una/un\') mode');
   assert.match(html, /Plurali/, 'italian.html must expose Plurali (i/gli/le) mode');

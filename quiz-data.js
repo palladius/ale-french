@@ -38,7 +38,7 @@ const QUIZ_DISTRACTORS = {
       "une fenétre",
       "une fénêtre"
     ],
-    "tip": "È femminile (UNE fenêtre) e ha il cappellino magico (^) sulla prima e che ricorda la S di fineStra!"
+    "tip": "È femminile (UNE fenêtre) e ha il cappellino magico (^) sulla seconda e (fenêtre) che ricorda la S di fineStra!"
   },
   "une-regle": {
     "facile": [
@@ -722,7 +722,7 @@ const QUIZ_DISTRACTORS = {
       "dormîr",
       "dormí"
     ],
-    "tip": "Finisce in -ir (secondo/terzo gruppo): dormir!"
+    "tip": "Finisce in -ir ma è del terzo gruppo (dormir, je dors)!"
   },
   "marcher": {
     "facile": [

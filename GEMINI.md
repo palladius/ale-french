@@ -36,8 +36,13 @@
 
 ## 🧪 2. Test-Driven Development (TDD)
 
-- Prima di modificare la logica audio o aggiungere nuovi verbi/oggetti in `verbs.json`, esegui sempre:
+- Prima di ogni modifica (e prima di ogni commit) esegui SEMPRE la suite COMPLETA (la stessa che gira in CI, `.github/workflows/test.yml`):
   ```bash
-  node --test tests/audio.test.mjs
+  just test            # = node --test tests/*.test.mjs
   ```
+- **Test comportamentali, non regex sul sorgente:** un test nuovo deve fallire se il gioco è rotto (es. risposta sbagliata segnata giusta). Preferisci `require()` del modulo / logica estratta, oppure Playwright. Una `assert.match` sull'HTML da sola NON è un test di regressione valido.
+- **E2E Playwright:** `just integration-test` (Firestore `/v1/scores` STUBBATO di default: zero scritture in produzione; il bot è marcato con `window.__SLINGUAZZO_BOT = true`). Solo se serve davvero: `just integration-test-live`. Ogni esame E2E dà almeno UNA risposta sbagliata di proposito e verifica `correct == total - 1`.
+- **Mutation smoke:** `just mutation-smoke` applica bug noti (M1–M10: risposta sempre giusta/sempre sbagliata) a una copia temporanea e verifica che l'E2E li catturi tutti.
+- **Cache-busting:** dopo aver modificato QUALSIASI asset condiviso (`src/*.js`, `profile-switcher.*`, `audio-player.js`, `telemetry.js`, …) esegui `just stamp` (= `node scripts/stamp-assets.mjs`, aggiorna `?v=<sha256[:8]>` in tutte le pagine). `tests/asset-versions.test.mjs` fallisce finché non lo fai.
+- **Deploy:** `just deploy "messaggio"` (gira la suite completa, non committa mai `.env` / `.chumbia.touch`).
 - Il test verifica che ogni voce di `verbs.json` abbia il corrispondente `.mp3` in `audio/`, che i metadati `"created with gemini 3.8"` / `"gemini-3.8-flash-tts"` siano presenti nel file `.mp3` e in `audio/manifest.json`, e che tutte le pagine HTML (`index.html`, `cards.html`, `grid.html`, `quiz.html`) usino il player audio basato sui file statici pre-generati.

@@ -1,0 +1,60 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.pw-browsers
+  UV_INDEX_URL: https://pypi.org/simple
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install ffmpeg (ffprobe used by audio metadata tests)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Unit tests (same as `just test`; browser tests self-skip here)
+        env:
+          SKIP_BROWSER_TESTS: '1'
+        run: node --test tests/*.test.mjs
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: astral-sh/setup-uv@v5
+      - name: Install Chromium for Playwright
+        run: uv run --with playwright python -m playwright install --with-deps chromium
+      - name: Browser regression scripts (tests/e2e/test_*.py, prod traffic aborted)
+        run: node --test tests/e2e-browser.test.mjs
+      - name: Integration E2E (Firestore STUBBED, no production writes)
+        run: uv run --with playwright python scripts/integration-test.py --skip-variability
+
+  mutation-smoke:
+    # Slow: proves the E2E kills known answer-checking bugs (M1..M10). Runs on main and on demand.
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install Chromium for Playwright
+        run: uv run --with playwright python -m playwright install --with-deps chromium
+      - name: Mutation smoke
+        run: uv run --with playwright python scripts/mutation-smoke.py

@@ -62,49 +62,53 @@
       makeSyllableWord(['far', 'fal', 'la'], 'insetto colorato', 'butterfly', '🦋', 'it'),
       makeSyllableWord(['gi', 'ra', 'so', 'le'], 'fiore giallo alto', 'sunflower', '🌻', 'it'),
       makeSyllableWord(['tar', 'ta', 'ru', 'ga'], 'rettile lento', 'turtle', '🐢', 'it'),
-      makeSyllableWord(['e', 'le', 'fan', 'te'], 'grande mammifero grigio', 'elephant', '🐘', 'it'),
+      makeSyllableWord(['e', 'le', 'fan', 'te'], 'grande mammifero grigio', 'giant grey trunk mammal', '🐘', 'it'),
       makeSyllableWord(['po', 'mo', 'do', 'ro'], 'ortaggio rosso', 'tomato', '🍅', 'it'),
-      makeSyllableWord(['cioc', 'co', 'la', 'ta'], 'dolce al cacao', 'chocolate', '🍫', 'it'),
-      makeSyllableWord(['bi', 'ci', 'clet', 'ta'], 'mezzo a due ruote', 'bicycle', '🚲', 'it'),
+      makeSyllableWord(['cioc', 'co', 'la', 'ta'], 'dolce al cacao', 'sweet cocoa treat', '🍫', 'it'),
+      makeSyllableWord(['bi', 'ci', 'clet', 'ta'], 'mezzo a due ruote', 'two-wheeled vehicle with pedals', '🚲', 'it'),
       makeSyllableWord(['ar', 'co', 'ba', 'le', 'no'], 'sette colori nel cielo', 'rainbow', '🌈', 'it'),
       makeSyllableWord(['co', 'ni', 'glio'], 'animale con orecchie lunghe', 'rabbit', '🐰', 'it'),
       makeSyllableWord(['fra', 'go', 'la'], 'frutto rosso estivo', 'strawberry', '🍓', 'it'),
       makeSyllableWord(['cap', 'pel', 'lo'], 'copricapo', 'hat', '🎩', 'it'),
       makeSyllableWord(['ca', 'val', 'lo'], 'animale che galoppa', 'horse', '🐴', 'it'),
       makeSyllableWord(['del', 'fi', 'no'], 'nuotatore marino', 'dolphin', '🐬', 'it'),
-      makeSyllableWord(['mon', 'ta', 'gna'], 'cima innevata', 'mountain', '🏔️', 'it'),
+      makeSyllableWord(['mon', 'ta', 'gna'], 'cima innevata', 'very high snowy peak', '🏔️', 'it'),
       makeSyllableWord(['qua', 'der', 'no'], 'fogli per scrivere', 'notebook', '📓', 'it'),
       makeSyllableWord(['ma', 'ti', 'ta'], 'strumento per disegnare', 'pencil', '✏️', 'it'),
       makeSyllableWord(['fi', 'ne', 'stra'], 'vetro sulla parete', 'window', '🪟', 'it'),
-      makeSyllableWord(['om', 'brel', 'lo'], 'ripara dalla pioggia', 'umbrella', '☂️', 'it'),
+      makeSyllableWord(['om', 'brel', 'lo'], 'ripara dalla pioggia', 'keeps the rain off', '☂️', 'it'),
       makeSyllableWord(['ge', 'la', 'to'], 'dolce freddo estivo', 'ice cream', '🍨', 'it'),
-      makeSyllableWord(['di', 'no', 'sau', 'ro'], 'rettile preistorico', 'dinosaur', '🦕', 'it')
+      makeSyllableWord(['di', 'no', 'sau', 'ro'], 'rettile preistorico', 'giant prehistoric reptile', '🦕', 'it')
     ],
     fr: [
       makeSyllableWord(['pa', 'pil', 'lon'], 'la farfalla', 'butterfly', '🦋', 'fr'),
-      makeSyllableWord(['tor', 'tue'], 'la tartaruga', 'turtle', '🐢', 'fr'),
-      makeSyllableWord(['cho', 'co', 'lat'], 'la cioccolata', 'sweet cocoa treat', '🍫', 'fr'),
-      makeSyllableWord(['é', 'lé', 'phant'], "l'elefante", 'giant grey trunk mammal', '🐘', 'fr'),
+      makeSyllableWord(['tor', 'tue'], 'la tartaruga', 'slow shelled reptile', '🐢', 'fr'),
+      makeSyllableWord(['cho', 'co', 'lat'], 'dolce marrone al cacao', 'sweet brown treat', '🍫', 'fr'),
+      makeSyllableWord(['é', 'lé', 'phant'], 'grande animale con la proboscide', 'giant grey trunk mammal', '🐘', 'fr'),
       makeSyllableWord(['to', 'ma', 'te'], 'il pomodoro', 'red garden fruit', '🍅', 'fr'),
-      makeSyllableWord(['ca', 'rot', 'te'], 'la carota', 'orange crunchy root', '🥕', 'fr'),
-      makeSyllableWord(['ba', 'na', 'ne'], 'la banana', 'yellow curved fruit', '🍌', 'fr'),
+      makeSyllableWord(['ca', 'rot', 'te'], 'ortaggio arancione dei conigli', 'orange crunchy root', '🥕', 'fr'),
+      makeSyllableWord(['ba', 'na', 'ne'], 'frutto giallo curvo', 'yellow curved fruit', '🍌', 'fr'),
       makeSyllableWord(['fro', 'ma', 'ge'], 'il formaggio', 'yellow dairy cheese', '🧀', 'fr'),
       makeSyllableWord(['car', 'ta', 'ble'], 'lo zaino', 'school backpack', '🎒', 'fr'),
       makeSyllableWord(['ca', 'hier'], 'il quaderno', 'exercise notebook', '📓', 'fr'),
-      makeSyllableWord(['ta', 'bleau'], 'la lavagna', 'classroom blackboard', '🏫', 'fr'),
+      makeSyllableWord(['ta', 'bleau'], 'la lavagna', 'classroom blackboard', '🧑‍🏫', 'fr'),
       makeSyllableWord(['gâ', 'teau'], 'la torta', 'birthday cake', '🎂', 'fr'),
       makeSyllableWord(['pou', 'let'], 'il pollo', 'roasted chicken', '🍗', 'fr'),
       makeSyllableWord(['pois', 'son'], 'il pesce', 'swimming fish', '🐟', 'fr'),
       makeSyllableWord(['la', 'pin'], 'il coniglio', 'fluffy rabbit', '🐰', 'fr'),
       makeSyllableWord(['che', 'val'], 'il cavallo', 'galloping horse', '🐴', 'fr'),
       makeSyllableWord(['re', 'nard'], 'la volpe', 'clever red fox', '🦊', 'fr'),
-      makeSyllableWord(['mer', 'cre', 'di'], 'mercoledì', 'Wednesday', '📅', 'fr'),
-      makeSyllableWord(['ven', 'dre', 'di'], 'venerdì', 'Friday', '📅', 'fr'),
+      makeSyllableWord(['mer', 'cre', 'di'], '3° giorno della settimana', 'Wednesday', '📅', 'fr'),
+      makeSyllableWord(['ven', 'dre', 'di'], '5° giorno della settimana', 'Friday', '📅', 'fr'),
       makeSyllableWord(['di', 'man', 'che'], 'domenica', 'Sunday', '☀️', 'fr')
     ]
   };
 
-  function makeOpposite(word, opposite, it, en, emoji, lang) {
+  // extra.alsoValid: other canonical opposites that must be ACCEPTED and never offered as distractors (C-01).
+  // extra.alsoValid must hold ONLY true dictionary antonyms of `word` in the SAME sense (never another taste/category:
+  // dolce≠salato, dur≠doux, sweet≠salty, hard(rock)≠easy) — see the golden denylist in tests/content-correctness.test.mjs.
+  // extra.audioSlug / extra.wordAudioSlug: explicit slugs when accent-stripping would collide (sucré≠sucre — C-04).
+  function makeOpposite(word, opposite, it, en, emoji, lang, extra = {}) {
     return {
       id: `${lang}-opp-${phraseToSlug(word)}-${phraseToSlug(opposite)}`,
       word,
@@ -113,7 +117,9 @@
       en,
       emoji,
       lang,
-      audioSlug: phraseToSlug(opposite)
+      alsoValid: Array.isArray(extra.alsoValid) ? extra.alsoValid.slice() : [],
+      audioSlug: extra.audioSlug || phraseToSlug(opposite),
+      wordAudioSlug: extra.wordAudioSlug || phraseToSlug(word)
     };
   }
 
@@ -127,13 +133,13 @@
       makeOpposite('pulito', 'sporco', 'opposto di lavato', 'clean', '✨', 'it'),
       makeOpposite('pesante', 'leggero', 'opposto di molto peso', 'heavy', '🏋️', 'it'),
       makeOpposite('ricco', 'povero', 'opposto di benestante', 'rich', '👑', 'it'),
-      makeOpposite('giovane', 'vecchio', 'opposto di ragazzo', 'young', '🧒', 'it'),
-      makeOpposite('chiaro', 'scuro', 'opposto di luminoso', 'bright', '☀️', 'it'),
+      makeOpposite('giovane', 'vecchio', 'opposto di nato da poco', 'young', '🧒', 'it', { alsoValid: ['anziano'] }),
+      makeOpposite('chiaro', 'scuro', 'opposto di luminoso', 'bright', '☀️', 'it', { alsoValid: ['buio'] }),
       makeOpposite('pieno', 'vuoto', 'opposto di colmo', 'full', '🥛', 'it'),
       makeOpposite('aperto', 'chiuso', 'opposto di spalancato', 'open', '🚪', 'it'),
-      makeOpposite('duro', 'morbido', 'opposto di rigido', 'hard', '🪨', 'it'),
+      makeOpposite('duro', 'morbido', 'opposto di rigido', 'hard', '🪨', 'it', { alsoValid: ['molle', 'tenero'] }),
       makeOpposite('dolce', 'amaro', 'opposto di zuccherato', 'sweet', '🍯', 'it'),
-      makeOpposite('nuovo', 'usato', 'opposto di appena comprato', 'new', '🆕', 'it'),
+      makeOpposite('nuovo', 'usato', 'opposto di appena comprato', 'new', '🆕', 'it', { alsoValid: ['vecchio'] }),
       makeOpposite('lungo', 'corto', 'opposto di esteso', 'long', '📏', 'it'),
       makeOpposite('bagnato', 'asciutto', 'opposto di zuppo', 'wet', '💧', 'it'),
       makeOpposite('forte', 'debole', 'opposto di muscoloso', 'strong', '💪', 'it'),
@@ -145,25 +151,25 @@
       makeOpposite('grand', 'petit', 'grande', 'big', '🐘', 'fr'),
       makeOpposite('rapide', 'lent', 'veloce', 'fast', '⚡', 'fr'),
       makeOpposite('haut', 'bas', 'alto', 'high', '🦒', 'fr'),
-      makeOpposite('heureux', 'triste', 'felice', 'happy', '😊', 'fr'),
+      makeOpposite('heureux', 'triste', 'felice', 'happy', '😊', 'fr', { alsoValid: ['malheureux'] }),
       makeOpposite('propre', 'sale', 'pulito', 'clean', '✨', 'fr'),
       makeOpposite('lourd', 'léger', 'pesante', 'heavy', '🏋️', 'fr'),
       makeOpposite('riche', 'pauvre', 'ricco', 'wealthy', '👑', 'fr'),
       makeOpposite('jeune', 'vieux', 'giovane', 'young', '🧒', 'fr'),
-      makeOpposite('clair', 'sombre', 'chiaro', 'bright', '☀️', 'fr'),
+      makeOpposite('clair', 'sombre', 'chiaro', 'bright', '☀️', 'fr', { alsoValid: ['foncé'] }),
       makeOpposite('plein', 'vide', 'pieno', 'full', '🥛', 'fr'),
       makeOpposite('ouvert', 'fermé', 'aperto', 'open', '🚪', 'fr'),
-      makeOpposite('dur', 'doux', 'duro', 'hard', '🪨', 'fr'),
-      makeOpposite('sucré', 'salé', 'dolce', 'sweet', '🍯', 'fr'),
-      makeOpposite('nouveau', 'ancien', 'nuovo', 'brand new', '🆕', 'fr'),
-      makeOpposite('long', 'court', 'lungo', 'tall / lengthy', '📏', 'fr'),
+      makeOpposite('dur', 'mou', 'duro', 'hard', '🪨', 'fr', { alsoValid: ['tendre'] }),
+      makeOpposite('sucré', 'amer', 'dolce', 'sweet', '🍯', 'fr', { wordAudioSlug: 'sucre-sweet' }),
+      makeOpposite('nouveau', 'ancien', 'nuovo', 'brand new', '🆕', 'fr', { alsoValid: ['vieux'] }),
+      makeOpposite('long', 'court', 'lungo', 'lengthy', '📏', 'fr'),
       makeOpposite('mouillé', 'sec', 'bagnato', 'wet', '💧', 'fr'),
       makeOpposite('fort', 'faible', 'forte', 'strong', '💪', 'fr'),
-      makeOpposite('proche', 'loin', 'vicino', 'near', '📍', 'fr'),
-      makeOpposite('bruyant', 'calme', 'rumoroso', 'noisy', '🔊', 'fr')
+      makeOpposite('proche', 'lointain', 'vicino', 'near', '📍', 'fr', { alsoValid: ['éloigné'] }),
+      makeOpposite('bruyant', 'silencieux', 'rumoroso', 'noisy', '🔊', 'fr', { alsoValid: ['calme'] })
     ],
     en: [
-      makeOpposite('hot', 'cold', 'caldo', 'high temperature', '🔥', 'en'),
+      makeOpposite('hot', 'cold', 'che scotta come il fuoco', 'high temperature', '🔥', 'en'),
       makeOpposite('big', 'small', 'grande', 'huge size', '🐘', 'en'),
       makeOpposite('fast', 'slow', 'veloce', 'quick speed', '⚡', 'en'),
       makeOpposite('tall', 'short', 'alto', 'great height', '🦒', 'en'),
@@ -172,16 +178,16 @@
       makeOpposite('heavy', 'light', 'pesante', 'hard to lift', '🏋️', 'en'),
       makeOpposite('rich', 'poor', 'ricco', 'lots of gold', '👑', 'en'),
       makeOpposite('young', 'old', 'giovane', 'early age', '🧒', 'en'),
-      makeOpposite('bright', 'dark', 'luminoso', 'full of light', '☀️', 'en'),
+      makeOpposite('bright', 'dark', 'luminoso', 'full of light', '☀️', 'en', { alsoValid: ['dull', 'dim'] }),
       makeOpposite('full', 'empty', 'pieno', 'filled to top', '🥛', 'en'),
       makeOpposite('open', 'closed', 'aperto', 'wide unlocked', '🚪', 'en'),
       makeOpposite('hard', 'soft', 'duro', 'solid rock', '🪨', 'en'),
-      makeOpposite('sweet', 'sour', 'dolce', 'sugary taste', '🍯', 'en'),
-      makeOpposite('brave', 'shy', 'coraggioso', 'fearless hero', '🦁', 'en'),
+      makeOpposite('sweet', 'sour', 'dolce', 'sugary taste', '🍯', 'en', { alsoValid: ['bitter'] }),
+      makeOpposite('brave', 'scared', 'coraggioso', 'fearless hero', '🦁', 'en', { alsoValid: ['cowardly', 'afraid'] }),
       makeOpposite('wet', 'dry', 'bagnato', 'soaked in water', '💧', 'en'),
       makeOpposite('strong', 'weak', 'forte', 'mighty muscles', '💪', 'en'),
       makeOpposite('near', 'far', 'vicino', 'right next to', '📍', 'en'),
-      makeOpposite('loud', 'quiet', 'rumoroso', 'very noisy', '🔊', 'en'),
+      makeOpposite('loud', 'quiet', 'rumoroso', 'very noisy', '🔊', 'en', { alsoValid: ['soft', 'silent'] }),
       makeOpposite('early', 'late', 'presto', 'before time', '⏰', 'en')
     ]
   };
@@ -210,20 +216,20 @@
       makeSentence('La tartaruga cammina lentamente nel prato', '.', '🐢', 'it'),
       makeSentence('Sebastian disegna un drago verde', '.', '🐉', 'it'),
       // 7 ?
-      makeSentence('Mi aiuti a preparare lo zaino', '?', '🎒', 'it'),
+      makeSentence('Chi mi aiuta a preparare lo zaino', '?', '🎒', 'it'),
       makeSentence('Quando andiamo al parco in bicicletta', '?', '🚲', 'it'),
       makeSentence('Dove hai nascosto la chiave d\'oro', '?', '🔑', 'it'),
-      makeSentence('Vuoi una fetta di torta alle mele', '?', '🎂', 'it'),
+      makeSentence('Quante fette di torta alle mele vuoi', '?', '🎂', 'it'),
       makeSentence('Quante sillabe ha la parola farfalla', '?', '🦋', 'it'),
-      makeSentence('Hai visto il riccio dietro la zucca', '?', '🦔', 'it'),
+      makeSentence('Chi ha visto il riccio dietro la zucca', '?', '🦔', 'it'),
       makeSentence('Qual è il tuo animale preferito', '?', '🐾', 'it'),
       // 7 !
-      makeSentence('Metti subito in ordine la tua cameretta', '!', '🧹', 'it'),
+      makeSentence('Evviva, la cameretta è finalmente in ordine', '!', '🧹', 'it'),
       makeSentence('Attento al drago dietro la porta', '!', '🔥', 'it'),
       makeSentence('Che bellissimo arcobaleno nel cielo', '!', '🌈', 'it'),
-      makeSentence('Corri veloce prima che piova', '!', '🌧️', 'it'),
+      makeSentence('Aiuto, sta arrivando un temporale', '!', '🌧️', 'it'),
       makeSentence('Evviva, abbiamo vinto la medaglia d\'oro', '!', '🥇', 'it'),
-      makeSentence('Fermati subito al semaforo rosso', '!', '🚦', 'it'),
+      makeSentence('Attenta, il semaforo è rosso', '!', '🚦', 'it'),
       makeSentence('Che buona questa cioccolata calda', '!', '🍫', 'it')
     ],
     fr: [
@@ -250,11 +256,11 @@
       makeSentence('Comme ce gâteau au chocolat est délicieux', '!', '🎂', 'fr'),
       makeSentence('Regarde ce magnifique arc-en-ciel', '!', '🌈', 'fr'),
       makeSentence('Dépêche-toi, le bus va partir', '!', '🚌', 'fr'),
-      makeSentence('Arrête tout de suite au feu rouge', '!', '🚦', 'fr')
+      makeSentence('Arrête-toi tout de suite au feu rouge', '!', '🚦', 'fr')
     ],
     en: [
       // 7 .
-      makeSentence('Three little puffins swim in the cold sea', '.', '🐧', 'en'),
+      makeSentence('Three little puffins swim in the cold sea', '.', '🐦', 'en'),
       makeSentence('The friendly dragon guards the pizza oven', '.', '🐉', 'en'),
       makeSentence('Alessandro rides the tandem bike past the lake', '.', '🚲', 'en'),
       makeSentence('A sleepy owl sits high in the oak tree', '.', '🦉', 'en'),
@@ -294,7 +300,7 @@
     }
     for (const lang of Object.keys(CONTRARI)) {
       for (const p of CONTRARI[lang]) {
-        add(lang, p.word, phraseToSlug(p.word));
+        add(lang, p.word, p.wordAudioSlug || phraseToSlug(p.word));
         add(lang, p.opposite, p.audioSlug);
       }
     }
@@ -304,6 +310,39 @@
     return out;
   }
 
+  // C-01: distractors exclude the answer, the prompt word and every alternative valid opposite
+  // (both the item's own alsoValid and any pair that declares this item's word/answer as alternative).
+  function isAcceptedOpposite(item, picked) {
+    if (!item) return false;
+    const p = String(picked == null ? '' : picked).normalize('NFC').trim();
+    return p === item.opposite || (item.alsoValid || []).includes(p);
+  }
+
+  function buildOppositeChoices(item, lang, options = {}) {
+    const rng = typeof options.rng === 'function' ? options.rng : Math.random;
+    const count = Math.max(2, Number(options.count) || 4);
+    const pool = CONTRARI[lang || (item && item.lang)] || [];
+    const banned = new Set([item.opposite, item.word, ...(item.alsoValid || [])]);
+    const seen = new Set();
+    const candidates = [];
+    for (const p of pool) {
+      const o = p.opposite;
+      if (banned.has(o) || seen.has(o)) continue;
+      seen.add(o);
+      candidates.push(o);
+    }
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    const choices = [item.opposite, ...candidates.slice(0, count - 1)];
+    for (let i = choices.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [choices[i], choices[j]] = [choices[j], choices[i]];
+    }
+    return choices;
+  }
+
   return {
     AUDIO_DIRS,
     SILLABE,
@@ -311,6 +350,8 @@
     PUNTEGGIATURA,
     phraseToSlug,
     getAudioPath,
-    getAllAudioEntries
+    getAllAudioEntries,
+    isAcceptedOpposite,
+    buildOppositeChoices
   };
 });

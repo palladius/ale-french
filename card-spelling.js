@@ -21,25 +21,67 @@
       .replace(/[\u0300-\u036f]/g, '');
   }
 
+  // LOG-21: NFC + curly apostrophes → straight, via the shared PuffinGameUtils helper
+  // (browser global, or require() in Node). Inline fallback keeps this file standalone.
+  let gameUtils = root && root.PuffinGameUtils;
+  if (!gameUtils && typeof require === 'function') {
+    try { gameUtils = require('./src/game-utils.js'); } catch (e) { gameUtils = null; }
+  }
+  function normalizeText(s) {
+    if (gameUtils && typeof gameUtils.normalizeAnswer === 'function') {
+      return gameUtils.normalizeAnswer(s);
+    }
+    return String(s === null || s === undefined ? '' : s)
+      .normalize('NFC')
+      .replace(/[\u2018\u2019\u201B\u2032\u00B4`]/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  // Single typed character: NFC-compose, lower-case, keep straight apostrophes.
+  function normalizeChar(ch) {
+    return String(ch === null || ch === undefined ? '' : ch)
+      .normalize('NFC')
+      .replace(/[\u2018\u2019\u201B\u2032]/g, "'")
+      .toLowerCase();
+  }
+
+  // LOG-22: one shared prefix list. Articles / reflexive pronouns that are shown, not spelled.
+  // `se/un/une/des` are skipped anywhere (historic behaviour: "se brosser les dents");
+  // `le/la/les` only as the leading article, so "les dents" mid-phrase is still spelled.
+  const ANYWHERE_PREFIX_WORDS = ['se', 'un', 'une', 'des'];
+  const LEADING_ARTICLE_WORDS = ['le', 'la', 'les'];
+  const ELIDED_PREFIXES = ["l'", "s'"];
+  // Every letter a French word in the data can contain (incl. œ æ ü ÿ). Used by cards.html key handling.
+  const SPELLING_KEY_RE = /^[a-zàâäéèêëîïôöùûüÿçœæ]$/i;
+
+  function getWordPrefix(word, wordIdx) {
+    const w = normalizeText(word);
+    const lw = w.toLowerCase();
+    if (ANYWHERE_PREFIX_WORDS.includes(lw) || (wordIdx === 0 && LEADING_ARTICLE_WORDS.includes(lw))) {
+      return { skip: true, prefix: w, rest: '' };
+    }
+    const elided = ELIDED_PREFIXES.find((p) => lw.startsWith(p) && lw.length > p.length);
+    if (elided) {
+      return { skip: false, prefix: w.slice(0, elided.length), rest: w.slice(elided.length) };
+    }
+    return { skip: false, prefix: '', rest: w };
+  }
+
   function isBaseVowel(ch) {
     const base = stripAccent(ch);
     return Boolean(VOWEL_MAP[base]);
   }
 
   function extractEditableSlots(infinitive) {
-    const inf = String(infinitive || '').trim();
+    const inf = normalizeText(infinitive);
     const words = inf.split(' ');
     const slots = [];
     let slotIndex = 0;
 
     words.forEach((word, wordIdx) => {
-      if (word === 'se' || word === 'un' || word === 'une' || word === 'des') {
-        return;
-      }
-      let sliceToProcess = word;
-      if (word.startsWith("s'") || word.startsWith("l'")) {
-        sliceToProcess = word.slice(2);
-      }
+      const { skip, rest } = getWordPrefix(word, wordIdx);
+      if (skip) return;
+      const sliceToProcess = rest;
       for (let i = 0; i < sliceToProcess.length; i++) {
         const ch = sliceToProcess[i];
         if (ch === "'" || ch === '-') continue;
@@ -79,6 +121,7 @@
   }
 
   function evaluateLetterFacile(slot, typedChar) {
+    typedChar = normalizeChar(typedChar);
     const cleanTyped = stripAccent(typedChar);
     if (!slot || !cleanTyped) {
       return { isCorrect: false, displayChar: String(typedChar || '').toLowerCase() };
@@ -98,7 +141,7 @@
 
     for (let i = 0; i < slots.length; i++) {
       const slot = slots[i];
-      const rawTyped = String(typedChars?.[i] || '').toLowerCase();
+      const rawTyped = normalizeChar(typedChars?.[i] || '');
 
       if (diffMode === 'difficile') {
         const exactMatch = rawTyped === slot.targetChar;
@@ -122,7 +165,7 @@
   }
 
   function generateSpellingChoices(fullWord) {
-    const raw = String(fullWord || '').trim();
+    const raw = normalizeText(fullWord);
     if (!raw) return ['', '', '', ''];
 
     const prefixMatch = raw.match(/^((?:une|un|des|les|le|la|se)\s+|(?:l'|s'))/i);
@@ -182,10 +225,35 @@
       add(fb);
     }
 
-    const distractors = Array.from(candidates).slice(0, 3);
-    while (distractors.length < 3) {
-      distractors.push(prefix + stem + String(distractors.length + 1));
+    // LOG-22: real letter-level fallbacks (never digits like "stylo1"): swap adjacent letters,
+    // drop a letter, double a consonant, insert a vowel, append a silent letter.
+    if (candidates.size < 3) {
+      const letters = Array.from(stem);
+      const isLetter = (c) => /[a-zàâäéèêëîïôöùûüÿçœæ]/i.test(c);
+      for (let i = 0; i < letters.length - 1 && candidates.size < 3; i++) {
+        if (letters[i] !== letters[i + 1] && isLetter(letters[i]) && isLetter(letters[i + 1])) {
+          const sw = letters.slice();
+          [sw[i], sw[i + 1]] = [sw[i + 1], sw[i]];
+          add(sw.join(''));
+        }
+      }
+      for (let i = 0; i < letters.length && candidates.size < 3; i++) {
+        if (/[bcdfglmnprst]/i.test(letters[i])) {
+          add(letters.slice(0, i + 1).join('') + letters.slice(i).join(''));
+        }
+      }
+      for (let i = letters.length - 1; i >= 0 && candidates.size < 3; i--) {
+        if (letters.length > 1 && isLetter(letters[i])) {
+          add(letters.slice(0, i).join('') + letters.slice(i + 1).join(''));
+        }
+      }
+      for (const tail of ['s', 'x', 'h', 'd', 'e']) {
+        if (candidates.size >= 3) break;
+        add(stem + tail);
+      }
     }
+
+    const distractors = Array.from(candidates).slice(0, 3);
 
     const all = [raw, ...distractors];
     for (let i = all.length - 1; i > 0; i--) {
@@ -203,10 +271,18 @@
     getGoogleAccentOptions,
     evaluateLetterFacile,
     evaluateWord,
-    generateSpellingChoices
+    generateSpellingChoices,
+    getWordPrefix,
+    normalizeSpellingText: normalizeText,
+    normalizeSpellingChar: normalizeChar,
+    SPELLING_KEY_RE
   };
 
   if (typeof module === 'object' && module.exports) {
+    exports.getWordPrefix = getWordPrefix;
+    exports.normalizeSpellingText = normalizeText;
+    exports.normalizeSpellingChar = normalizeChar;
+    exports.SPELLING_KEY_RE = SPELLING_KEY_RE;
     exports.stripAccent = stripAccent;
     exports.isBaseVowel = isBaseVowel;
     exports.extractEditableSlots = extractEditableSlots;

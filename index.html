@@ -7,11 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css?v=4">
-  <script type="module" src="./src/puffin-login.js"></script>
-  <script src="src/puffin-header.js?v=5"></script>
-  <script src="src/puffin-footer.js?v=1"></script>
-  <script src="src/device-mode.js?v=1"></script>
+  <link rel="stylesheet" href="profile-switcher.css?v=6e58c252">
+  <script type="module" src="./src/puffin-login.js?v=55cddf15"></script>
+  <script src="src/puffin-header.js?v=de9d7be9"></script>
+  <script src="src/puffin-footer.js?v=dccded04"></script>
+  <script src="src/device-mode.js?v=23c714ec"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -296,7 +296,11 @@
       position: relative;
       overflow: hidden;
       cursor: pointer;
+      display: block;
+      color: inherit;
+      text-decoration: none;
     }
+    .hub-card-media:focus-visible { outline: 3px solid var(--card-accent, #2563eb); outline-offset: -3px; }
     .hub-card-media img {
       width: 100%;
       height: 100%;
@@ -487,9 +491,9 @@
 
   <puffin-footer></puffin-footer>
 
-  <script src="audio-player.js"></script>
-  <script src="telemetry.js"></script>
-  <script src="profile-switcher.js?v=3"></script>
+  <script src="audio-player.js?v=e6282ede"></script>
+  <script src="telemetry.js?v=f41b3e5e"></script>
+  <script src="profile-switcher.js?v=da452df5"></script>
   <script>
     (function () {
       const HUB_DATA = {
@@ -498,6 +502,7 @@
           headerTitle: 'Ale French',
           heroTitle: 'Bienvenue ! Hai scelto il Francese 🇫🇷',
           heroSub: 'Scegli una carta illustrata per imparare giocando o vinci una Medaglia!',
+          heroSubEn: 'Pick an illustrated card to learn by playing, or win a Medal!',
           switchLabel: 'Passa al Tedesco 🇩🇪 →',
           cards: [
             {
@@ -508,7 +513,10 @@
               image: 'images/hub/fr-numbers.jpg',
               desc: '1, 2, 3… conta con i pallini, ascolta la pronuncia lenta e trova il numero giusto!',
               playUrl: 'seby.html?cat=nombres&mode=study',
-              examUrl: 'seby.html?cat=nombres&mode=game'
+              examUrl: 'seby.html?cat=nombres&mode=game',
+              titleEn: "Numbers (0 – 12)",
+              tagEn: "Seby P1 · A1",
+              descEn: "1, 2, 3… count the dots, listen to the slow pronunciation and find the right number!"
             },
             {
               id: 'fr-objects',
@@ -518,7 +526,10 @@
               image: 'images/hub/fr-objects.jpg',
               desc: '«Ma cos\'è? Un tavolo, un armadio o uno stylo?» Scopri colla, matita, lavagna e righello!',
               playUrl: 'cards.html',
-              examUrl: 'quiz.html?cat=objects'
+              examUrl: 'quiz.html?cat=objects',
+              titleEn: "Objects & School",
+              tagEn: "Ale & Seby",
+              descEn: "“What is it? A table, a wardrobe or a pen?” Discover glue, pencil, board and ruler!"
             },
             {
               id: 'fr-verbs',
@@ -528,7 +539,10 @@
               image: 'images/hub/fr-verbs.jpg',
               desc: 'Correre, mangiare, leggere, cantare: allena i 26 verbi francesi al presente!',
               playUrl: 'verbes.html',
-              examUrl: 'quiz.html?cat=verbs'
+              examUrl: 'quiz.html?cat=verbs',
+              titleEn: "Verbs & Actions",
+              tagEn: "Ale P3",
+              descEn: "Run, eat, read, sing: practise the 26 French verbs in the present tense!"
             },
             {
               id: 'fr-articles',
@@ -538,7 +552,10 @@
               image: 'images/hub/fr-articles.jpg?v=2',
               desc: 'Azzurro, rosa o verde: riconosci un/une e le/la/les sugli oggetti della classe!',
               playUrl: 'grid.html?filter=objects',
-              examUrl: 'quiz.html?cat=objects'
+              examUrl: 'quiz.html?cat=objects&focus=articles',
+              titleEn: "Articles (le / la / les)",
+              tagEn: "FR Genders",
+              descEn: "Blue, pink or green: spot un/une and le/la/les on the classroom objects!"
             },
             {
               id: 'fr-colors',
@@ -548,7 +565,10 @@
               image: 'images/hub/fr-colors.jpg',
               desc: 'Rouge, bleu, vert, cercle, carré, triangle: gioco visivo e audio per Sebastian!',
               playUrl: 'seby.html?cat=couleurs&mode=study',
-              examUrl: 'seby.html?cat=couleurs&mode=game'
+              examUrl: 'seby.html?cat=couleurs&mode=game',
+              titleEn: "Colours & Shapes",
+              tagEn: "Seby P1 · A1",
+              descEn: "Rouge, bleu, vert, cercle, carré, triangle: a visual and audio game for Sebastian!"
             },
             {
               id: 'fr-mots-caches',
@@ -558,7 +578,10 @@
               image: 'images/hub/fr-mots-caches.jpg',
               desc: 'Trova i giorni, i mesi e le parole francesi nascoste nella griglia con il dito o il mouse!',
               playUrl: 'mots-caches.html',
-              examUrl: 'mots-caches.html?mode=exam'
+              examUrl: 'mots-caches.html?mode=exam',
+              titleEn: "Mots Cachés (Word Search)",
+              tagEn: "New · 8 Directions",
+              descEn: "Find the days, months and French words hidden in the grid with your finger or the mouse!"
             },
             {
               id: 'fr-courses',
@@ -569,7 +592,10 @@
               image: 'images/hub/fr-courses.jpg',
               desc: 'Completa le lettere mancanti (le p___et, les ____es, le gâteau) con accenti francesi e audio nativo!',
               playUrl: 'liste-courses.html',
-              examUrl: 'liste-courses.html?mode=exam'
+              examUrl: 'liste-courses.html?mode=exam',
+              titleEn: "La Liste des Courses (Keyboard)",
+              tagEn: "New · FR Keyboard",
+              descEn: "Fill in the missing letters (le p___et, les ____es, le gâteau) with French accents and native audio!"
             },
             {
               id: 'fr-syllabes',
@@ -579,7 +605,10 @@
               image: 'images/hub/fr-syllabes.jpg',
               desc: 'Dividi in sillabe papillon, chocolat, tortue e 20 parole francesi con archi SVG e audio nativo!',
               playUrl: 'p3-cross.html?lang=fr&tab=sillabe',
-              examUrl: 'p3-cross.html?lang=fr&tab=sillabe&mode=exam'
+              examUrl: 'p3-cross.html?lang=fr&tab=sillabe&mode=exam',
+              titleEn: "Syllabes (Split the FR Syllables)",
+              tagEn: "P3 · FR Syllables",
+              descEn: "Split papillon, chocolat, tortue and 20 French words with SVG arcs and native audio!"
             },
             {
               id: 'fr-contraires',
@@ -589,7 +618,10 @@
               image: 'images/hub/fr-contraires.jpg',
               desc: 'chaud ↔ froid, grand ↔ petit, rapide ↔ lent: 20 coppie di contrari francesi con audio nativo!',
               playUrl: 'p3-cross.html?lang=fr&tab=contrari',
-              examUrl: 'p3-cross.html?lang=fr&tab=contrari&mode=exam'
+              examUrl: 'p3-cross.html?lang=fr&tab=contrari&mode=exam',
+              titleEn: "Les Contraires (FR Opposites)",
+              tagEn: "P3 · FR Adjectives",
+              descEn: "chaud ↔ froid, grand ↔ petit, rapide ↔ lent: 20 French opposite pairs with native audio!"
             }
           ]
         },
@@ -598,6 +630,7 @@
           headerTitle: 'Ale German',
           heroTitle: 'Willkommen! Hai scelto il Tedesco 🇩🇪',
           heroSub: '116 parole illustrate con NanoBanana + audio nativo! Scegli la tua sfida.',
+          heroSubEn: '116 illustrated words with NanoBanana + native audio! Choose your challenge.',
           switchLabel: 'Passa all\'Italiano 🇮🇹 →',
           cards: [
             {
@@ -608,7 +641,10 @@
               image: 'images/hub/de-p3-silben.jpg',
               desc: 'Taglia le parole in sillabe con gli archi SVG, conta 1–5 sillabe e sfida le parole giganti da 6!',
               playUrl: 'german-p3.html?tab=silben&standalone=1',
-              examUrl: 'german-p3.html?tab=silben&mode=exam&standalone=1'
+              examUrl: 'german-p3.html?tab=silben&mode=exam&standalone=1',
+              titleEn: "1. Silben (Split the Syllables)",
+              tagEn: "P3 · Syllables & Arcs",
+              descEn: "Cut words into syllables with SVG arcs, count 1–5 syllables and take on the giant 6-syllable words!"
             },
             {
               id: 'de-p3-abc',
@@ -618,7 +654,10 @@
               image: 'images/hub/de-p3-abc.jpg',
               desc: 'Vicini di lettera (con aiuto A–Z), sequenze mancanti e 4 card verticali da ordinare con Drag & Drop!',
               playUrl: 'german-p3.html?tab=abc&standalone=1',
-              examUrl: 'german-p3.html?tab=abc&mode=exam&standalone=1'
+              examUrl: 'german-p3.html?tab=abc&mode=exam&standalone=1',
+              titleEn: "2. Das ABC (Alphabetical Order)",
+              tagEn: "P3 · A → Z",
+              descEn: "Letter neighbours (with A–Z help), missing sequences and 4 vertical cards to sort with Drag & Drop!"
             },
             {
               id: 'de-p3-satzarten',
@@ -628,7 +667,10 @@
               image: 'images/hub/de-p3-satzarten.jpg',
               desc: 'Aussagesatz (.), Fragesatz (?), Aufforderungssatz (!) e Costruttore di frasi Drag & Drop!',
               playUrl: 'german-p3.html?tab=satzarten&standalone=1',
-              examUrl: 'german-p3.html?tab=satzarten&mode=exam&standalone=1'
+              examUrl: 'german-p3.html?tab=satzarten&mode=exam&standalone=1',
+              titleEn: "3. Satzarten (. ? !)",
+              tagEn: "P3 · Punctuation",
+              descEn: "Aussagesatz (.), Fragesatz (?), Aufforderungssatz (!) and a Drag & Drop sentence builder!"
             },
             {
               id: 'de-p3-cases',
@@ -638,7 +680,10 @@
               image: 'images/hub/de-p3-cases.jpg',
               desc: '17 nuovi nomi illustrati (der/die/das neutro grigio) e frasi da fiaba con Pippi e Hotzenplotz!',
               playUrl: 'german-p3.html?tab=artikel-cases&standalone=1',
-              examUrl: 'german-p3.html?tab=artikel-cases&mode=exam&standalone=1'
+              examUrl: 'german-p3.html?tab=artikel-cases&mode=exam&standalone=1',
+              titleEn: "4. Artikel & Fälle",
+              tagEn: "P3 · ein / eine / einen / einem",
+              descEn: "17 new illustrated nouns (der/die/das, neuter in grey) and fairy-tale sentences with Pippi and Hotzenplotz!"
             },
             {
               id: 'de-p3-adjektive',
@@ -648,7 +693,10 @@
               image: 'images/hub/de-p3-adjektive.jpg',
               desc: '12 aggettivi illustrati (reif, sauer, fröhlich...), completa le frasi e Memory dei Contrari!',
               playUrl: 'german-p3.html?tab=adjektive&standalone=1',
-              examUrl: 'german-p3.html?tab=adjektive&mode=exam&standalone=1'
+              examUrl: 'german-p3.html?tab=adjektive&mode=exam&standalone=1',
+              titleEn: "5. Adjektive & Gegensätze",
+              tagEn: "P3 · Adjectives & Opposites",
+              descEn: "12 illustrated adjectives (reif, sauer, fröhlich...), complete the sentences and play Opposites Memory!"
             },
             {
               id: 'de-p3-rechtschreiben',
@@ -658,7 +706,10 @@
               image: 'images/hub/de-p3-rechtschreiben.jpg',
               desc: 'Caccia a St/Sp (con trappole!), sfida 50/50 tra i corta e ie lunga, e finali -en / -er / -el!',
               playUrl: 'german-p3.html?tab=rechtschreiben&standalone=1',
-              examUrl: 'german-p3.html?tab=rechtschreiben&mode=exam&standalone=1'
+              examUrl: 'german-p3.html?tab=rechtschreiben&mode=exam&standalone=1',
+              titleEn: "6. Rechtschreiben (St/Sp, i/ie)",
+              tagEn: "P3 · Spelling",
+              descEn: "Hunt for St/Sp (with traps!), the 50/50 short i vs long ie challenge, and -en / -er / -el endings!"
             },
             {
               id: 'de-p3-lesetraining',
@@ -668,7 +719,10 @@
               image: 'images/hub/de-p3-lesetraining.jpg',
               desc: 'Decifra la parola segreta SCHNABELTIER con Vero/Falso e osserva la scena autunnale!',
               playUrl: 'german-p3.html?tab=lesetraining&standalone=1',
-              examUrl: 'german-p3.html?tab=lesetraining&mode=exam&standalone=1'
+              examUrl: 'german-p3.html?tab=lesetraining&mode=exam&standalone=1',
+              titleEn: "7. Lesetraining (SCHNABELTIER)",
+              tagEn: "P3 · Reading & Secret Code",
+              descEn: "Decode the secret word SCHNABELTIER with True/False and explore the autumn scene!"
             },
             {
               id: 'de-articles',
@@ -676,9 +730,12 @@
               tag: 'Blu · Rosa · Grigio',
               accent: '#2563eb',
               image: 'images/hub/de-articles.jpg?v=2',
-              desc: 'Indovina se è der (blu), die (rosa) o das (grigio neutro!) con drago, puffino, cavallo e gufo!',
+              desc: 'Indovina se è der (blu), die (rosa) o das (grigio neutro!) con drago, pulcinella di mare, cavallo e gufo!',
               playUrl: 'german.html?level=0',
-              examUrl: 'german.html?level=1'
+              examUrl: 'german.html?level=1',
+              titleEn: "Articles (der / die / das)",
+              tagEn: "Blue · Pink · Grey",
+              descEn: "Guess der (blue), die (pink) or das (neutral grey!) with dragon, puffin, horse and owl!"
             },
             {
               id: 'de-plurals',
@@ -688,7 +745,10 @@
               image: 'images/hub/de-plurals.jpg',
               desc: 'Un topo → tanti topi (die Mäuse)! Allena gli Umlaut (ä, ö, ü) e le desinenze.',
               playUrl: 'german.html?level=3&sub=grid',
-              examUrl: 'german.html?level=3'
+              examUrl: 'german.html?level=3',
+              titleEn: "Plurals (Einzahl & Mehrzahl)",
+              tagEn: "Tandem Sheet 1",
+              descEn: "One mouse → many mice (die Mäuse)! Practise the Umlauts (ä, ö, ü) and the endings."
             },
             {
               id: 'de-categories',
@@ -698,7 +758,10 @@
               image: 'images/hub/de-categories.jpg',
               desc: 'Menschen, Tiere, Pflanzen o Dinge? Ordina i 116 sostantivi nei 4 mondi!',
               playUrl: 'german.html?level=0&filter=2',
-              examUrl: 'german.html?level=2'
+              examUrl: 'german.html?level=2',
+              titleEn: "Categories (Nomen)",
+              tagEn: "Tandem Sheet 2",
+              descEn: "Menschen, Tiere, Pflanzen or Dinge? Sort the 116 nouns into the 4 worlds!"
             },
             {
               id: 'de-sounds',
@@ -708,7 +771,10 @@
               image: 'images/hub/de-sounds.jpg',
               desc: 'Caccia a Vokale (a,e,i,o,u), Umlaute (ä,ö,ü) e Zwielaute (eu,ei,au) con gli animali!',
               playUrl: 'german.html?level=0&filter=3',
-              examUrl: 'german.html?level=4'
+              examUrl: 'german.html?level=4',
+              titleEn: "Sounds (Vokale & Umlaute)",
+              tagEn: "Tandem Sheet 3",
+              descEn: "Hunt for Vokale (a,e,i,o,u), Umlaute (ä,ö,ü) and Zwielaute (eu,ei,au) with the animals!"
             },
             {
               id: 'de-keyboard',
@@ -719,7 +785,10 @@
               image: 'images/hub/de-keyboard.jpg',
               desc: 'Scrivi le parole con la tastiera del computer, maiuscole e tasti rapidi ä ö ü ß!',
               playUrl: 'german.html?level=0&filter=1',
-              examUrl: 'german.html?level=5'
+              examUrl: 'german.html?level=5',
+              titleEn: "PC Keyboard (Type it!)",
+              tagEn: "Pro Level",
+              descEn: "Type the words on the computer keyboard, with capitals and ä ö ü ß shortcut keys!"
             },
             {
               id: 'de-suchsel',
@@ -729,7 +798,10 @@
               image: 'images/hub/de-suchsel.jpg',
               desc: 'Trova gli animali, la scuola, i giorni e i mesi tedeschi nascosti nella griglia!',
               playUrl: 'mots-caches.html?lang=de',
-              examUrl: 'mots-caches.html?lang=de&mode=exam'
+              examUrl: 'mots-caches.html?lang=de&mode=exam',
+              titleEn: "Suchsel (DE Word Search)",
+              tagEn: "New · 8 Directions",
+              descEn: "Find the German animals, school words, days and months hidden in the grid!"
             },
             {
               id: 'de-luecken',
@@ -740,7 +812,10 @@
               image: 'images/hub/de-luecken.jpg',
               desc: 'Completa le lettere mancanti in tedesco con tasti rapidi ä ö ü ß e audio madrelingua!',
               playUrl: 'liste-courses.html?lang=de',
-              examUrl: 'liste-courses.html?lang=de&mode=exam'
+              examUrl: 'liste-courses.html?lang=de&mode=exam',
+              titleEn: "Lückenwörter (DE Keyboard)",
+              tagEn: "New · ä ö ü ß",
+              descEn: "Fill in the missing letters in German with ä ö ü ß shortcut keys and native audio!"
             }
           ]
         },
@@ -749,6 +824,7 @@
           headerTitle: 'Ale Italiano',
           heroTitle: 'Ciao! Hai scelto l\'Italiano 🇮🇹',
           heroSub: 'Allena i verbi (-are, -ere, -ire) e gli articoli difficili (il, lo, la, l\', gli)!',
+          heroSubEn: 'Practise the verbs (-are, -ere, -ire) and the tricky articles (il, lo, la, l\', gli)!',
           switchLabel: 'Passa all\'Inglese 🇬🇧 →',
           cards: [
             {
@@ -759,7 +835,10 @@
               image: 'images/hub/fr-verbs.jpg',
               desc: 'Coniugazione al presente di guardare, ascoltare, cantare, mangiare, leggere, scrivere, essere e avere!',
               playUrl: 'italian.html?tab=verbs&mode=play',
-              examUrl: 'italian.html?tab=verbs&mode=exam'
+              examUrl: 'italian.html?tab=verbs&mode=exam',
+              titleEn: "Italian Verbs (Present)",
+              tagEn: "guardare · ascoltare · cantare",
+              descEn: "Present tense of guardare, ascoltare, cantare, mangiare, leggere, scrivere, essere and avere!"
             },
             {
               id: 'it-articles',
@@ -769,7 +848,10 @@
               image: 'images/un-cartable.jpg',
               desc: 'Lo squalo / gli squali, lo zaino / gli zaini, l\'armadio / gli armadi: sfida gli articoli italiani!',
               playUrl: 'italian.html?tab=articles&mode=play',
-              examUrl: 'italian.html?tab=articles&mode=exam'
+              examUrl: 'italian.html?tab=articles&mode=exam',
+              titleEn: "Articles (il / lo / la / l')",
+              tagEn: "Singular & Plural",
+              descEn: "Lo squalo / gli squali, lo zaino / gli zaini, l'armadio / gli armadi: take on the Italian articles!"
             },
             {
               id: 'it-crucipuzzle',
@@ -779,7 +861,10 @@
               image: 'images/hub/it-crucipuzzle.jpg',
               desc: 'Trova natura, scuola, giorni e mesi italiani nella griglia con indizi in inglese (zero spoiler)!',
               playUrl: 'mots-caches.html?lang=it',
-              examUrl: 'mots-caches.html?lang=it&mode=exam'
+              examUrl: 'mots-caches.html?lang=it&mode=exam',
+              titleEn: "Crucipuzzle (IT Word Search)",
+              tagEn: "New · 8 Directions",
+              descEn: "Find Italian nature, school, days and months in the grid with English clues (zero spoilers)!"
             },
             {
               id: 'it-parole-buchi',
@@ -790,7 +875,10 @@
               image: 'images/hub/it-parole-buchi.jpg',
               desc: 'Allena doppie (farfalla, cappello), accenti (lunedì..venerdì) e GN/GL/SC con indizi in inglese!',
               playUrl: 'liste-courses.html?lang=it',
-              examUrl: 'liste-courses.html?lang=it&mode=exam'
+              examUrl: 'liste-courses.html?lang=it&mode=exam',
+              titleEn: "Parole coi Buchi (Doubles & Accents)",
+              tagEn: "New · IT Keyboard",
+              descEn: "Practise double letters (farfalla, cappello), accents (lunedì..venerdì) and GN/GL/SC with English clues!"
             },
             {
               id: 'it-sillabe',
@@ -800,7 +888,10 @@
               image: 'images/hub/it-sillabe.jpg',
               desc: 'Taglia far-fal-la, gi-ra-so-le, ar-co-ba-le-no con gli archi SVG e audio nativo italiano!',
               playUrl: 'p3-cross.html?lang=it&tab=sillabe',
-              examUrl: 'p3-cross.html?lang=it&tab=sillabe&mode=exam'
+              examUrl: 'p3-cross.html?lang=it&tab=sillabe&mode=exam',
+              titleEn: "IT Syllables (Split the Words)",
+              tagEn: "P3 · IT Syllables",
+              descEn: "Split far-fal-la, gi-ra-so-le, ar-co-ba-le-no with SVG arcs and native Italian audio!"
             },
             {
               id: 'it-contrari',
@@ -810,7 +901,10 @@
               image: 'images/hub/it-contrari.jpg',
               desc: 'caldo ↔ freddo, veloce ↔ lento, leggero ↔ pesante: 20 sfide sui contrari italiani!',
               playUrl: 'p3-cross.html?lang=it&tab=contrari',
-              examUrl: 'p3-cross.html?lang=it&tab=contrari&mode=exam'
+              examUrl: 'p3-cross.html?lang=it&tab=contrari&mode=exam',
+              titleEn: "Contrari (IT Opposites)",
+              tagEn: "P3 · IT Adjectives",
+              descEn: "caldo ↔ freddo, veloce ↔ lento, leggero ↔ pesante: 20 Italian opposite challenges!"
             },
             {
               id: 'it-punteggiatura',
@@ -820,7 +914,10 @@
               image: 'images/hub/it-punteggiatura.jpg',
               desc: 'Punto (.), domanda (?) o esclamazione (!)? 21 frasi italiane con audio nativo!',
               playUrl: 'p3-cross.html?lang=it&tab=punteggiatura',
-              examUrl: 'p3-cross.html?lang=it&tab=punteggiatura&mode=exam'
+              examUrl: 'p3-cross.html?lang=it&tab=punteggiatura&mode=exam',
+              titleEn: "Punteggiatura (. ? !)",
+              tagEn: "P3 · IT Sentences",
+              descEn: "Full stop (.), question (?) or exclamation (!)? 21 Italian sentences with native audio!"
             }
           ]
         },
@@ -828,7 +925,8 @@
           flag: '🇬🇧',
           headerTitle: 'Ale English',
           heroTitle: 'Welcome! You chose English 🇬🇧',
-          heroSub: "Master tricky English homophones (There · They're · Their) with Mystery House stories & native British audio!",
+          heroSub: "Allena gli omofoni inglesi difficili (There · They're · Their) con le storie della Casa Misteriosa e audio britannico nativo!",
+          heroSubEn: "Master tricky English homophones (There · They're · Their) with Mystery House stories & native British audio!",
           switchLabel: 'Passa al Francese 🇫🇷 →',
           cards: [
             {
@@ -839,7 +937,10 @@
               image: 'images/hub/en-homophones.jpg',
               desc: "📍 t-HERE (place), 👑 t-HEIR (belongs to them), 🛟 THEY'RE (they are)! 24 fun stories + native British English audio!",
               playUrl: 'english.html',
-              examUrl: 'english.html?mode=exam'
+              examUrl: 'english.html?mode=exam',
+              titleEn: "There / They're / Their",
+              tagEn: "English P3 · Homophones",
+              descEn: "📍 t-HERE (place), 👑 t-HEIR (belongs to them), 🛟 THEY'RE (they are)! 24 fun stories + native British English audio!"
             }
           ]
         }
@@ -859,6 +960,7 @@
           playBtn: 'Scopri',
           examBtn: 'Esame',
           kbdBadge: '⌨️ Tastiera',
+          kbdTitle: 'Richiede tastiera fisica',
           heroTitle: { fr: 'Bienvenue ! Hai scelto il Francese 🇫🇷', de: 'Willkommen! Hai scelto il Tedesco 🇩🇪', it: "Ciao! Hai scelto l'Italiano 🇮🇹", en: "Welcome! Hai scelto l'Inglese 🇬🇧" },
           switchLabel: { fr: 'Passa al Tedesco 🇩🇪 →', de: "Passa all'Italiano 🇮🇹 →", it: "Passa all'Inglese 🇬🇧 →", en: 'Passa al Francese 🇫🇷 →' }
         },
@@ -871,6 +973,7 @@
           playBtn: 'Explore',
           examBtn: 'Exam',
           kbdBadge: '⌨️ Keyboard',
+          kbdTitle: 'Needs a physical keyboard',
           heroTitle: { fr: 'Bienvenue! You chose French 🇫🇷', de: 'Willkommen! You chose German 🇩🇪', it: 'Ciao! You chose Italian 🇮🇹', en: 'Welcome! You chose English 🇬🇧' },
           switchLabel: { fr: 'Switch to German 🇩🇪 →', de: 'Switch to Italian 🇮🇹 →', it: 'Switch to English 🇬🇧 →', en: 'Switch to French 🇫🇷 →' }
         }
@@ -888,23 +991,23 @@
 
       const CONTEXTUAL_NAV = {
         fr: [
-          { href: 'verbes.html', label: 'Coniugazioni', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>' },
-          { href: 'cards.html', label: 'Flashcards', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><rect width="14" height="18" x="5" y="3" rx="2"/><path d="M9 7h6"/><path d="M9 11h6"/></svg>' },
-          { href: 'grid.html', label: 'Griglia 4x4', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>' },
-          { href: 'quiz.html', label: 'Quiz Ale', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>' },
-          { href: 'seby.html', label: 'Spazio Seby', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20a6 6 0 0 1 12 0"/></svg>' }
+          { href: 'verbes.html', label: 'Coniugazioni', labelEn: 'Conjugations', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>' },
+          { href: 'cards.html', label: 'Flashcards', labelEn: 'Flashcards', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><rect width="14" height="18" x="5" y="3" rx="2"/><path d="M9 7h6"/><path d="M9 11h6"/></svg>' },
+          { href: 'grid.html', label: 'Griglia 4x4', labelEn: '4x4 Grid', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>' },
+          { href: 'quiz.html', label: 'Quiz Ale', labelEn: 'Ale Quiz', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>' },
+          { href: 'seby.html', label: 'Spazio Seby', labelEn: 'Seby Space', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20a6 6 0 0 1 12 0"/></svg>' }
         ],
         de: [
-          { href: 'german.html?level=0', label: 'Esplora', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>' },
+          { href: 'german.html?level=0', label: 'Esplora', labelEn: 'Explore', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>' },
           { href: 'german.html?level=1', label: 'der/die/das', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>' },
-          { href: 'german.html?level=2', label: 'Categorie', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>' },
-          { href: 'german.html?level=3', label: 'Plurali', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><circle cx="9" cy="11" r="3.5"/><path d="M3 21a6 6 0 0 1 12 0"/><circle cx="16.5" cy="6.5" r="3"/><path d="M16.5 11.5a5 5 0 0 1 5 5"/></svg>' },
-          { href: 'german.html?level=4', label: 'Laute', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>' },
-          { href: 'german.html?level=5', label: 'Tastiera', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M7 16h10"/></svg>' }
+          { href: 'german.html?level=2', label: 'Categorie', labelEn: 'Categories', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>' },
+          { href: 'german.html?level=3', label: 'Plurali', labelEn: 'Plurals', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><circle cx="9" cy="11" r="3.5"/><path d="M3 21a6 6 0 0 1 12 0"/><circle cx="16.5" cy="6.5" r="3"/><path d="M16.5 11.5a5 5 0 0 1 5 5"/></svg>' },
+          { href: 'german.html?level=4', label: 'Laute', labelEn: 'Sounds', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>' },
+          { href: 'german.html?level=5', label: 'Tastiera', labelEn: 'Keyboard', requiresKeyboard: true, icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M7 16h10"/></svg>' }
         ],
         it: [
-          { href: 'italian.html?tab=verbs', label: 'Verbi IT', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>' },
-          { href: 'italian.html?tab=articles', label: 'Articoli IT', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/></svg>' }
+          { href: 'italian.html?tab=verbs', label: 'Verbi IT', labelEn: 'IT Verbs', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>' },
+          { href: 'italian.html?tab=articles', label: 'Articoli IT', labelEn: 'IT Articles', icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/></svg>' }
         ],
         en: [
           { href: 'english.html', label: "There · They're · Their", icon: '<svg class="nav-svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>' }
@@ -919,19 +1022,23 @@
 
         const banner = document.getElementById('heroBanner');
         banner.className = `hero-banner lang-${activeLang}`;
+        const isEn = settings.uiLang === 'en';
+        const pick = (obj, key) => (isEn && obj[`${key}En`]) ? obj[`${key}En`] : obj[key];
         document.getElementById('headerTitle').textContent = 'Slinguazzo';
         document.getElementById('heroFlag').textContent = cfg.flag;
         document.getElementById('heroTitle').textContent = t.heroTitle[activeLang] || cfg.heroTitle;
-        document.getElementById('heroSub').textContent = cfg.heroSub;
+        document.getElementById('heroSub').textContent = pick(cfg, 'heroSub');
         document.getElementById('heroSwitchBtn').textContent = t.switchLabel[activeLang] || cfg.switchLabel;
         document.getElementById('btnFeelingLucky').textContent = t.lucky;
 
-        // Render contextual monochrome SVG nav-tabs in header
+        // Render contextual monochrome SVG nav-tabs in header (UX-06: keyboard-only tabs hidden on iPad; UX-17: labels in uiLang)
         const navBox = document.getElementById('homeNavTabs');
         if (navBox) {
-          navBox.innerHTML = (CONTEXTUAL_NAV[activeLang] || []).map((t) =>
-            `<a class="nav-tab" href="${t.href}">${t.icon}<span>${t.label}</span></a>`
-          ).join('');
+          navBox.innerHTML = (CONTEXTUAL_NAV[activeLang] || []).map((n) => {
+            const label = isEn ? (n.labelEn || n.label) : n.label;
+            const kbdAttrs = n.requiresKeyboard ? ` data-requires-keyboard="1"${ipadHideKeyboard ? ' hidden' : ''}` : '';
+            return `<a class="nav-tab" href="${n.href}" data-label-it="${n.label}" data-label-en="${n.labelEn || n.label}"${kbdAttrs}>${n.icon}<span>${label}</span></a>`;
+          }).join('');
         }
 
         // Sync top-left 3-language slider if injected
@@ -947,19 +1054,21 @@
         const grid = document.getElementById('cardsGrid');
         grid.innerHTML = visibleCards.map((c) => {
           const primaryUrl = c.playUrl;
+          const title = pick(c, 'title');
           const kbdBadge = c.requiresKeyboard
-            ? `<span class="hub-card-kbd-badge" title="Richiede tastiera fisica">${KBD_ICON} ${t.kbdBadge}</span>`
+            ? `<span class="hub-card-kbd-badge" title="${t.kbdTitle}">${KBD_ICON} ${t.kbdBadge}</span>`
             : '';
+          // UX-19: the card image is a real, focusable link (keyboard / VoiceOver friendly), not a div with onclick
           return `
             <article class="hub-card" data-card-id="${c.id}" style="--card-accent:${c.accent};">
-              <div class="hub-card-media" onclick="window.location.href='${primaryUrl}'">
-                <img src="${c.image}" alt="${c.title}" loading="lazy">
-                <span class="hub-card-tag">${c.tag}</span>
+              <a class="hub-card-media" href="${primaryUrl}" aria-label="${title} — ${t.playBtn}">
+                <img src="${c.image}" alt="${title}" loading="lazy">
+                <span class="hub-card-tag">${pick(c, 'tag')}</span>
                 ${kbdBadge}
-              </div>
+              </a>
               <div class="hub-card-body">
-                <div class="hub-card-title">${c.title}</div>
-                <div class="hub-card-desc">${c.desc}</div>
+                <div class="hub-card-title">${title}</div>
+                <div class="hub-card-desc">${pick(c, 'desc')}</div>
                 <div class="hub-card-actions">
                   <a class="card-btn play" href="${c.playUrl}">${PLAY_ICON} ${t.playBtn}</a>
                   <a class="card-btn exam" href="${c.examUrl}">${MEDAL_ICON} ${t.examBtn}</a>

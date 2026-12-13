@@ -8,6 +8,8 @@ import { createRequire } from 'node:module';
 import { phraseToSlug, getAudioPathForPhrase } from '../audio-player.js';
 
 const require = createRequire(import.meta.url);
+// T11: skip a clip ONLY if it carries the gemini-3.8-flash-tts marker AND its ID3 title equals the current text
+const { isUpToDateGeminiClip } = require('./lib/id3.cjs');
 const SEBY_DATA = require('../seby-data.js');
 
 const __filename = fileURLToPath(import.meta.url);
@@ -23,14 +25,6 @@ const DEFAULT_VOICE = process.env.GEMINI_TTS_VOICE || 'Aoede';
 const STYLE_PROMPT =
   'Warm, clear, articulate native French primary school teacher from Paris (fr-FR) pronouncing French words slowly, distinctly, and naturally for an 8-year-old child learning French';
 
-function hasGeminiMetadata(mp3Path) {
-  if (!fs.existsSync(mp3Path)) return false;
-  const stat = fs.statSync(mp3Path);
-  if (stat.size <= 1000) return false;
-  const buf = fs.readFileSync(mp3Path);
-  const text = buf.toString('latin1').toLowerCase();
-  return text.includes('created with gemini 3.8') || text.includes('created with gemini-3.8-flash-tts');
-}
 
 function sha256File(filePath) {
   const buf = fs.readFileSync(filePath);
@@ -41,7 +35,7 @@ async function synthesizePhrase(phrase, voiceName) {
   if (!API_KEY) {
     throw new Error('GEMINI_API_KEY or GOOGLE_API_KEY environment variable is required to generate new audio.');
   }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
   const payload = {
     contents: [
       {
@@ -72,7 +66,7 @@ async function synthesizePhrase(phrase, voiceName) {
     try {
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
         body: JSON.stringify(payload)
       });
       if (!res.ok) {
@@ -228,7 +222,7 @@ async function main() {
         forceValues.includes(phrase.toLowerCase()) ||
         forceValues.includes(slug);
 
-      if (!isForced && hasGeminiMetadata(absFile)) {
+      if (!isForced && isUpToDateGeminiClip(absFile, phrase)) {
         skipped++;
         if (verboseSkip) {
           console.log(`  ⏭️ [${idx + 1}/${toProcess.length}] Già c'è ("${phrase}" -> ${relFile}), non la rigenero`);

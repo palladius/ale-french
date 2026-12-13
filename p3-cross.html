@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🎯 Esercizi P3 — Slinguazzo</title>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css?v=5">
-  <script type="module" src="src/puffin-login.js?v=4"></script>
-  <script src="src/device-mode.js?v=1"></script>
-  <script src="src/lang-hint.js?v=1"></script>
-  <script src="src/puffin-header.js?v=5"></script>
-  <script src="src/puffin-footer.js?v=2"></script>
+  <link rel="stylesheet" href="profile-switcher.css?v=6e58c252">
+  <script type="module" src="src/puffin-login.js?v=55cddf15"></script>
+  <script src="src/device-mode.js?v=23c714ec"></script>
+  <script src="src/lang-hint.js?v=a23af480"></script>
+  <script src="src/puffin-header.js?v=de9d7be9"></script>
+  <script src="src/puffin-footer.js?v=dccded04"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -323,11 +323,14 @@
 
   <puffin-footer></puffin-footer>
 
-  <script src="telemetry.js"></script>
-  <script src="profile-switcher.js?v=3"></script>
-  <script src="p3-cross-data.js"></script>
+  <script src="telemetry.js?v=f41b3e5e"></script>
+  <script src="profile-switcher.js?v=da452df5"></script>
+  <script src="p3-cross-data.js?v=cad4fe12"></script>
+  <script src="src/game-utils.js?v=5acafa31"></script>
+  <script src="src/exam-kit.js?v=12023427"></script>
   <script>
     (function () {
+      const KIT = window.SlinguazzoExamKit;
       const DATA = window.P3_CROSS_DATA || { SILLABE: {}, CONTRARI: {}, PUNTEGGIATURA: {} };
       const HINT = window.PuffinLangHint || {
         getPromptHint: (item, targetLang, uiLang) => {
@@ -384,7 +387,8 @@
           rightAnswers: [],
           wrongAnswers: [],
           submitted: false,
-          submittedScoreId: null
+          submittedScoreId: null,
+          ledger: KIT ? KIT.createAnswerLedger() : null
         };
       }
 
@@ -396,6 +400,18 @@
       function scheduleAutoAdvance(fn, delayMs = 1100) {
         if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
         autoAdvanceTimer = setTimeout(() => { autoAdvanceTimer = null; fn(); }, delayMs);
+      }
+
+      // LOG-16 / UX-01: one scored answer per question, kept in state (survives re-renders).
+      function qKey() {
+        return `${state.tab}:${state.qIndex}`;
+      }
+      function isCurrentAnswered() {
+        return Boolean(state.exam.ledger && state.exam.ledger.has(qKey()));
+      }
+      function syncNextButtons() {
+        const lock = state.mode === 'exam' && !isCurrentAnswered();
+        document.querySelectorAll('#stageContent [id^="btnNext"]').forEach((b) => { b.disabled = lock; });
       }
 
       function buildUniqueDeck(items, keyFn) {
@@ -485,14 +501,17 @@
         const durationSec = Math.max(1, Math.round((Date.parse(endedIso) - Date.parse(state.exam.startedAt)) / 1000));
         const modeName = `p3-${state.lang}-${state.tab}`;
 
+        const result = KIT
+          ? KIT.computeExamResult({ correct: state.exam.correct, attempts: state.exam.total, deckLen: state.exam.deckLen })
+          : { correct: state.exam.correct, total: state.exam.deckLen || state.exam.total };
         const snapshot = {
           playId: state.exam.playId,
           stage: modeName,
           lang: state.lang,
           tab: state.tab,
           score: state.exam.points,
-          correct: state.exam.correct,
-          total: state.exam.deckLen || state.exam.total,
+          correct: result.correct,
+          total: result.total,
           rightAnswers: [...state.exam.rightAnswers],
           wrongAnswers: [...state.exam.wrongAnswers],
           submittedScoreId: null
@@ -501,15 +520,9 @@
 
         if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
           try {
-            const curUser = (typeof window.PuffinLogin.getCurrentUser === 'function' && window.PuffinLogin.getCurrentUser()) || null;
-            const userStr = typeof curUser === 'string'
-              ? curUser
-              : String((curUser && (curUser.guest_name || curUser.username || curUser.name || curUser.id)) || '');
-            const isBot = Boolean(
-              (curUser && typeof curUser === 'object' && curUser.role === 'bot')
-              || /bot/i.test(userStr)
-            );
-            const res = window.PuffinLogin.submitScore({
+            // UX-03 / T15: resolved player + explicit bot flag only (never inferred from the name).
+            const who = KIT ? KIT.playerPayloadFields() : { extra: { is_bot: false } };
+            const payload = {
               appId: 'ale-french',
               score: state.exam.points,
               mode: modeName,
@@ -518,16 +531,19 @@
               duration_sec: durationSec,
               extra: {
                 play_id: state.exam.playId,
-                is_bot: isBot,
+                is_bot: who.extra.is_bot,
                 language: state.lang,
                 tab: state.tab,
                 app_version: window.ALE_FRENCH_VERSION || '2.1.0',
-                correct: state.exam.correct,
-                total: state.exam.deckLen || state.exam.total,
+                correct: result.correct,
+                total: result.total,
                 right_answers: state.exam.rightAnswers,
                 wrong_answers: state.exam.wrongAnswers
               }
-            });
+            };
+            if (who.player_id) payload.player_id = who.player_id;
+            if (who.guest_name) payload.guest_name = who.guest_name;
+            const res = window.PuffinLogin.submitScore(payload);
             if (res && typeof res.then === 'function') {
               res.then((data) => {
                 const sid = data && (data.id || data.score_id || data.scoreId || (data.score && data.score.id));
@@ -544,22 +560,29 @@
       function renderComplete(container, deckLen) {
         clearTimersAndKeys();
         submitScore();
-        const en = getUiLang() === 'en';
+        const ui = getUiLang();
+        const en = ui === 'en';
+        const isExam = state.mode === 'exam';
         const total = deckLen || EXAM_LEN;
-        const correct = state.mode === 'exam' ? state.exam.correct : total;
-        const pct = Math.round((correct / Math.max(1, total)) * 100);
-        const medal = pct >= 90 ? '🥇 Oro' : (pct >= 70 ? '🥈 Argento' : '🥉 Bronzo');
+        // UX-09: no medal in practice; exam medal from the clamped exam result (Bronze needs ≥ 50%).
+        const result = isExam && KIT
+          ? KIT.computeExamResult({ correct: state.exam.correct, attempts: state.exam.total, deckLen: total })
+          : { correct: total, total, pct: 100 };
+        const medal = KIT ? KIT.medalLabel(result.pct, ui) : '';
+        const resultLine = isExam
+          ? `${en ? 'Score' : 'Risultato'}: <strong>${result.correct} / ${result.total}</strong> (${result.pct}%) · ⭐ ${KIT ? KIT.pointsLabel(state.exam.points, ui) : state.exam.points}`
+          : `${en ? 'Questions practised' : 'Domande svolte'}: <strong>${total}</strong>`;
 
         container.innerHTML = `
           <div class="win-card" id="roundCompleteCard">
-            <h3 style="color:#15803d;font-size:1.55rem">🏆 ${state.mode === 'exam' ? (en ? 'Exam Complete!' : 'Esame Completato!') : (en ? 'Round Complete!' : 'Allenamento Completato!')}</h3>
-            <div style="font-size:2rem;font-weight:700">${medal}</div>
+            <h3 style="color:#15803d;font-size:1.55rem">🏆 ${isExam ? (en ? 'Exam Complete!' : 'Esame Completato!') : (en ? 'Round Complete!' : 'Allenamento Completato!')}</h3>
+            ${isExam ? `<div style="font-size:2rem;font-weight:700" id="roundMedal">${medal}</div>` : ''}
             <p style="font-size:1.15rem;font-weight:700">
-              ${en ? 'Score' : 'Risultato'}: <strong>${correct} / ${total}</strong> (${pct}%)${state.mode === 'exam' ? ` · ⭐ ${state.exam.points} pt` : ''}
+              ${resultLine}
             </p>
             <div class="choices-row">
               <button type="button" class="btn btn-confirm" id="btnRetry">🔄 ${en ? 'Play Again' : 'Riprova (nuovo ordine)'}</button>
-              <a href="index.html?lang=${state.lang}" class="btn btn-primary" style="text-decoration:none">🏠 Hub ${state.lang.toUpperCase()}</a>
+              <a href="index.html?lang=${state.lang}" class="btn btn-primary" style="text-decoration:none">🏠 ${en ? 'Back to' : 'Torna agli Esercizi'} ${state.lang.toUpperCase()}</a>
             </div>
           </div>
         `;
@@ -573,6 +596,11 @@
       }
 
       function advanceNext() {
+        // LOG-17: no skipping in exam before answering.
+        if (state.mode === 'exam' && !isCurrentAnswered()) {
+          showFeedback(false, getUiLang() === 'en' ? 'Answer the question first!' : 'Prima rispondi alla domanda!');
+          return;
+        }
         clearTimersAndKeys();
         state.qIndex += 1;
         hideFeedback();
@@ -581,6 +609,7 @@
 
       function recordResult(ok, expected, chosen) {
         if (state.mode === 'exam') {
+          if (state.exam.ledger && !state.exam.ledger.record(qKey(), ok, chosen)) return false;
           state.exam.total += 1;
           if (ok) {
             state.exam.correct += 1;
@@ -590,7 +619,9 @@
             state.exam.wrongAnswers.push({ expected, chosen });
           }
           updateHud();
+          syncNextButtons();
         }
+        return true;
       }
 
       function renderTabs() {
@@ -714,13 +745,24 @@
           drawSlicer();
         } else if (state.tab === 'contrari') {
           let answered = false;
-          const allPairs = DATA.CONTRARI[state.lang] || [];
-          const distractors = buildUniqueDeck(
-            allPairs.filter((p) => p.opposite !== item.opposite && p.opposite !== item.word),
-            (p) => p.opposite
-          ).slice(0, 3).map((p) => p.opposite);
-          const choices = buildUniqueDeck([item.opposite, ...distractors], (x) => x);
-          const hint = HINT.getPromptHint(item, state.lang, getUiLang());
+          // C-01: never offer an equally-valid opposite (alsoValid) as a "wrong" choice.
+          let choices;
+          if (typeof DATA.buildOppositeChoices === 'function') {
+            choices = DATA.buildOppositeChoices(item, state.lang);
+          } else {
+            const allPairs = DATA.CONTRARI[state.lang] || [];
+            const banned = new Set([item.opposite, item.word, ...(item.alsoValid || [])]);
+            const distractors = (KIT ? KIT.shuffle(allPairs) : allPairs)
+              .map((p) => p.opposite)
+              .filter((o, i, arr) => !banned.has(o) && arr.indexOf(o) === i)
+              .slice(0, 3);
+            choices = KIT ? KIT.shuffle([item.opposite, ...distractors]) : [item.opposite, ...distractors];
+          }
+          const isAccepted = (picked) => (typeof DATA.isAcceptedOpposite === 'function'
+            ? DATA.isAcceptedOpposite(item, picked)
+            : (picked === item.opposite || (item.alsoValid || []).includes(picked)));
+          // T10: check spoilers against the ANSWER (the opposite), not the word on screen.
+          const hint = HINT.getPromptHint(item, state.lang, getUiLang(), { answer: [item.opposite, ...(item.alsoValid || [])] });
 
           container.innerHTML = `
             <p style="color:#475569;font-weight:600">${en ? 'Pick the OPPOSITE word!' : 'Scegli il CONTRARIO giusto!'} (${state.qIndex + 1}/${deck.length})</p>
@@ -739,7 +781,7 @@
               answered = true;
               container.querySelectorAll('[data-opp]').forEach((b) => { b.disabled = true; });
               const picked = btn.dataset.opp;
-              const ok = picked === item.opposite;
+              const ok = isAccepted(picked);
               playAudio(item.audioSlug, item.opposite);
               recordResult(ok, `${item.word} ↔ ${item.opposite}`, picked);
               showFeedback(ok, ok
@@ -754,7 +796,7 @@
           container.innerHTML = `
             <p style="color:#475569;font-weight:600">${en ? 'Pick the right punctuation (. ? !) — keys 1 / 2 / 3' : 'Scegli il segno giusto (. ? !) — tasti 1 / 2 / 3'} (${state.qIndex + 1}/${deck.length})</p>
             <div class="emoji-hero">${item.emoji}</div>
-            <div class="word-big">${item.stem} <span style="color:#7c3aed">___</span></div>
+            <div class="word-big">${item.stem}${state.lang === 'fr' ? '\u202F' : ' '}<span style="color:#7c3aed">___</span></div>
             <button type="button" class="btn btn-audio" id="btnSpeakPun">🔊 ${en ? 'Listen' : 'Ascolta'}</button>
             <div class="choices-row">
               <button type="button" class="punct-btn" data-pun=".">.</button>
@@ -771,9 +813,10 @@
             const ok = picked === item.punctuation;
             playAudio(item.audioSlug, item.fullText);
             recordResult(ok, item.fullText, picked);
+            const shownText = KIT ? KIT.frenchPunctSpacing(item.fullText, state.lang) : item.fullText;
             showFeedback(ok, ok
-              ? `<strong>${item.fullText}</strong>!`
-              : `${en ? 'Right sentence' : 'Frase giusta'}: <strong>${item.fullText}</strong>.`);
+              ? `<strong>${shownText}</strong>!`
+              : `${en ? 'Right sentence' : 'Frase giusta'}: <strong>${shownText}</strong>.`);
             if (state.mode === 'exam' || ok) scheduleAutoAdvance(advanceNext, 1100);
           }
 
@@ -805,7 +848,30 @@
 
       document.getElementById('btnModePlay').addEventListener('click', () => setMode('play'));
       document.getElementById('btnModeExam').addEventListener('click', () => setMode('exam'));
-      window.addEventListener('puffin-settings-changed', () => render());
+      function applyModeLabels() {
+        if (!KIT) return;
+        const labels = KIT.modeLabels(getUiLang());
+        document.getElementById('btnModePlay').textContent = labels.play;
+        document.getElementById('btnModeExam').textContent = labels.exam;
+      }
+      // LOG-16 / UX-01: a settings change only relabels chrome — it never re-opens the question.
+      window.addEventListener('puffin-settings-changed', () => {
+        applyModeLabels();
+        renderTabs();
+        updateHud();
+        const backBtn = document.getElementById('btnBackHub');
+        const en = getUiLang() === 'en';
+        backBtn.textContent = en ? `← Back to ${state.lang.toUpperCase()} Hub` : `← Torna agli Esercizi ${state.lang.toUpperCase()}`;
+      });
+      applyModeLabels();
+
+      // LOG-17: exam "Next" stays locked until the current question is answered, across redraws.
+      try {
+        const stageEl = document.getElementById('stageContent');
+        if (stageEl && typeof MutationObserver === 'function') {
+          new MutationObserver(() => syncNextButtons()).observe(stageEl, { childList: true });
+        }
+      } catch (_) {}
 
       render();
     })();

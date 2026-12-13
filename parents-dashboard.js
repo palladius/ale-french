@@ -39,9 +39,25 @@
 
   function normalizeChildId(scoreObj) {
     const raw = String(scoreObj?.player_id || scoreObj?.user_id || scoreObj?.userId || scoreObj?.player_name || '').toLowerCase();
-    if (raw.includes('ale') || raw.includes('alessandro')) return 'ale';
-    if (raw.includes('seby') || raw.includes('sebastian')) return 'seby';
+    // T3: whole-word match only, so guests like "Valentina" or "Talbot" are not filed under Alessandro/Sebastian
+    if (/(^|[^a-z])(ale|alessandro)([^a-z]|$)/.test(raw)) return 'ale';
+    if (/(^|[^a-z])(seby|sebastian)([^a-z]|$)/.test(raw)) return 'seby';
     return raw || 'other';
+  }
+
+  // T3: integration-bot runs and guest sessions are hidden from the parents view unless explicitly requested.
+  function isTestOrGuestScore(scoreObj) {
+    const ex = scoreObj?.extra || {};
+    if (ex.is_bot === true || scoreObj?.is_bot === true) return true;
+    const pid = String(scoreObj?.player_id || '').toLowerCase();
+    if (pid === 'guest' || pid === 'bot') return true;
+    return false;
+  }
+
+  function avatarForChild(childId) {
+    if (childId === 'ale') return 'images/avatar-ale.png';
+    if (childId === 'seby') return 'images/avatar-seby.png';
+    return 'assets/avatars/guest.png';
   }
 
   function resolveModeKey(scoreObj) {
@@ -120,8 +136,8 @@
     return prevUtc.toISOString().slice(0, 10);
   }
 
-  function filterScoresByDateAndChild(scores, { dateRange = 'today', child = 'all', now = new Date() } = {}) {
-    const list = Array.isArray(scores) ? scores : [];
+  function filterScoresByDateAndChild(scores, { dateRange = 'today', child = 'all', now = new Date(), includeTest = false } = {}) {
+    const list = (Array.isArray(scores) ? scores : []).filter((s) => includeTest || !isTestOrGuestScore(s));
     const todayKey = getZurichDayKey(now);
     const yesterdayKey = getZurichYesterdayKey(now);
     const sevenDaysAgoMs = now.getTime() - 7 * 24 * 60 * 60 * 1000;
@@ -148,14 +164,14 @@
     });
   }
 
-  function resolveInitialDateRange(scores, { child = 'all', now = new Date() } = {}) {
+  function resolveInitialDateRange(scores, { child = 'all', now = new Date(), includeTest = false } = {}) {
     const list = Array.isArray(scores) ? scores : [];
-    const todayItems = filterScoresByDateAndChild(list, { dateRange: 'today', child, now });
+    const todayItems = filterScoresByDateAndChild(list, { dateRange: 'today', child, now, includeTest });
     if (todayItems.length > 0) {
       return { dateRange: 'today', autoFallback: false, reason: null, count: todayItems.length };
     }
 
-    const yesterdayItems = filterScoresByDateAndChild(list, { dateRange: 'yesterday', child, now });
+    const yesterdayItems = filterScoresByDateAndChild(list, { dateRange: 'yesterday', child, now, includeTest });
     if (yesterdayItems.length > 0) {
       return {
         dateRange: 'yesterday',
@@ -165,7 +181,7 @@
       };
     }
 
-    const weekItems = filterScoresByDateAndChild(list, { dateRange: '7d', child, now });
+    const weekItems = filterScoresByDateAndChild(list, { dateRange: '7d', child, now, includeTest });
     if (weekItems.length > 0) {
       return {
         dateRange: '7d',
@@ -191,7 +207,7 @@
   function computeChildAchievements(scores, childId, cards = null) {
     const list = Array.isArray(scores) ? scores : [];
     const targetId = String(childId || '').toLowerCase();
-    const childScores = list.filter((s) => normalizeChildId(s) === targetId);
+    const childScores = list.filter((s) => !isTestOrGuestScore(s) && normalizeChildId(s) === targetId);
 
     const medals = { gold: 0, silver: 0, bronze: 0 };
     let bestScore = 0;
@@ -430,6 +446,8 @@
     resolveInitialDateRange,
     computeChildAchievements,
     normalizeChildId,
+    isTestOrGuestScore,
+    avatarForChild,
     resolveModeKey,
     resolveLanguageKey,
     resolveAccuracy,

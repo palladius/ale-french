@@ -7,11 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css?v=4">
-  <script type="module" src="./src/puffin-login.js"></script>
-  <script src="src/puffin-header.js?v=5"></script>
-  <script src="src/puffin-footer.js?v=1"></script>
-  <script src="src/device-mode.js?v=1"></script>
+  <link rel="stylesheet" href="profile-switcher.css?v=6e58c252">
+  <script type="module" src="./src/puffin-login.js?v=55cddf15"></script>
+  <script src="src/puffin-header.js?v=de9d7be9"></script>
+  <script src="src/puffin-footer.js?v=dccded04"></script>
+  <script src="src/device-mode.js?v=23c714ec"></script>
   <style>
     :root {
       --bg-main: #f1f5f9;
@@ -1112,10 +1112,11 @@
 
   </main>
 
-  <script src="audio-player.js"></script>
-  <script src="card-spelling.js"></script>
-  <script src="telemetry.js"></script>
-  <script src="seby-data.js"></script>
+  <script src="audio-player.js?v=e6282ede"></script>
+  <script src="src/game-utils.js?v=5acafa31"></script>
+  <script src="card-spelling.js?v=9c6aa78a"></script>
+  <script src="telemetry.js?v=f41b3e5e"></script>
+  <script src="seby-data.js?v=0db3b308"></script>
   <script>
     let rawVerbs = [];
     let allVerbs = [];
@@ -1124,6 +1125,9 @@
     let isFlipped = false;
     let isGridView = false;
     let currentFilter = 'objects';
+    // LOG-10: every pending card timer (e.g. the 650 ms auto-flip) lives here and is
+    // cancelled whenever a different card is rendered.
+    const cardTimers = PuffinGameUtils.createTimerBag();
 
     function isSebyActive() {
       if (typeof window.getActiveFrenchUser === 'function') {
@@ -1132,7 +1136,7 @@
       try {
         const puffinAuth = localStorage.getItem('puffin_auth_v2');
         if (puffinAuth) {
-          const parsed = JSON.parse(puffinAuth);
+          const parsed = PuffinGameUtils.safeParseJSON(puffinAuth, null);
           const uid = parsed?.player_id || parsed?.userId;
           if (uid) return uid === 'seby';
         }
@@ -1213,9 +1217,11 @@
     }
 
     // Interactive Keyboard Spelling State
-    let spellingDifficulty = 'moyen'; // 'facile' | 'moyen' | 'difficile'
-    let cardsSessionScore = 0;
+    let spellingDifficulty = 'moyen'; // 'facile' | 'moyen' | 'difficile' | 'choice4'
+    // LOG-11: one leaderboard row per play session (deck end / deck change / pagehide),
+    // never a cumulative row per word. cardsCompletedWords stays page-wide (no re-farming a word).
     let cardsCompletedWords = new Set();
+    let cardsSession = newCardsSession();
     let currentSlots = [];
     let typedChars = [];
     let slotStates = []; // 'empty' | 'filled' | 'correct' | 'wrong'
@@ -1257,6 +1263,7 @@
     }
 
     function applyFilter(filter) {
+      flushCardsSession('deck-change');
       if (filter === 'colors') {
         filteredVerbs = allVerbs.filter(v => v.category === 'colors');
       } else if (filter === 'reflexive') {
@@ -1279,18 +1286,18 @@
 
     // Splits infinitive into display chunks and interactive letter boxes
     function buildRiddleHtml(verb) {
-      const inf = verb.infinitive;
+      const inf = normalizeSpellingText(verb.infinitive);
       const words = inf.split(' ');
       let html = '';
       let slotCounter = 0;
 
       // Determine gender color tile for clues
       let genderTileClass = '';
-      if (verb.gender === 'm' || inf.startsWith('un ')) {
+      if (verb.gender === 'm' || inf.startsWith('un ') || inf.startsWith('le ')) {
         genderTileClass = 'tile-m';
-      } else if (verb.gender === 'f' || inf.startsWith('une ')) {
+      } else if (verb.gender === 'f' || inf.startsWith('une ') || inf.startsWith('la ')) {
         genderTileClass = 'tile-f';
-      } else if (verb.gender === 'pl' || inf.startsWith('des ')) {
+      } else if (verb.gender === 'pl' || inf.startsWith('des ') || inf.startsWith('les ')) {
         genderTileClass = 'tile-pl';
       }
 
@@ -1299,35 +1306,34 @@
         return `<div class="riddle-tile ${genderTileClass}" id="slot-tile-${idx}" data-slot-index="${idx}" onclick="event.stopPropagation(); selectTileSlot(${idx})">?</div>`;
       }
 
+      // LOG-22: same prefix rules as extractEditableSlots (card-spelling.js), so tiles == slots.
+      const ARTICLE_BADGES = {
+        un: '<span class="article-badge-m">un 👦</span>',
+        le: '<span class="article-badge-m">le 👦</span>',
+        une: '<span class="article-badge-f">une 👧</span>',
+        la: '<span class="article-badge-f">la 👧</span>',
+        des: '<span class="article-badge-pl">des 👥</span>',
+        les: '<span class="article-badge-pl">les 👥</span>'
+      };
+
       words.forEach((word, wIdx) => {
         html += '<div class="riddle-word">';
-        
-        if (word === "se") {
-          html += '<span class="riddle-text">se</span>';
-        } else if (word.startsWith("s'")) {
-          html += '<span class="riddle-text">s\'</span>';
-          const rest = word.slice(2);
-          for (let i = 0; i < rest.length; i++) {
-            html += renderTileSlot();
-          }
-        } else if (word.startsWith("l'")) {
-          const badgeClass = verb.gender === 'm' ? 'article-badge-m' : 'article-badge-f';
-          const genderIcon = verb.gender === 'm' ? '👦' : '👧';
-          html += `<span class="${badgeClass}">l' ${genderIcon}</span>`;
-          const rest = word.slice(2);
-          for (let i = 0; i < rest.length; i++) {
-            html += renderTileSlot();
-          }
-        } else if (word === "un") {
-          html += '<span class="article-badge-m">un 👦</span>';
-        } else if (word === "une") {
-          html += '<span class="article-badge-f">une 👧</span>';
-        } else if (word === "des") {
-          html += '<span class="article-badge-pl">des 👥</span>';
+        const { skip, prefix, rest } = getWordPrefix(word, wIdx);
+        const lp = prefix.toLowerCase();
+
+        if (skip) {
+          html += ARTICLE_BADGES[lp] || `<span class="riddle-text">${prefix}</span>`;
         } else {
-          // Normal word: each letter gets an interactive '?' box with gender color hint!
-          for (let i = 0; i < word.length; i++) {
-            const ch = word[i];
+          if (lp === "l'") {
+            const badgeClass = verb.gender === 'm' ? 'article-badge-m' : 'article-badge-f';
+            const genderIcon = verb.gender === 'm' ? '👦' : '👧';
+            html += `<span class="${badgeClass}">l' ${genderIcon}</span>`;
+          } else if (prefix) {
+            html += `<span class="riddle-text">${prefix}</span>`;
+          }
+          // Each letter gets an interactive '?' box with gender color hint!
+          for (let i = 0; i < rest.length; i++) {
+            const ch = rest[i];
             if (ch === "'" || ch === "-") {
               html += `<span class="riddle-text" style="color:#64748b;">${ch}</span>`;
             } else {
@@ -1345,7 +1351,7 @@
     }
 
     function renderRevealedFrench(verb) {
-      const inf = verb.infinitive;
+      const inf = normalizeSpellingText(verb.infinitive);
 
       // Special rendering for Nouns / School Objects (with colored articles and nouns)
       if (verb.category === 'objects' || inf.startsWith('un ') || inf.startsWith('une ') || inf.startsWith('des ') || inf.startsWith("l'")) {
@@ -1422,6 +1428,7 @@
     }
 
     function renderCurrentCard() {
+      cardTimers.clearAll(); // LOG-10: no stale auto-flip can reach the new card
       if (!filteredVerbs.length) return;
       const verb = filteredVerbs[currentIndex];
       const cardEl = document.getElementById('active-flip-card');
@@ -1639,6 +1646,7 @@
     }
 
     function toggleView() {
+      cardTimers.clearAll();
       isGridView = !isGridView;
       const deckEl = document.getElementById('deck-view');
       const gridEl = document.getElementById('grid-view');
@@ -1722,13 +1730,14 @@
           if (wordCompleted) return;
           const chosen = choices[idx];
           const statusEl = document.getElementById('spelling-status-el');
-          if (chosen === verb.infinitive) {
-            wordCompleted = true;
+          if (normalizeSpellingText(chosen) === normalizeSpellingText(verb.infinitive)) {
             btn.classList.add('ok');
             box.querySelectorAll('.choice4-btn').forEach((b) => { b.disabled = true; });
+            // LOG-11: same completion path as typing → telemetry + session score (and audio).
+            onSpellingWordComplete({ userInput: chosen });
             if (statusEl) statusEl.innerHTML = '<span style="color:#16a34a;">✅ Bravo! Perfetto!</span>';
-            playCurrentAudio();
-            setTimeout(() => { if (!isFlipped) flipCurrentCard(); }, 650);
+            const flipIdx = currentIndex;
+            cardTimers.set(() => { if (!isFlipped && currentIndex === flipIdx) flipCurrentCard(); }, 650);
           } else {
             btn.classList.add('err');
             btn.disabled = true;
@@ -1753,8 +1762,9 @@
       if (hintEl) hintEl.innerHTML = '<span>🎈 Tocca le bolle con le lettere nell\'ordine giusto!</span>';
 
       const letters = currentSlots.map(s => s.baseChar);
-      const distractors = ['a', 'e', 'i', 'r', 's', 't', 'o'].filter(c => !letters.includes(c)).sort(() => 0.5 - Math.random()).slice(0, 2);
-      const scrambled = [...letters, ...distractors].sort(() => 0.5 - Math.random());
+      // LOG-23: unbiased Fisher-Yates instead of sort(() => 0.5 - Math.random())
+      const distractors = PuffinGameUtils.shuffle(['a', 'e', 'i', 'r', 's', 't', 'o'].filter(c => !letters.includes(c))).slice(0, 2);
+      const scrambled = PuffinGameUtils.shuffle([...letters, ...distractors]);
 
       bubbleContainer.innerHTML = scrambled.map((char, idx) => `
         <button class="bubble-btn" id="card-bubble-${idx}" onclick="event.stopPropagation(); handleBubbleClick('${char}', ${idx})">
@@ -1878,8 +1888,8 @@
 
     function handleLetterInput(rawChar) {
       if (isGridView || isFlipped || !currentSlots.length || wordCompleted) return;
-      const ch = rawChar.toLowerCase();
-      if (!/^[a-zàâéèêëîïôùûç]$/.test(ch)) return;
+      const ch = normalizeSpellingChar(rawChar); // LOG-21: NFC (decomposed é from IME/paste)
+      if (!SPELLING_KEY_RE.test(ch)) return; // LOG-22: includes œ æ ü ÿ
 
       const statusEl = document.getElementById('spelling-status-el');
       if (statusEl) statusEl.innerHTML = '';
@@ -1983,7 +1993,7 @@
       updateGoogleAccentPad();
     }
 
-    function onSpellingWordComplete() {
+    function onSpellingWordComplete(opts) {
       wordCompleted = true;
       refreshSpellingTilesUI();
       updateGoogleAccentPad();
@@ -1993,39 +2003,34 @@
         statusEl.innerHTML = `<span style="color:#059669;">🎉 BRAVISSIMO! <strong>${verb.infinitive}</strong> ✨</span>`;
       }
 
+      const now = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+      const durationMs = cardSpellingStartTime ? Math.round(now - cardSpellingStartTime) : 0;
       if (typeof recordFrenchTelemetry === 'function' && verb) {
-        const now = (typeof performance !== 'undefined') ? performance.now() : Date.now();
         recordFrenchTelemetry({
           exercise: 'card_spelling',
           mode: spellingDifficulty,
           target: verb.infinitive,
-          userInput: typedChars.join(''),
+          userInput: (opts && typeof opts.userInput === 'string') ? opts.userInput : typedChars.join(''),
           correct: true,
-          durationMs: cardSpellingStartTime ? Math.round(now - cardSpellingStartTime) : 0,
+          durationMs,
           hintsUsed: cardHintsUsed
         });
       }
 
       if (verb && !cardsCompletedWords.has(verb.id)) {
         cardsCompletedWords.add(verb.id);
-        cardsSessionScore += 10;
-        const durationSec = cardSpellingStartTime
-          ? Math.max(1, Math.round((((typeof performance !== 'undefined') ? performance.now() : Date.now()) - cardSpellingStartTime) / 1000))
-          : 1;
-        if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
-          window.PuffinLogin.submitScore({
-            appId: 'ale-french',
-            score: cardsSessionScore,
-            mode: `cards_${spellingDifficulty}`,
-            duration_sec: durationSec,
-            extra: {
-              exercise: 'card_spelling',
-              word: verb.infinitive,
-              category: verb.category,
-              difficulty: spellingDifficulty,
-              words_completed: cardsCompletedWords.size
-            }
-          }).catch(err => console.debug('Puffin cards score submission:', err));
+        if (!cardsSession.words.length) {
+          cardsSession.startedAt = Date.now() - durationMs;
+          // Attribute the whole session to whoever played its first word (a profile switch
+          // flushes after the active user already changed).
+          cardsSession.player = PuffinGameUtils.resolvePlayer();
+        }
+        cardsSession.score += 10;
+        cardsSession.words.push({ word: verb.infinitive, category: verb.category, mode: spellingDifficulty });
+        cardsSession.lastMode = spellingDifficulty;
+        // Deck end: every card of the current deck has been solved → one row for the session.
+        if (filteredVerbs.length && filteredVerbs.every(v => cardsCompletedWords.has(v.id))) {
+          flushCardsSession('deck-end');
         }
       }
 
@@ -2034,12 +2039,65 @@
       }
     }
 
+    function newCardsSession() {
+      return { score: 0, words: [], startedAt: Date.now(), lastMode: null, player: null };
+    }
+
+    // LOG-11 + T15/UX-03: submit the session ONCE (deck end, deck change, pagehide/hidden).
+    function flushCardsSession(reason) {
+      const session = cardsSession;
+      if (!session || !session.words.length) return false;
+      cardsSession = newCardsSession();
+      const login = window.PuffinLogin;
+      if (!login || typeof login.submitScore !== 'function') return false;
+      const modes = {};
+      session.words.forEach(w => { modes[w.mode] = (modes[w.mode] || 0) + 1; });
+      const payload = {
+        appId: 'ale-french',
+        score: session.score,
+        mode: `cards_${session.lastMode || spellingDifficulty}`,
+        duration_sec: Math.max(1, Math.round((Date.now() - session.startedAt) / 1000)),
+        extra: {
+          exercise: 'card_spelling',
+          words: session.words.map(w => w.word),
+          categories: Array.from(new Set(session.words.map(w => w.category))),
+          difficulty: session.lastMode || spellingDifficulty,
+          difficulties: modes,
+          words_completed: session.words.length,
+          deck_size: filteredVerbs.length,
+          end_reason: reason,
+          is_bot: PuffinGameUtils.isBotRun()
+        }
+      };
+      const p = session.player || PuffinGameUtils.resolvePlayer();
+      if (p) {
+        payload.player_id = p.id ?? null;
+        payload.guest_name = p.guestName ?? null;
+      }
+      try {
+        const res = window.PuffinLogin.submitScore(payload);
+        if (res && typeof res.catch === 'function') {
+          res.catch(err => console.debug('Puffin cards score submission:', err));
+        }
+      } catch (err) {
+        console.debug('Puffin cards score submission:', err);
+      }
+      return true;
+    }
+    window.addEventListener('pagehide', () => flushCardsSession('pagehide'));
+    window.addEventListener('puffin-user-changed', () => flushCardsSession('user-changed'));
+    window.addEventListener('french-profile-updated', () => flushCardsSession('user-changed'));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushCardsSession('hidden');
+    });
+
     // Mobile virtual keyboard input listener
     const mobileInp = document.getElementById('mobile-kbd-input');
     if (mobileInp) {
       mobileInp.addEventListener('input', (e) => {
-        const val = e.target.value;
-        if (val && val.length > 0) {
+        // LOG-21: compose first, so "e" + U+0301 arrives as one "é" (not a bare combining mark)
+        const val = Array.from(String(e.target.value || '').normalize('NFC'));
+        if (val.length > 0) {
           const ch = val[val.length - 1];
           if (/^[1-4]$/.test(ch) && spellingDifficulty === 'difficile') {
             applyAccentFromPad(parseInt(ch, 10));
@@ -2083,7 +2141,7 @@
           applyAccentFromPad(parseInt(e.key, 10));
           return;
         }
-        if (e.key.length === 1 && /^[a-zA-Zàâéèêëîïôùûç]$/.test(e.key)) {
+        if (SPELLING_KEY_RE.test(normalizeSpellingChar(e.key))) {
           e.preventDefault();
           handleLetterInput(e.key);
           return;
@@ -2119,6 +2177,6 @@
     document.addEventListener('DOMContentLoaded', applyCardProfileDefaults);
   </script>
   <puffin-footer lang="fr"></puffin-footer>
-  <script src="profile-switcher.js"></script>
+  <script src="profile-switcher.js?v=da452df5"></script>
 </body>
 </html>

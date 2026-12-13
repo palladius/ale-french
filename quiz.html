@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css?v=4">
-  <script type="module" src="./src/puffin-login.js"></script>
-  <script src="src/puffin-header.js?v=5"></script>
-  <script src="src/puffin-footer.js?v=1"></script>
+  <link rel="stylesheet" href="profile-switcher.css?v=6e58c252">
+  <script type="module" src="./src/puffin-login.js?v=55cddf15"></script>
+  <script src="src/puffin-header.js?v=de9d7be9"></script>
+  <script src="src/puffin-footer.js?v=dccded04"></script>
   <style>
     :root {
       --bg-main: #f8fafc;
@@ -375,6 +375,12 @@
 
     .btn-giant:active {
       transform: translateY(0);
+    }
+
+    .btn-giant:disabled {
+      opacity: 0.6;
+      cursor: wait;
+      transform: none;
     }
 
     .btn-history-link {
@@ -972,7 +978,8 @@
 
       <!-- 4. START BUTTONS -->
       <div class="start-btn-group">
-        <button class="btn-giant" onclick="startQuizSession()">🚀 Inizia il Quiz!</button>
+        <button id="btn-start-quiz" class="btn-giant" onclick="startQuizSession()">🚀 Inizia il Quiz!</button>
+        <p id="quiz-load-error" role="alert" style="display: none; margin-top: 10px; color: #b91c1c; font-weight: 700; text-align: center;">😕 Non riesco a caricare le parole. Controlla la connessione e ricarica la pagina.</p>
         <button class="btn-history-link" onclick="openHistoryView()">📜 Registro del Papà & Storico Partite</button>
       </div>
 
@@ -1105,20 +1112,45 @@
   <puffin-footer lang="fr"></puffin-footer>
 
   <!-- SCRIPT DATA & LOGIC -->
-  <script src="audio-player.js"></script>
-  <script src="telemetry.js"></script>
-  <script src="quiz-data.js"></script>
+  <script src="audio-player.js?v=e6282ede"></script>
+  <script src="telemetry.js?v=f41b3e5e"></script>
+  <script src="quiz-data.js?v=3b9f38a9"></script>
+  <script src="src/game-utils.js?v=5acafa31"></script>
   <script>
     /* ==========================================================================
        GLOBAL STATE & CONFIG
        ========================================================================== */
+    const GU = window.PuffinGameUtils;
+    const QUIZ_HISTORY_KEY = 'ale_french_quiz_history';
+    const QUIZ_HISTORY_MAX = 100;
     let allVerbs = [];
+    let verbsLoaded = false;
     let currentQuizState = null;
     let selectedPlayer = 'Alessandro 🦁';
     let selectedDifficulty = 'moyen'; // facile | moyen | difficile
     let selectedWordSet = 'objects';  // objects | verbs | all
+    // UX-16: ?focus=articles turns the objects exam into an articles exam (le/la/l'/les + un/une/des).
+    let selectedFocus = new URLSearchParams(window.location.search).get('focus') === 'articles' ? 'articles' : null;
     let selectedQuestionCount = 10;
-    let autoAdvanceTimeout = null;
+    // All auto-advance timers live here so mode/view changes can cancel them (LOG-02).
+    const advanceTimers = GU.createTimerBag();
+
+    // LOG-03: never let a corrupted localStorage value break the game.
+    function loadQuizHistory() {
+      const parsed = GU.safeParseJSON(localStorage.getItem(QUIZ_HISTORY_KEY), []);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(h => h && typeof h === 'object' && Number.isFinite(Number(h.percentage)));
+    }
+
+    // LOG-27: telemetry key derived from the chosen player, never "everyone else is Ale".
+    function playerKeyFromLabel(label) {
+      const s = String(label || '');
+      if (s.includes('Sebastian')) return 'seby';
+      if (s.includes('Papà')) return 'riccardo';
+      if (s.includes('Alessandro')) return 'ale';
+      const p = GU.resolvePlayer();
+      return (p && p.source === 'puffin-login' && p.id) ? p.id : 'guest';
+    }
 
     // Web Audio Synthesizer (Zero External Files)
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1186,16 +1218,32 @@
        INITIALIZATION
        ========================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
+      const startBtn = document.getElementById('btn-start-quiz');
+      if (startBtn) startBtn.disabled = true; // LOG-15: wait for verbs.json
       fetch('verbs.json')
-        .then(res => res.json())
+        .then(res => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
         .then(data => {
+          if (!Array.isArray(data) || !data.length) throw new Error('verbs.json vuoto');
           allVerbs = data;
+          verbsLoaded = true;
+          if (startBtn) startBtn.disabled = false;
           checkResumeQuiz();
         })
         .catch(err => {
           console.error('Error loading verbs.json', err);
+          showQuizLoadError();
         });
     });
+
+    function showQuizLoadError() {
+      const el = document.getElementById('quiz-load-error');
+      if (el) el.style.display = 'block';
+      const startBtn = document.getElementById('btn-start-quiz');
+      if (startBtn) startBtn.disabled = true;
+    }
 
     /* ==========================================================================
        SETUP INTERACTIONS
@@ -1271,27 +1319,49 @@
       element.classList.add('active');
     }
 
+    function readActiveQuizState() {
+      const state = GU.safeParseJSON(localStorage.getItem('ale_french_active_quiz'), null);
+      if (!state || typeof state !== 'object' || !Array.isArray(state.questions) || !state.questions.length) return null;
+      const idx = Number(state.currentIndex);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= state.questions.length) return null;
+      return state;
+    }
+
     function checkResumeQuiz() {
       const activeRaw = localStorage.getItem('ale_french_active_quiz');
       if (!activeRaw) return;
-      try {
-        const state = JSON.parse(activeRaw);
-        if (state && state.questions && state.currentIndex < state.questions.length) {
-          const banner = document.getElementById('resume-banner');
-          const bannerText = document.getElementById('resume-text');
-          banner.style.display = 'flex';
-          bannerText.textContent = `${state.player} • Livello ${state.difficulty.toUpperCase()} • Domanda ${state.currentIndex + 1} di ${state.questions.length}`;
-        }
-      } catch (e) {
+      const state = readActiveQuizState();
+      if (!state) {
         localStorage.removeItem('ale_french_active_quiz');
+        return;
       }
+      const banner = document.getElementById('resume-banner');
+      const bannerText = document.getElementById('resume-text');
+      banner.style.display = 'flex';
+      bannerText.textContent = `${state.player} • Livello ${String(state.difficulty || '').toUpperCase()} • Domanda ${state.currentIndex + 1} di ${state.questions.length}`;
     }
 
     function resumeActiveQuiz() {
-      const activeRaw = localStorage.getItem('ale_french_active_quiz');
-      if (!activeRaw) return;
-      currentQuizState = JSON.parse(activeRaw);
+      const state = readActiveQuizState();
+      if (!state) {
+        discardActiveQuiz();
+        return;
+      }
+      advanceTimers.clearAll();
+      currentQuizState = state;
+      // LOG-02/LOG-27: restore the game's own settings (used by telemetry + submitScore).
+      if (state.player) selectedPlayer = state.player;
+      if (!state.playerKey) state.playerKey = playerKeyFromLabel(state.player);
+      if (state.difficulty) selectedDifficulty = state.difficulty;
+      if (state.focus === 'articles') { selectedFocus = 'articles'; selectedWordSet = 'objects'; }
+      else if (state.wordSet) selectedWordSet = state.wordSet;
       showView('quiz');
+      // LOG-02: saved after answering but before auto-advance → move on instead of a dead question.
+      const q = state.questions[state.currentIndex];
+      if (q && q.userAnswer !== null && q.userAnswer !== undefined) {
+        nextQuestion();
+        return;
+      }
       renderCurrentQuestion();
     }
 
@@ -1304,9 +1374,15 @@
        START QUIZ SESSION
        ========================================================================== */
     function startQuizSession() {
+      // LOG-15: never start without data (verbs.json still loading or failed).
+      if (!verbsLoaded || !Array.isArray(allVerbs) || !allVerbs.length) {
+        showQuizLoadError();
+        return;
+      }
+      advanceTimers.clearAll();
       // 1. Filter eligible pool
       let pool = [];
-      if (selectedWordSet === 'objects') {
+      if (selectedWordSet === 'objects' || selectedFocus === 'articles') {
         pool = allVerbs.filter(v => v.category === 'objects');
       } else if (selectedWordSet === 'verbs') {
         pool = allVerbs.filter(v => v.category !== 'objects');
@@ -1316,12 +1392,15 @@
 
       if (!pool.length) pool = [...allVerbs];
 
-      // Shuffle pool
-      const shuffled = [...pool].sort(() => 0.5 - Math.random());
+      // Shuffle pool (unbiased Fisher-Yates, LOG-23)
+      const shuffled = GU.shuffle(pool);
       const selectedWords = shuffled.slice(0, Math.min(selectedQuestionCount, shuffled.length));
 
       // 2. Build Question Objects with Distractors
-      const questions = selectedWords.map(word => {
+      const articlesFocus = selectedFocus === 'articles';
+      const questions = articlesFocus
+        ? selectedWords.map((word, i) => buildArticleQuestion(word, i % 2 === 0 ? 'def' : 'indef')).filter(Boolean)
+        : selectedWords.map(word => {
         const distractorEntry = (typeof QUIZ_DISTRACTORS !== 'undefined' && QUIZ_DISTRACTORS[word.id])
           ? QUIZ_DISTRACTORS[word.id]
           : null;
@@ -1338,7 +1417,7 @@
         }
 
         // Combine correct answer and 3 distractors, then shuffle
-        const options = [word.infinitive, ...distractors.slice(0, 3)].sort(() => 0.5 - Math.random());
+        const options = GU.shuffle([word.infinitive, ...distractors.slice(0, 3)]);
 
         return {
           wordId: word.id,
@@ -1354,10 +1433,18 @@
         };
       });
 
+      if (!questions.length) {
+        showQuizLoadError();
+        return;
+      }
+
       // 3. Setup state
       currentQuizState = {
         player: selectedPlayer,
+        playerKey: playerKeyFromLabel(selectedPlayer),
         difficulty: selectedDifficulty,
+        wordSet: articlesFocus ? 'objects-articles' : selectedWordSet,
+        focus: articlesFocus ? 'articles' : null,
         questions: questions,
         currentIndex: 0,
         score: 0,
@@ -1369,6 +1456,45 @@
       saveActiveQuizState();
       showView('quiz');
       renderCurrentQuestion();
+    }
+
+    // UX-16: article question for an object noun from verbs.json ("une armoire" → noun "armoire").
+    // kind 'def' asks le/la/l'/les, kind 'indef' asks un/une/des (only when the data has one).
+    function buildArticleQuestion(word, kind) {
+      const inf = String(word.infinitive || '').trim();
+      const m = inf.match(/^(un|une|des)\s+(.+)$/i) || inf.match(/^(l['’])(.+)$/i);
+      if (!m) return null;
+      const dataArt = m[1].toLowerCase().replace('’', "'");
+      const noun = m[2];
+      const plural = dataArt === 'des';
+      const elides = /^[aeiouyàâäéèêëîïôöûüœh]/i.test(noun); // h muet in this deck (hôpital)
+      let defArt;
+      if (plural) defArt = 'les';
+      else if (elides || dataArt === "l'") defArt = "l'";
+      else defArt = dataArt === 'une' ? 'la' : 'le';
+      const useKind = (kind === 'indef' && dataArt !== "l'") ? 'indef' : 'def';
+      const answer = useKind === 'def' ? defArt : dataArt;
+      const options = useKind === 'def' ? ['le', 'la', "l'", 'les'] : ['un', 'une', 'des'];
+      const genderTip = plural ? 'è plurale' : (dataArt === 'une' ? 'è femminile (une)' : (dataArt === 'un' ? 'è maschile (un)' : 'inizia con vocale'));
+      const tip = useKind === 'def'
+        ? `${noun} ${genderTip}${elides && !plural ? " e inizia con vocale/h muta → l'" : ''}: ${answer === "l'" ? "l'" + noun : answer + ' ' + noun}.`
+        : `${noun} ${genderTip}: ${inf}.`;
+      return {
+        wordId: word.id,
+        infinitive: inf,           // audio + image keep using the real data item (existing MP3)
+        italian: word.italian,
+        image: word.image || `images/${word.id}.jpg`,
+        focus: 'articles',
+        articleKind: useKind,
+        answer,
+        prompt: `${word.italian} → ___ ${noun}`,
+        options: GU.shuffle(options),
+        tip,
+        userAnswer: null,
+        isCorrect: null,
+        audioUsed: false,
+        pointsEarned: 0
+      };
     }
 
     function generateFallbackDistractors(word, difficulty) {
@@ -1417,7 +1543,7 @@
       heroImg.alt = q.infinitive;
       heroImg.style.display = 'block';
 
-      document.getElementById('quiz-italian-text').textContent = q.italian;
+      document.getElementById('quiz-italian-text').textContent = q.prompt || q.italian;
 
       // Reset audio button
       const audioBtn = document.getElementById('btn-audio-hint');
@@ -1435,7 +1561,7 @@
 
       const btnNext = document.getElementById('btn-next');
       btnNext.style.display = 'none';
-      if (autoAdvanceTimeout) clearTimeout(autoAdvanceTimeout);
+      advanceTimers.clearAll();
 
       // Render 4 Options
       const letters = ['A', 'B', 'C', 'D'];
@@ -1478,18 +1604,19 @@
       if (q.userAnswer !== null) return; // already answered
 
       q.userAnswer = selectedOption;
-      const isCorrect = (selectedOption === q.infinitive);
+      const expected = q.answer ?? q.infinitive; // UX-16: article questions have their own answer
+      const isCorrect = (selectedOption === expected);
       q.isCorrect = isCorrect;
 
       if (typeof recordFrenchTelemetry === 'function') {
         const now = (typeof performance !== 'undefined') ? performance.now() : Date.now();
         const durationMs = q.startTime ? Math.round(now - q.startTime) : 0;
-        const playerKey = selectedPlayer.includes('Sebastian') ? 'seby' : (selectedPlayer.includes('Papà') ? 'riccardo' : 'ale');
+        const playerKey = currentQuizState.playerKey || playerKeyFromLabel(currentQuizState.player);
         recordFrenchTelemetry({
           user: playerKey,
           exercise: 'quiz_multiple_choice',
-          mode: selectedDifficulty,
-          target: q.infinitive,
+          mode: currentQuizState.difficulty || selectedDifficulty,
+          target: expected,
           userInput: selectedOption,
           correct: isCorrect,
           durationMs,
@@ -1502,7 +1629,7 @@
       allBtns.forEach(btn => {
         btn.disabled = true;
         const text = btn.querySelector('.ans-text').textContent.trim();
-        if (text === q.infinitive) {
+        if (text === expected) {
           btn.classList.add('correct');
         }
       });
@@ -1532,7 +1659,7 @@
         clickedBtn.classList.add('wrong');
         playAudioTone('wrong');
         tipBox.className = 'feedback-tip-box wrong-tip';
-        tipText.innerHTML = `❌ <strong>ATTENZIONE!</strong> (0 punti) Quella corretta era <strong>${q.infinitive}</strong>.<br><span style="font-size:0.85rem; color:#b45309;">💡 ${q.tip}</span>`;
+        tipText.innerHTML = `❌ <strong>ATTENZIONE!</strong> (0 punti) Quella corretta era <strong>${expected}</strong>.<br><span style="font-size:0.85rem; color:#b45309;">💡 ${q.tip}</span>`;
         tipBox.style.display = 'block';
       }
 
@@ -1550,13 +1677,14 @@
       btnNext.focus();
 
       // Optional auto-advance after 2.8s
-      autoAdvanceTimeout = setTimeout(() => {
+      advanceTimers.clearAll();
+      advanceTimers.set(() => {
         nextQuestion();
       }, 2800);
     }
 
     function nextQuestion() {
-      if (autoAdvanceTimeout) clearTimeout(autoAdvanceTimeout);
+      advanceTimers.clearAll();
       if (!currentQuizState) return;
 
       if (currentQuizState.currentIndex < currentQuizState.questions.length - 1) {
@@ -1605,9 +1733,13 @@
         }))
       };
 
-      const existingHistory = JSON.parse(localStorage.getItem('ale_french_quiz_history') || '[]');
-      existingHistory.unshift(historyItem);
-      localStorage.setItem('ale_french_quiz_history', JSON.stringify(existingHistory));
+      try {
+        const existingHistory = loadQuizHistory();
+        existingHistory.unshift(historyItem);
+        localStorage.setItem(QUIZ_HISTORY_KEY, JSON.stringify(existingHistory.slice(0, QUIZ_HISTORY_MAX)));
+      } catch (e) {
+        console.warn('Could not save quiz history:', e);
+      }
 
       // Remove active quiz from localStorage
       localStorage.removeItem('ale_french_active_quiz');
@@ -1619,7 +1751,7 @@
       const durationSec = Math.max(1, Math.round((Date.parse(endedIso) - Date.parse(startedIso)) / 1000));
       const audioHintsUsed = currentQuizState.questions.filter(q => q && q.audioUsed).length;
       if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
-        window.PuffinLogin.submitScore({
+        const payload = {
           appId: 'ale-french',
           score: points,
           mode: currentQuizState.difficulty,
@@ -1629,7 +1761,7 @@
           extra: {
             difficulty: currentQuizState.difficulty,
             mode: currentQuizState.difficulty,
-            word_set: selectedWordSet || 'all',
+            word_set: currentQuizState.wordSet || selectedWordSet || 'all',
             player: currentQuizState.player,
             correct: score,
             total: total,
@@ -1638,9 +1770,27 @@
             audio_hints: audioHintsUsed,
             moves: total,
             seconds: durationSec,
-            duration_sec: durationSec
+            duration_sec: durationSec,
+            is_bot: GU.isBotRun() // T15: never inferred from the name
           }
-        }).catch(err => console.debug('Puffin score submission:', err));
+        };
+        // UX-03: attach who played. A PuffinLogin user wins; otherwise the chip the kid picked
+        // (Ale/Seby/Papà) or the active French profile. Left undefined when unknown so
+        // PuffinLogin's own user fallback still applies.
+        const p = GU.resolvePlayer();
+        const chipKey = currentQuizState.playerKey;
+        if (p && p.source === 'puffin-login') {
+          payload.player_id = p.id ?? null;
+          payload.guest_name = p.guestName ?? null;
+        } else if (['ale', 'seby', 'riccardo'].includes(chipKey)) {
+          payload.player_id = chipKey;
+          payload.guest_name = null;
+        } else if (p) {
+          payload.player_id = p.id ?? null;
+          payload.guest_name = p.guestName ?? null;
+        }
+        Promise.resolve(window.PuffinLogin.submitScore(payload))
+          .catch(err => console.debug('Puffin score submission:', err));
       }
 
       // Render Results Screen
@@ -1738,17 +1888,17 @@
     }
 
     function renderHistoryView() {
-      const history = JSON.parse(localStorage.getItem('ale_french_quiz_history') || '[]');
+      const history = loadQuizHistory();
       const container = document.getElementById('history-items-container');
       container.innerHTML = '';
 
       // Stats
       document.getElementById('stat-total-games').textContent = history.length;
       if (history.length > 0) {
-        const avg = Math.round(history.reduce((acc, h) => acc + h.percentage, 0) / history.length);
+        const avg = Math.round(history.reduce((acc, h) => acc + Number(h.percentage), 0) / history.length);
         document.getElementById('stat-avg-score').textContent = `${avg}%`;
 
-        const maxScore = Math.max(...history.map(h => h.percentage));
+        const maxScore = Math.max(...history.map(h => Number(h.percentage)));
         document.getElementById('stat-best-score').textContent = `${maxScore}%`;
       } else {
         document.getElementById('stat-avg-score').textContent = '0%';
@@ -1788,7 +1938,7 @@
           </div>
           <div class="history-card-details" id="game-details-${index}">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 8px;">
-              ${game.questions.map(q => `
+              ${(Array.isArray(game.questions) ? game.questions : []).filter(q => q && typeof q === 'object').map(q => `
                 <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 10px; display:flex; align-items:center; justify-content:space-between;">
                   <div>
                     <span style="font-weight:700;">${q.infinitive}</span>
@@ -1824,6 +1974,8 @@
        VIEW ROUTER
        ========================================================================== */
     function showView(viewName) {
+      // Leaving the question screen cancels any pending auto-advance.
+      if (viewName !== 'quiz') advanceTimers.clearAll();
       document.getElementById('view-setup').style.display = (viewName === 'setup' ? 'block' : 'none');
       document.getElementById('view-quiz').style.display = (viewName === 'quiz' ? 'block' : 'none');
       document.getElementById('view-results').style.display = (viewName === 'results' ? 'block' : 'none');
@@ -1852,6 +2004,6 @@
       }
     });
   </script>
-  <script src="profile-switcher.js"></script>
+  <script src="profile-switcher.js?v=da452df5"></script>
 </body>
 </html>

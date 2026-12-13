@@ -489,15 +489,6 @@
       "createdAt": "2026-12-06T20:20:42.311Z",
       "sha256": "43ec90db001c873180c9b5cb924a42de6aaaaf2cb3e5ae6383b3eabd904e2785"
     },
-    "shy": {
-      "slug": "shy",
-      "text": "shy",
-      "file": "audio/en/games/shy.mp3",
-      "model": "gemini-3.8-flash-tts",
-      "voiceName": "Aoede",
-      "createdAt": "2026-12-06T20:20:42.407Z",
-      "sha256": "127b7b425e9a6151abc3b108ae5ec2d21999a477203df0fc2696dc83605569d6"
-    },
     "dry": {
       "slug": "dry",
       "text": "dry",
@@ -1037,7 +1028,16 @@
       "voiceName": "Aoede",
       "createdAt": "2026-12-06T20:20:57.829Z",
       "sha256": "b9700c4ce2cd66ae7efd8c5703e5c43b5b55aaaa355967da1cde5fe5dd89d464"
+    },
+    "scared": {
+      "slug": "scared",
+      "text": "scared",
+      "file": "audio/en/games/scared.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:58.179Z",
+      "sha256": "42c5e0b3be39dee84392d90c9f9ae2ea681612493e19dd117f8abab6aef429b3"
     }
   },
-  "updatedAt": "2026-12-06T20:49:01.019Z"
+  "updatedAt": "2026-12-13T14:54:14.090Z"
 }

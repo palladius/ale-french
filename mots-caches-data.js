@@ -64,17 +64,17 @@
       words: [
         makeWord('rouge', 'rosso', 'red', '🔴'),
         makeWord('bleu', 'blu', 'blue', '🔵'),
-        makeWord('vert', 'verde', 'green', '🟢'),
+        makeWord('vert', 'colore dell’erba', 'green', '🟢'),
         makeWord('jaune', 'giallo', 'yellow', '🟡'),
-        makeWord('violet', 'viola', 'purple', '🟣'),
-        makeWord('rose', 'rosa', 'pink', '🩷'),
+        makeWord('violet', 'colore delle melanzane', 'purple', '🟣'),
+        makeWord('rose', 'colore dei fenicotteri', 'pink', '🩷'),
         makeWord('noir', 'nero', 'black', '⚫'),
-        makeWord('blanc', 'bianco', 'white', '⚪'),
+        makeWord('blanc', 'colore della neve', 'white', '⚪'),
         makeWord('gris', 'grigio', 'grey', '🩶'),
         makeWord('marron', 'colore cioccolato', 'brown', '🟤'),
-        makeWord('cercle', 'cerchio', 'circle', '⭕'),
+        makeWord('cercle', 'cerchio', 'round shape with no corners', '⭕'),
         makeWord('carré', 'quadrato', 'square', '🟦'),
-        makeWord('triangle', 'triangolo', '3-sided shape', '🔺'),
+        makeWord('triangle', 'figura con 3 lati', '3-sided shape', '🔺'),
         makeWord('étoile', 'stella', 'star', '⭐'),
         makeWord('cœur', 'cuore', 'heart', '❤️'),
         makeWord('losange', 'rombo', 'diamond shape', '🔷')
@@ -95,14 +95,14 @@
       words: [
         makeWord('crayon', 'matita', 'pencil', '✏️'),
         makeWord('cahier', 'quaderno', 'notebook', '📓'),
-        makeWord('table', 'tavolo', 'classroom desk', '🪑'),
-        makeWord('chaise', 'sedia', 'chair', '💺'),
-        makeWord('gomme', 'gomma', 'eraser', '🧽'),
-        makeWord('livre', 'libro', 'book', '📚'),
+        makeWord('table', 'tavolo', 'classroom desk', '🍽️'),
+        makeWord('chaise', 'sedia', 'seat with four legs', '🪑'),
+        makeWord('gomme', 'cancella i segni della matita', 'eraser', '🧽'),
+        makeWord('livre', 'pagine piene di storie', 'book', '📚'),
         makeWord('stylo', 'penna', 'pen', '🖊️'),
-        makeWord('colle', 'colla', 'glue', '🧴'),
+        makeWord('colle', 'attacca la carta', 'glue', '🧴'),
         makeWord('chanter', 'cantare', 'to sing', '🎤'),
-        makeWord('manger', 'mangiare', 'to eat', '🍽️'),
+        makeWord('manger', 'mettere il cibo in bocca', 'to eat', '🍽️'),
         makeWord('lire', 'leggere', 'to read', '📖'),
         makeWord('courir', 'correre', 'to run', '🏃')
       ]
@@ -125,11 +125,11 @@
         makeWord('pomme', 'mela', 'apple', '🍎'),
         makeWord('fromage', 'formaggio', 'cheese', '🧀'),
         makeWord('pain', 'pane', 'bread', '🥖'),
-        makeWord('lait', 'latte', 'milk', '🥛'),
-        makeWord('beurre', 'burro', 'butter', '🧈'),
-        makeWord('tomate', 'pomodoro', 'tomato', '🍅'),
-        makeWord('carotte', 'carota', 'carrot', '🥕'),
-        makeWord('banane', 'banana', 'yellow fruit', '🍌'),
+        makeWord('lait', 'bevanda bianca della mucca', 'milk', '🥛'),
+        makeWord('beurre', 'crema gialla da spalmare', 'butter', '🧈'),
+        makeWord('tomate', 'pomodoro', 'red salad fruit', '🍅'),
+        makeWord('carotte', 'ortaggio arancione dei conigli', 'carrot', '🥕'),
+        makeWord('banane', 'frutto giallo curvo', 'yellow fruit', '🍌'),
         makeWord('orange', 'arancia', 'sweet citrus', '🍊'),
         makeWord('sucre', 'zucchero', 'sugar', '🍬'),
         makeWord('riz', 'riso', 'rice', '🍚'),
@@ -152,13 +152,13 @@
         makeWord('chat', 'gatto', 'cat', '🐱'),
         makeWord('chien', 'cane', 'dog', '🐶'),
         makeWord('lapin', 'coniglio', 'rabbit', '🐰'),
-        makeWord('tortue', 'tartaruga', 'turtle', '🐢'),
+        makeWord('tortue', 'tartaruga', 'slow shelled reptile', '🐢'),
         makeWord('cheval', 'cavallo', 'horse', '🐴'),
         makeWord('oiseau', 'uccello', 'bird', '🐦'),
         makeWord('renard', 'volpe', 'fox', '🦊'),
         makeWord('hibou', 'gufo', 'owl', '🦉'),
         makeWord('requin', 'squalo', 'shark', '🦈'),
-        makeWord('dauphin', 'delfino', 'dolphin', '🐬'),
+        makeWord('dauphin', 'delfino', 'clever ocean swimmer', '🐬'),
         makeWord('papillon', 'farfalla', 'butterfly', '🦋'),
         makeWord('souris', 'topo', 'mouse', '🐭'),
         makeWord('ours', 'orso', 'bear', '🐻'),
@@ -180,25 +180,25 @@
       accentColor: '#2563eb',
       defaultCount: 8,
       words: [
-        makeWord('lundi', 'lunedì', 'Monday', '🌙', { homework: true }),
-        makeWord('mardi', 'martedì', 'Tuesday', '🔥', { homework: true }),
-        makeWord('mercredi', 'mercoledì', 'Wednesday', '🌿'),
+        makeWord('lundi', '1° giorno della settimana', 'Monday', '🌙', { homework: true }),
+        makeWord('mardi', '2° giorno della settimana', 'Tuesday', '🔥', { homework: true }),
+        makeWord('mercredi', '3° giorno della settimana', 'Wednesday', '🌿'),
         makeWord('jeudi', 'giovedì', 'Thursday', '⚡', { homework: true }),
-        makeWord('vendredi', 'venerdì', 'Friday', '🎉', { homework: true }),
+        makeWord('vendredi', '5° giorno della settimana', 'Friday', '🎉', { homework: true }),
         makeWord('samedi', 'sabato', 'Saturday', '🎈'),
         makeWord('dimanche', 'domenica', 'Sunday', '☀️', { homework: true }),
         makeWord('janvier', 'gennaio', 'January', '⛄', { homework: true }),
         makeWord('février', 'febbraio', 'February', '❄️'),
-        makeWord('mars', 'marzo', 'March', '🌱', { homework: true }),
-        makeWord('avril', 'aprile', 'April', '🌷'),
+        makeWord('mars', '3° mese (primavera)', '3rd month (spring begins)', '🌱', { homework: true }),
+        makeWord('avril', '4° mese (fiori)', '4th month (spring showers)', '🌷'),
         makeWord('mai', 'maggio', 'May', '🌼'),
         makeWord('juin', 'giugno', 'June', '🍓', { homework: true }),
         makeWord('juillet', 'luglio', 'July', '🏖️', { homework: true }),
         makeWord('août', 'agosto', 'August', '🌻'),
-        makeWord('septembre', 'settembre', 'September', '🎒'),
-        makeWord('octobre', 'ottobre', 'October', '🎃', { homework: true }),
-        makeWord('novembre', '11° mese (autunno)', 'November', '🍂'),
-        makeWord('décembre', 'dicembre', 'December', '🎄')
+        makeWord('septembre', '9° mese (ritorno a scuola)', '9th month (back to school)', '🎒'),
+        makeWord('octobre', '10° mese (zucche)', '10th month (pumpkins)', '🎃', { homework: true }),
+        makeWord('novembre', '11° mese (autunno)', '11th month (autumn leaves)', '🍂'),
+        makeWord('décembre', '12° mese (Natale)', '12th month (winter holidays)', '🎄')
       ]
     },
 
@@ -218,18 +218,18 @@
       words: [
         makeWord('rot', 'rosso', 'red', '🔴'),
         makeWord('blau', 'blu', 'blue', '🔵'),
-        makeWord('grün', 'verde', 'green', '🟢'),
+        makeWord('grün', 'verde', 'colour of fresh grass', '🟢'),
         makeWord('gelb', 'giallo', 'yellow', '🟡'),
-        makeWord('lila', 'viola', 'purple', '🟣'),
+        makeWord('lila', 'colore delle melanzane', 'purple', '🟣'),
         makeWord('rosa', 'colore fenicottero', 'pink', '🩷'),
         makeWord('schwarz', 'nero', 'black', '⚫'),
         makeWord('weiß', 'bianco', 'white', '⚪'),
-        makeWord('braun', 'marrone', 'brown', '🟤'),
+        makeWord('braun', 'marrone', 'colour of chocolate', '🟤'),
         makeWord('grau', 'grigio', 'grey', '🩶'),
         makeWord('Kreis', 'cerchio', 'circle', '⭕'),
         makeWord('Quadrat', 'figura con 4 lati uguali', 'square', '🟦'),
         makeWord('Dreieck', 'triangolo', 'triangle', '🔺'),
-        makeWord('Herz', 'cuore', 'heart', '❤️'),
+        makeWord('Herz', 'cuore', 'symbol of love', '❤️'),
         makeWord('Raute', 'rombo', 'diamond shape', '🔷'),
         makeWord('Kugel', 'sfera', 'sphere', '🔮')
       ]
@@ -250,17 +250,17 @@
         makeWord('Drache', 'drago', 'dragon', '🐉'),
         makeWord('Eule', 'gufo', 'owl', '🦉'),
         makeWord('Pferd', 'cavallo', 'horse', '🐴'),
-        makeWord('Maus', 'topo', 'mouse', '🐭'),
+        makeWord('Maus', 'topo', 'small squeaky rodent', '🐭'),
         makeWord('Apfel', 'mela', 'apple', '🍎'),
         makeWord('Baum', 'albero', 'tree', '🌳'),
-        makeWord('Stern', 'stella', 'star', '⭐'),
+        makeWord('Stern', 'stella', 'bright light in the night sky', '⭐'),
         makeWord('Schule', 'scuola', 'school', '🏫'),
-        makeWord('Tiger', 'tigre', 'striped big cat', '🐯'),
+        makeWord('Tiger', 'grande gatto a strisce', 'striped big cat', '🐯'),
         makeWord('Igel', 'riccio', 'hedgehog', '🦔'),
         makeWord('Hund', 'cane', 'dog', '🐶'),
         makeWord('Katze', 'gatto', 'cat', '🐱'),
         makeWord('Vogel', 'uccello', 'bird', '🐦'),
-        makeWord('Fisch', 'pesce', 'fish', '🐟'),
+        makeWord('Fisch', 'pesce', 'swims with fins and gills', '🐟'),
         makeWord('Buch', 'libro', 'book', '📚'),
         makeWord('Stift', 'matita', 'pencil', '✏️')
       ]
@@ -280,20 +280,20 @@
       words: [
         makeWord('Brot', 'pane', 'bread', '🥖'),
         makeWord('Käse', 'formaggio', 'cheese', '🧀'),
-        makeWord('Milch', 'latte', 'milk', '🥛'),
+        makeWord('Milch', 'latte', 'white drink from cows', '🥛'),
         makeWord('Butter', 'burro', 'creamy dairy spread', '🧈'),
         makeWord('Kuchen', 'torta', 'cake', '🍰'),
-        makeWord('Suppe', 'zuppa', 'soup', '🍲'),
+        makeWord('Suppe', 'minestra calda nel piatto fondo', 'soup', '🍲'),
         makeWord('Nudeln', 'pasta', 'noodles', '🍝'),
         makeWord('Reis', 'riso', 'rice', '🍚'),
         makeWord('Salat', 'lattuga fresca', 'green lettuce', '🥗'),
         makeWord('Birne', 'pera', 'pear', '🍐'),
         makeWord('Kirsche', 'ciliegia', 'cherry', '🍒'),
         makeWord('Banane', 'frutto giallo curvo', 'yellow curved fruit', '🍌'),
-        makeWord('Zucker', 'zucchero', 'sugar', '🍬'),
-        makeWord('Wasser', 'acqua', 'water', '💧'),
+        makeWord('Zucker', 'polvere bianca e dolce', 'sugar', '🍬'),
+        makeWord('Wasser', 'acqua', 'clear drink from the tap', '💧'),
         makeWord('Saft', 'succo di frutta', 'juice', '🧃'),
-        makeWord('Honig', 'miele', 'honey', '🍯')
+        makeWord('Honig', 'miele', 'sweet golden food made by bees', '🍯')
       ]
     },
     {
@@ -309,7 +309,7 @@
       accentColor: '#d97706',
       defaultCount: 8,
       words: [
-        makeWord('Montag', 'lunedì', 'Monday', '🌙'),
+        makeWord('Montag', 'lunedì', '1st day of the week', '🌙'),
         makeWord('Dienstag', 'martedì', 'Tuesday', '🔥'),
         makeWord('Mittwoch', 'mercoledì', 'Wednesday', '🌿'),
         makeWord('Donnerstag', 'giovedì', 'Thursday', '⚡'),
@@ -318,16 +318,16 @@
         makeWord('Sonntag', 'domenica', 'Sunday', '☀️'),
         makeWord('Januar', 'gennaio', '1st month (winter)', '⛄'),
         makeWord('Februar', 'febbraio', '2nd month (shortest)', '❄️'),
-        makeWord('März', '3° mese (primavera)', 'March', '🌱'),
+        makeWord('März', '3° mese (primavera)', '3rd month (spring begins)', '🌱'),
         makeWord('April', '4° mese (primavera)', '4th month (spring)', '🌷'),
         makeWord('Mai', 'maggio', 'May', '🌼'),
-        makeWord('Juni', 'giugno', 'June', '🍓'),
-        makeWord('Juli', 'luglio', 'July', '🏖️'),
+        makeWord('Juni', 'giugno', '6th month (summer starts)', '🍓'),
+        makeWord('Juli', 'luglio', '7th month (warm summer)', '🏖️'),
         makeWord('August', 'agosto', '8th month (summer)', '🌻'),
-        makeWord('September', 'settembre', '9th month (back to school)', '🎒'),
-        makeWord('Oktober', 'ottobre', 'October', '🎃'),
-        makeWord('November', 'novembre', '11th month (late autumn)', '🍂'),
-        makeWord('Dezember', 'dicembre', 'December', '🎄')
+        makeWord('September', '9° mese (ritorno a scuola)', '9th month (back to school)', '🎒'),
+        makeWord('Oktober', 'ottobre', '10th month (pumpkins)', '🎃'),
+        makeWord('November', '11° mese (foglie)', '11th month (late autumn)', '🍂'),
+        makeWord('Dezember', 'dicembre', '12th month (winter holidays)', '🎄')
       ]
     },
 
@@ -357,7 +357,7 @@
         makeWord('arancio', 'colore delle carote', 'orange hue', '🟠'),
         makeWord('cerchio', 'forma tonda senza angoli', 'circle', '⭕'),
         makeWord('quadrato', 'figura con 4 lati uguali', 'square', '🟦'),
-        makeWord('triangolo', 'figura con 3 lati', 'triangle', '🔺'),
+        makeWord('triangolo', 'figura con 3 lati', 'shape with three sides', '🔺'),
         makeWord('cuore', 'simbolo dell’amore', 'heart', '❤️'),
         makeWord('rombo', 'figura a punta come un aquilone', 'diamond shape', '🔷'),
         makeWord('ovale', 'forma allungata come un uovo', 'egg shape', '🥚')
@@ -390,8 +390,8 @@
         makeWord('farfalla', 'insetto con ali colorate', 'butterfly', '🦋'),
         makeWord('nuvola', 'batuffolo bianco nel cielo', 'cloud', '☁️'),
         makeWord('quaderno', 'fogli a righe per i compiti', 'notebook', '📓'),
-        makeWord('montagna', 'cima altissima con la neve', 'mountain', '⛰️'),
-        makeWord('castello', 'fortezza antica con le torri', 'castle', '🏰')
+        makeWord('montagna', 'cima altissima con la neve', 'very high snowy peak', '⛰️'),
+        makeWord('castello', 'fortezza antica con le torri', 'old stone fortress with towers', '🏰')
       ]
     },
     {
@@ -447,16 +447,16 @@
         makeWord('domenica', '7° giorno della settimana', 'Sunday', '☀️'),
         makeWord('gennaio', '1° mese dell’anno', 'January', '⛄'),
         makeWord('febbraio', '2° mese (il più corto)', 'February', '❄️'),
-        makeWord('marzo', '3° mese (primavera)', 'March', '🌱'),
-        makeWord('aprile', '4° mese (fiori)', 'April', '🌷'),
+        makeWord('marzo', '3° mese (primavera)', '3rd month (spring begins)', '🌱'),
+        makeWord('aprile', '4° mese (fiori)', '4th month (spring showers)', '🌷'),
         makeWord('maggio', '5° mese (rose)', 'May', '🌼'),
         makeWord('giugno', '6° mese (fine scuola)', 'June', '🍓'),
         makeWord('luglio', '7° mese (estate)', 'July', '🏖️'),
         makeWord('agosto', '8° mese (vacanze)', 'August', '🌻'),
-        makeWord('settembre', '9° mese (ritorno a scuola)', 'September', '🎒'),
+        makeWord('settembre', '9° mese (ritorno a scuola)', '9th month (back to school)', '🎒'),
         makeWord('ottobre', '10° mese (zucche)', 'October', '🎃'),
-        makeWord('novembre', '11° mese (foglie)', 'November', '🍂'),
-        makeWord('dicembre', '12° mese (Natale)', 'December', '🎄')
+        makeWord('novembre', '11° mese (foglie)', '11th month (autumn leaves)', '🍂'),
+        makeWord('dicembre', '12° mese (Natale)', '12th month (winter holidays)', '🎄')
       ]
     },
 
@@ -474,9 +474,9 @@
       accentColor: '#dc2626',
       defaultCount: 8,
       words: [
-        makeWord('dragon', 'drago', 'fire-breathing winged creature', '🐉'),
-        makeWord('puffin', 'pulcinella di mare', 'cute seabird with colourful beak', '🐧'),
-        makeWord('castle', 'castello', 'old stone fortress with towers', '🏰'),
+        makeWord('dragon', 'creatura magica che sputa fuoco', 'fire-breathing winged creature', '🐉'),
+        makeWord('puffin', 'pulcinella di mare', 'cute seabird with colourful beak', '🐦'),
+        makeWord('castle', 'fortezza antica con le torri', 'old stone fortress with towers', '🏰'),
         makeWord('sword', 'spada', 'knight’s shiny blade', '⚔️'),
         makeWord('knight', 'cavaliere', 'armoured hero on horseback', '🛡️'),
         makeWord('forest', 'bosco fitto', 'dense woodland full of tall trees', '🌲'),
@@ -487,9 +487,9 @@
         makeWord('compass', 'bussola', 'tool that always points north', '🧭'),
         makeWord('lantern', 'lampada da viaggio', 'bright lamp carried in the dark', '🏮'),
         makeWord('backpack', 'zaino', 'bag worn on both shoulders', '🎒'),
-        makeWord('mountain', 'montagna', 'very high snowy peak', '⛰️'),
-        makeWord('bicycle', 'bicicletta', 'two-wheeled vehicle with pedals', '🚲'),
-        makeWord('mystery', 'mistero', 'secret puzzle waiting to be solved', '🔎')
+        makeWord('mountain', 'cima altissima con la neve', 'very high snowy peak', '⛰️'),
+        makeWord('bicycle', 'mezzo a due ruote con i pedali', 'two-wheeled vehicle with pedals', '🚲'),
+        makeWord('mystery', 'enigma da risolvere', 'secret puzzle waiting to be solved', '🔎')
       ]
     },
     {
@@ -514,16 +514,16 @@
         makeWord('Sunday', 'domenica', '7th day of the week', '☀️'),
         makeWord('January', 'gennaio', '1st month of the year', '⛄'),
         makeWord('February', 'febbraio', '2nd month (shortest)', '❄️'),
-        makeWord('March', 'marzo', '3rd month (spring begins)', '🌱'),
+        makeWord('March', '3° mese (primavera)', '3rd month (spring begins)', '🌱'),
         makeWord('April', '4° mese (primavera)', '4th month (spring showers)', '🌷'),
         makeWord('May', 'maggio', '5th month (flowers)', '🌼'),
         makeWord('June', 'giugno', '6th month (summer starts)', '🍓'),
         makeWord('July', 'luglio', '7th month (warm summer)', '🏖️'),
         makeWord('August', 'agosto', '8th month (summer holidays)', '🌻'),
-        makeWord('September', 'settembre', '9th month (back to school)', '🎒'),
+        makeWord('September', '9° mese (ritorno a scuola)', '9th month (back to school)', '🎒'),
         makeWord('October', 'ottobre', '10th month (pumpkins)', '🎃'),
-        makeWord('November', 'novembre', '11th month (autumn leaves)', '🍂'),
-        makeWord('December', 'dicembre', '12th month (winter holidays)', '🎄')
+        makeWord('November', '11° mese (foglie)', '11th month (autumn leaves)', '🍂'),
+        makeWord('December', '12° mese (Natale)', '12th month (winter holidays)', '🎄')
       ]
     }
   ];
@@ -610,6 +610,19 @@
     return PACKS.find((p) => p.id === id) || PACKS.find((p) => p.id === 'fr-jours-mois') || PACKS[0];
   }
 
+  // C-18: the matcher compares strings only, so ROT inside BROT (or REIS inside KREIS, MAGGIO inside
+  // FORMAGGIO, also reversed) would count as a find on the wrong cells. Never put both in one grid.
+  function overlapsPicked(candidateWord, pickedWords) {
+    const rev = candidateWord.split('').reverse().join('');
+    for (const w of pickedWords) {
+      if (w === candidateWord) return true;
+      if (w.includes(candidateWord) || w.includes(rev)) return true;
+      const wRev = w.split('').reverse().join('');
+      if (candidateWord.includes(w) || candidateWord.includes(wRev)) return true;
+    }
+    return false;
+  }
+
   function pickWordsForGrid(packId, options = {}) {
     const pack = getPackById(packId);
     const maxLength = Number(options.maxLength) || 10;
@@ -639,7 +652,7 @@
           if (picked.length >= targetCount) break;
           while (bucket.length > 0) {
             const candidate = bucket.pop();
-            if (!seen.has(candidate.word)) {
+            if (!seen.has(candidate.word) && !overlapsPicked(candidate.word, picked.map((p) => p.word))) {
               seen.add(candidate.word);
               picked.push(candidate);
               progressed = true;
@@ -655,7 +668,12 @@
 
     const eligible = pack.words.filter((w) => w.word.length <= maxLength);
     const targetCount = Math.min(Number(options.count) || pack.defaultCount || 8, eligible.length);
-    return shuffleWithRng(eligible, rng).slice(0, targetCount);
+    const out = [];
+    for (const w of shuffleWithRng(eligible, rng)) {
+      if (out.length >= targetCount) break;
+      if (!overlapsPicked(w.word, out.map((p) => p.word))) out.push(w);
+    }
+    return out;
   }
 
   function getAudioEntriesByLang(lang) {

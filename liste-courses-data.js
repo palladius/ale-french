@@ -46,14 +46,36 @@
       if (i === full.length - 1 && full.length - start > 4) continue;
       indices.push(i);
     }
+    let picked;
     if (indices.length < 2) {
       const all = [];
       for (let i = 0; i < full.length; i++) {
         if (full[i] !== ' ' && full[i] !== "'") all.push(i);
       }
-      return all.slice(-2);
+      picked = all.slice(-2);
+    } else {
+      picked = indices.slice(0, 5);
     }
-    return indices.slice(0, 5);
+    // C-05: an accent / umlaut / ß is the hard part of the word, so it must ALWAYS be one of the blanks
+    // (otherwise "lunedì" became "l____ì" and the "Accenti" category never tested the accent).
+    const accentIdx = [];
+    for (let i = start; i < full.length; i++) {
+      if (/[^\x00-\x7f]/.test(full[i])) accentIdx.push(i);
+    }
+    if (accentIdx.length && !accentIdx.some((i) => picked.includes(i))) {
+      const target = accentIdx[0];
+      // keep the blanks contiguous: drop the blank farthest from the accent, then add the accent
+      if (picked.length >= 5) {
+        let far = 0;
+        for (let k = 1; k < picked.length; k++) {
+          if (Math.abs(picked[k] - target) > Math.abs(picked[far] - target)) far = k;
+        }
+        picked.splice(far, 1);
+      }
+      picked.push(target);
+      picked.sort((a, b) => a - b);
+    }
+    return picked;
   }
 
   const LANG_CONFIGS = {
@@ -122,7 +144,7 @@
   const RAW_FR = [
     // === 1. La Liste des Courses (16 items — includes ALL 6 exact homework gaps!) ===
     { full: 'le poulet', article: 'le', word: 'poulet', it: 'il pollo', en: 'the chicken', emoji: '🍗', category: 'courses', missingIndices: [4, 5, 6] },
-    { full: 'les frites', article: 'les', word: 'frites', it: 'le patatine fritte', en: 'french fries / chips', emoji: '🍟', category: 'courses', missingIndices: [4, 5, 6, 7] },
+    { full: 'les frites', article: 'les', word: 'frites', it: 'bastoncini di patate dorati', en: 'crispy golden potato sticks', emoji: '🍟', category: 'courses', missingIndices: [4, 5, 6, 7] },
     { full: 'la fraise', article: 'la', word: 'fraise', it: 'la fragola', en: 'the strawberry', emoji: '🍓', category: 'courses', missingIndices: [1, 5, 6, 8] },
     { full: 'la pomme de terre', article: 'la', word: 'pomme de terre', it: 'la patata', en: 'the potato', emoji: '🥔', category: 'courses', missingIndices: [4, 5, 6, 13, 14, 15, 16] },
     { full: 'le steak', article: 'le', word: 'steak', it: 'la bistecca', en: 'grilled beef cutlet', emoji: '🥩', category: 'courses', missingIndices: [3, 4, 5] },
@@ -142,31 +164,31 @@
     { full: 'le chat', article: 'le', word: 'chat', it: 'il gatto', en: 'the purring cat', emoji: '🐱', category: 'animaux', missingIndices: [4, 5] },
     { full: 'le chien', article: 'le', word: 'chien', it: 'il cane', en: 'the barking dog', emoji: '🐶', category: 'animaux' },
     { full: 'le lapin', article: 'le', word: 'lapin', it: 'il coniglio', en: 'the hopping rabbit', emoji: '🐰', category: 'animaux' },
-    { full: 'la tortue', article: 'la', word: 'tortue', it: 'la tartaruga', en: 'the slow turtle', emoji: '🐢', category: 'animaux' },
+    { full: 'la tortue', article: 'la', word: 'tortue', it: 'la tartaruga', en: 'slow shelled reptile', emoji: '🐢', category: 'animaux' },
     { full: 'le cheval', article: 'le', word: 'cheval', it: 'il cavallo', en: 'the galloping horse', emoji: '🐴', category: 'animaux' },
     { full: "l'oiseau", article: "l'", word: 'oiseau', it: "l'uccello", en: 'the singing bird', emoji: '🐦', category: 'animaux' },
     { full: 'le renard', article: 'le', word: 'renard', it: 'la volpe', en: 'the clever fox', emoji: '🦊', category: 'animaux' },
-    { full: 'le lion', article: 'le', word: 'lion', it: 'il leone', en: 'king of the savannah', emoji: '🦁', category: 'animaux', missingIndices: [4, 5] },
+    { full: 'le lion', article: 'le', word: 'lion', it: 're della savana', en: 'king of the savannah', emoji: '🦁', category: 'animaux', missingIndices: [4, 5] },
 
     // === 3. À l'École (8 items) ===
     { full: 'le crayon', article: 'le', word: 'crayon', it: 'la matita', en: 'the wooden pencil', emoji: '✏️', category: 'ecole' },
     { full: 'le cahier', article: 'le', word: 'cahier', it: 'il quaderno', en: 'the exercise notebook', emoji: '📓', category: 'ecole' },
-    { full: 'la gomme', article: 'la', word: 'gomme', it: 'la gomma da cancellare', en: 'the pencil eraser', emoji: '🧽', category: 'ecole' },
+    { full: 'la gomme', article: 'la', word: 'gomme', it: 'cancella i segni della matita', en: 'the pencil eraser', emoji: '🧽', category: 'ecole' },
     { full: 'le cartable', article: 'le', word: 'cartable', it: 'lo zaino', en: 'the school backpack', emoji: '🎒', category: 'ecole' },
     { full: 'la règle', article: 'la', word: 'règle', it: 'il righello', en: 'the measuring ruler', emoji: '📏', category: 'ecole' },
-    { full: 'le tableau', article: 'le', word: 'tableau', it: 'la lavagna', en: 'the classroom blackboard', emoji: '🏫', category: 'ecole' },
-    { full: 'la chaise', article: 'la', word: 'chaise', it: 'la sedia', en: 'the wooden chair', emoji: '🪑', category: 'ecole' },
-    { full: 'le livre', article: 'le', word: 'livre', it: 'il libro', en: 'the story book', emoji: '📖', category: 'ecole' },
+    { full: 'le tableau', article: 'le', word: 'tableau', it: 'la lavagna', en: 'the classroom blackboard', emoji: '🧑‍🏫', category: 'ecole' },
+    { full: 'la chaise', article: 'la', word: 'chaise', it: 'la sedia', en: 'seat with four legs', emoji: '🪑', category: 'ecole' },
+    { full: 'le livre', article: 'le', word: 'livre', it: 'pagine piene di storie', en: 'the story book', emoji: '📖', category: 'ecole' },
 
     // === 4. Jours & Mois (8 items) ===
-    { full: 'lundi', article: '', word: 'lundi', it: 'lunedì', en: 'Monday', emoji: '📅', category: 'jours-mois' },
-    { full: 'mardi', article: '', word: 'mardi', it: 'martedì', en: 'Tuesday', emoji: '📅', category: 'jours-mois' },
-    { full: 'mercredi', article: '', word: 'mercredi', it: 'mercoledì', en: 'Wednesday', emoji: '📅', category: 'jours-mois' },
-    { full: 'vendredi', article: '', word: 'vendredi', it: 'venerdì', en: 'Friday', emoji: '📅', category: 'jours-mois' },
+    { full: 'lundi', article: '', word: 'lundi', it: '1° giorno della settimana', en: 'Monday', emoji: '📅', category: 'jours-mois' },
+    { full: 'mardi', article: '', word: 'mardi', it: '2° giorno della settimana', en: 'Tuesday', emoji: '📅', category: 'jours-mois' },
+    { full: 'mercredi', article: '', word: 'mercredi', it: '3° giorno della settimana', en: 'Wednesday', emoji: '📅', category: 'jours-mois' },
+    { full: 'vendredi', article: '', word: 'vendredi', it: '5° giorno della settimana', en: 'Friday', emoji: '📅', category: 'jours-mois' },
     { full: 'dimanche', article: '', word: 'dimanche', it: 'domenica', en: 'Sunday', emoji: '☀️', category: 'jours-mois' },
     { full: 'janvier', article: '', word: 'janvier', it: 'gennaio', en: 'January', emoji: '❄️', category: 'jours-mois' },
     { full: 'juillet', article: '', word: 'juillet', it: 'luglio', en: 'July', emoji: '🏖️', category: 'jours-mois' },
-    { full: 'octobre', article: '', word: 'octobre', it: 'ottobre', en: 'October', emoji: '🍂', category: 'jours-mois' }
+    { full: 'octobre', article: '', word: 'octobre', it: '10° mese (zucche)', en: '10th month (pumpkins)', emoji: '🍂', category: 'jours-mois' }
   ];
 
   const RAW_DE = [
@@ -178,7 +200,7 @@
     { full: 'die Kartoffel', article: 'die', word: 'Kartoffel', it: 'la patata', en: 'the potato', emoji: '🥔', category: 'essen' },
     { full: 'der Kuchen', article: 'der', word: 'Kuchen', it: 'la torta', en: 'the sweet cake', emoji: '🎂', category: 'essen' },
     // Tiere (6)
-    { full: 'der Löwe', article: 'der', word: 'Löwe', it: 'il leone', en: 'the wild lion', emoji: '🦁', category: 'tiere' },
+    { full: 'der Löwe', article: 'der', word: 'Löwe', it: 're della savana', en: 'the wild lion', emoji: '🦁', category: 'tiere' },
     { full: 'die Katze', article: 'die', word: 'Katze', it: 'il gatto', en: 'the purring cat', emoji: '🐱', category: 'tiere' },
     { full: 'der Hund', article: 'der', word: 'Hund', it: 'il cane', en: 'the friendly dog', emoji: '🐶', category: 'tiere' },
     { full: 'die Schildkröte', article: 'die', word: 'Schildkröte', it: 'la tartaruga', en: 'the slow turtle', emoji: '🐢', category: 'tiere' },
@@ -192,7 +214,7 @@
     { full: 'das Buch', article: 'das', word: 'Buch', it: 'il libro', en: 'the story book', emoji: '📖', category: 'schule' },
     { full: 'die Schere', article: 'die', word: 'Schere', it: 'le forbici', en: 'the paper scissors', emoji: '✂️', category: 'schule' },
     // Tage & Natur (6)
-    { full: 'Montag', article: '', word: 'Montag', it: 'lunedì', en: 'Monday', emoji: '📅', category: 'tage' },
+    { full: 'Montag', article: '', word: 'Montag', it: 'lunedì', en: '1st day of the week', emoji: '📅', category: 'tage' },
     { full: 'Dienstag', article: '', word: 'Dienstag', it: 'martedì', en: 'Tuesday', emoji: '📅', category: 'tage' },
     { full: 'Mittwoch', article: '', word: 'Mittwoch', it: 'mercoledì', en: 'Wednesday', emoji: '📅', category: 'tage' },
     { full: 'Freitag', article: '', word: 'Freitag', it: 'venerdì', en: 'Friday', emoji: '📅', category: 'tage' },
@@ -203,7 +225,7 @@
   const RAW_IT = [
     // Doppie (6)
     { full: 'la farfalla', article: 'la', word: 'farfalla', it: 'insetto colorato con ali', en: 'the colorful butterfly', emoji: '🦋', category: 'doppie' },
-    { full: 'il cappello', article: 'il', word: 'cappello', it: 'si mette in testa', en: 'the sun hat', emoji: '🎩', category: 'doppie' },
+    { full: 'il cappello', article: 'il', word: 'cappello', it: 'si mette in testa', en: 'the top hat', emoji: '🎩', category: 'doppie' },
     { full: 'il cavallo', article: 'il', word: 'cavallo', it: 'animale che galoppa', en: 'the galloping horse', emoji: '🐴', category: 'doppie' },
     { full: 'la stella', article: 'la', word: 'stella', it: 'brilla nel cielo di notte', en: 'the shining star', emoji: '⭐', category: 'doppie' },
     { full: 'il gatto', article: 'il', word: 'gatto', it: 'animale che fa miao', en: 'the purring cat', emoji: '🐱', category: 'doppie' },
@@ -214,11 +236,11 @@
     { full: 'mercoledì', article: '', word: 'mercoledì', it: 'giorno a metà settimana', en: 'Wednesday', emoji: '📅', category: 'accenti' },
     { full: 'giovedì', article: '', word: 'giovedì', it: 'quarto giorno della settimana', en: 'Thursday', emoji: '📅', category: 'accenti' },
     { full: 'venerdì', article: '', word: 'venerdì', it: 'ultimo giorno di scuola', en: 'Friday', emoji: '📅', category: 'accenti' },
-    { full: 'la città', article: 'la', word: 'città', it: 'grande centro abitato', en: 'the big city', emoji: '🏙️', category: 'accenti' },
+    { full: 'la città', article: 'la', word: 'città', it: 'grande centro abitato', en: 'big town full of houses', emoji: '🏙️', category: 'accenti' },
     // Suoni GN/GL/SC/CH (6)
     { full: 'la foglia', article: 'la', word: 'foglia', it: 'cresce sui rami degli alberi', en: 'the green tree leaf', emoji: '🍃', category: 'suoni' },
     { full: 'il coniglio', article: 'il', word: 'coniglio', it: 'animale con orecchie lunghe', en: 'the fluffy rabbit', emoji: '🐰', category: 'suoni' },
-    { full: 'la montagna', article: 'la', word: 'montagna', it: 'cima molto alta con la neve', en: 'the tall mountain', emoji: '🏔️', category: 'suoni' },
+    { full: 'la montagna', article: 'la', word: 'montagna', it: 'cima molto alta con la neve', en: 'very high snowy peak', emoji: '🏔️', category: 'suoni' },
     { full: 'il pesce', article: 'il', word: 'pesce', it: 'nuota nel mare', en: 'the swimming fish', emoji: '🐟', category: 'suoni' },
     { full: 'la chiave', article: 'la', word: 'chiave', it: 'apre la porta di casa', en: 'the golden key', emoji: '🔑', category: 'suoni' },
     { full: 'lo scoiattolo', article: 'lo', word: 'scoiattolo', it: 'mangia noci sugli alberi', en: 'the bushy squirrel', emoji: '🐿️', category: 'suoni' },
@@ -236,16 +258,16 @@
     { full: 'butterfly', article: '', word: 'butterfly', it: 'la farfalla', en: 'colorful winged insect', emoji: '🦋', category: 'animals' },
     { full: 'squirrel', article: '', word: 'squirrel', it: 'lo scoiattolo', en: 'nut-eating forest rodent', emoji: '🐿️', category: 'animals' },
     { full: 'hedgehog', article: '', word: 'hedgehog', it: 'il riccio', en: 'spiky little mammal', emoji: '🦔', category: 'animals' },
-    { full: 'elephant', article: '', word: 'elephant', it: "l'elefante", en: 'giant grey trunk mammal', emoji: '🐘', category: 'animals' },
+    { full: 'elephant', article: '', word: 'elephant', it: 'grande animale grigio con la proboscide', en: 'giant grey trunk mammal', emoji: '🐘', category: 'animals' },
     { full: 'dolphin', article: '', word: 'dolphin', it: 'il delfino', en: 'clever ocean swimmer', emoji: '🐬', category: 'animals' },
     { full: 'turtle', article: '', word: 'turtle', it: 'la tartaruga', en: 'slow shelled reptile', emoji: '🐢', category: 'animals' },
     // Food (6)
     { full: 'strawberry', article: '', word: 'strawberry', it: 'la fragola', en: 'sweet red summer berry', emoji: '🍓', category: 'food' },
-    { full: 'chocolate', article: '', word: 'chocolate', it: 'la cioccolata', en: 'sweet brown cocoa bar', emoji: '🍫', category: 'food' },
+    { full: 'chocolate', article: '', word: 'chocolate', it: 'dolce marrone al cacao', en: 'sweet brown cocoa bar', emoji: '🍫', category: 'food' },
     { full: 'breakfast', article: '', word: 'breakfast', it: 'la colazione', en: 'first morning meal', emoji: '🥐', category: 'food' },
     { full: 'sandwich', article: '', word: 'sandwich', it: 'il panino', en: 'bread with tasty filling', emoji: '🥪', category: 'food' },
     { full: 'cheese', article: '', word: 'cheese', it: 'il formaggio', en: 'yellow dairy slice', emoji: '🧀', category: 'food' },
-    { full: 'biscuit', article: '', word: 'biscuit', it: 'il biscotto', en: 'crunchy sweet treat', emoji: '🍪', category: 'food' },
+    { full: 'biscuit', article: '', word: 'biscuit', it: 'dolcetto croccante', en: 'crunchy sweet treat', emoji: '🍪', category: 'food' },
     // School (6)
     { full: 'backpack', article: '', word: 'backpack', it: 'lo zaino', en: 'bag worn on shoulders', emoji: '🎒', category: 'school' },
     { full: 'notebook', article: '', word: 'notebook', it: 'il quaderno', en: 'lined pages for writing', emoji: '📓', category: 'school' },
@@ -257,7 +279,7 @@
     { full: 'Wednesday', article: '', word: 'Wednesday', it: 'mercoledì', en: 'middle day of the week', emoji: '📅', category: 'days' },
     { full: 'Thursday', article: '', word: 'Thursday', it: 'giovedì', en: 'day before Friday', emoji: '📅', category: 'days' },
     { full: 'February', article: '', word: 'February', it: 'febbraio', en: 'shortest winter month', emoji: '❄️', category: 'days' },
-    { full: 'mountain', article: '', word: 'mountain', it: 'la montagna', en: 'very high snowy peak', emoji: '🏔️', category: 'days' },
+    { full: 'mountain', article: '', word: 'mountain', it: 'cima altissima con la neve', en: 'very high snowy peak', emoji: '🏔️', category: 'days' },
     { full: 'rainbow', article: '', word: 'rainbow', it: "l'arcobaleno", en: 'seven colorful sky stripes', emoji: '🌈', category: 'days' },
     { full: 'sunflower', article: '', word: 'sunflower', it: 'il girasole', en: 'tall bright yellow bloom', emoji: '🌻', category: 'days' }
   ];

@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css?v=5">
-  <script type="module" src="src/puffin-login.js?v=4"></script>
-  <script src="src/device-mode.js?v=1"></script>
-  <script src="src/lang-hint.js?v=1"></script>
-  <script src="src/puffin-header.js?v=5"></script>
-  <script src="src/puffin-footer.js?v=2"></script>
+  <link rel="stylesheet" href="profile-switcher.css?v=6e58c252">
+  <script type="module" src="src/puffin-login.js?v=55cddf15"></script>
+  <script src="src/device-mode.js?v=23c714ec"></script>
+  <script src="src/lang-hint.js?v=a23af480"></script>
+  <script src="src/puffin-header.js?v=de9d7be9"></script>
+  <script src="src/puffin-footer.js?v=dccded04"></script>
   <style>
     :root {
       --bg-top: #eef6ff;
@@ -733,11 +733,13 @@
 
   <puffin-footer lang="fr"></puffin-footer>
 
-  <script src="audio-player.js"></script>
-  <script src="telemetry.js"></script>
-  <script src="profile-switcher.js?v=3"></script>
-  <script src="mots-caches-data.js"></script>
-  <script src="mots-caches-engine.js"></script>
+  <script src="audio-player.js?v=e6282ede"></script>
+  <script src="telemetry.js?v=f41b3e5e"></script>
+  <script src="profile-switcher.js?v=da452df5"></script>
+  <script src="mots-caches-data.js?v=900e3eaa"></script>
+  <script src="mots-caches-engine.js?v=2a7223fa"></script>
+  <script src="src/game-utils.js?v=5acafa31"></script>
+  <script src="src/exam-kit.js?v=12023427"></script>
   <script>
     (function () {
       const DATA = window.MOTS_CACHES_DATA;
@@ -911,6 +913,7 @@
         wrongDrags: 0,
         lastAudioUrl: null,
         timerHandle: null,
+        victoryTimer: null,
         startedAtMs: Date.now(),
         exam: makeFreshExamState(),
         // Pointer drag & tap-fallback state
@@ -1330,15 +1333,11 @@
 
         if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
           try {
-            const curUser = (typeof window.PuffinLogin.getCurrentUser === 'function' && window.PuffinLogin.getCurrentUser()) || null;
-            const userStr = typeof curUser === 'string'
-              ? curUser
-              : String((curUser && (curUser.guest_name || curUser.username || curUser.name || curUser.id)) || '');
-            const isBot = Boolean(
-              (curUser && typeof curUser === 'object' && curUser.role === 'bot')
-              || /bot/i.test(userStr)
-            );
-            const res = window.PuffinLogin.submitScore({
+            // UX-03 / T15: resolved player + explicit bot flag only (never inferred from the name).
+            const KIT = window.SlinguazzoExamKit;
+            const who = KIT ? KIT.playerPayloadFields() : { extra: { is_bot: false } };
+            const isBot = who.extra.is_bot;
+            const payload = ({
               appId: 'ale-french',
               score: state.exam.points,
               mode: gameMode,
@@ -1360,6 +1359,9 @@
                 right_answers: Array.from(state.found)
               }
             });
+            if (who.player_id) payload.player_id = who.player_id;
+            if (who.guest_name) payload.guest_name = who.guest_name;
+            const res = window.PuffinLogin.submitScore(payload);
             if (res && typeof res.then === 'function') {
               res.then((data) => {
                 const sid = data && (data.id || data.score_id || data.scoreId || (data.score && data.score.id));
@@ -1374,6 +1376,9 @@
       }
 
       function showVictory() {
+        state.victoryTimer = null;
+        // LOG-04: a stale timer must never show victory (or submit) for a fresh, unsolved grid.
+        if (!state.placements.length || state.found.size !== state.placements.length) return;
         if (state.timerHandle) {
           clearInterval(state.timerHandle);
           state.timerHandle = null;
@@ -1396,9 +1401,10 @@
 
         const statsHtml = [
           `<span class="mc-stat-chip">${copy.wordsLabel(total)}</span>`,
-          `<span class="mc-stat-chip">⏱️ ${formatTimer(elapsedSec)}</span>`,
-          `<span class="mc-stat-chip">${medal}</span>`
+          `<span class="mc-stat-chip">⏱️ ${formatTimer(elapsedSec)}</span>`
         ];
+        // UX-09: medals belong to the exam only.
+        if (state.mode === 'exam') statsHtml.push(`<span class="mc-stat-chip">${medal}</span>`);
         if (state.mode === 'exam') {
           statsHtml.unshift(`<span class="mc-stat-chip">${copy.pointsLabel(state.exam.points)}</span>`);
         }
@@ -1446,7 +1452,11 @@
           }
 
           if (state.found.size === state.placements.length) {
-            setTimeout(showVictory, 350);
+            // LOG-04: submit NOW (synchronously), only delay the celebration UI; keep the handle
+            // so starting a new grid cancels it.
+            submitExamScore();
+            if (state.victoryTimer) clearTimeout(state.victoryTimer);
+            state.victoryTimer = setTimeout(showVictory, 350);
           }
         } else {
           state.wrongDrags++;
@@ -1560,6 +1570,10 @@
       }
 
       function startNewGame() {
+        if (state.victoryTimer) {
+          clearTimeout(state.victoryTimer);
+          state.victoryTimer = null;
+        }
         if (state.timerHandle) {
           clearInterval(state.timerHandle);
           state.timerHandle = null;

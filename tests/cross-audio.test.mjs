@@ -93,7 +93,7 @@ test('2. Generator script scripts/generate-cross-tts.mjs strictly follows GEMINI
     assert.ok(src.includes(locale), `Must define native style for ${locale}`);
   }
   assert.match(src, /Created with gemini-3\.8-flash-tts/, 'Must embed ID3 metadata');
-  assert.match(src, /hasGeminiMetadata/, 'Must skip existing valid MP3s idempotently');
+  assert.match(src, /isUpToDateGeminiClip\(/, 'Must skip existing valid MP3s idempotently');
 });
 
 test('3. 100% of cross-pollination words/sentences (FR/DE/IT/EN) have static gemini-3.8-flash-tts MP3s + ID3 + manifest.json', () => {

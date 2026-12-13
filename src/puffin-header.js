@@ -56,7 +56,47 @@
     `;
   }
 
-  function buildNavTabsHTML(lang, activePage, mode) {
+  // UX-17: nav labels in both reading languages (data-label-it / data-label-en) so the header can relabel in place.
+  const NAV_LABEL_EN = {
+    'Home': 'Home', 'Coniugazioni': 'Conjugations', 'Coniug.': 'Conjug.', 'Flashcards': 'Flashcards',
+    'Griglia 4x4': '4x4 Grid', 'Griglia': 'Grid', 'Quiz Ale': 'Ale Quiz', 'Quiz': 'Quiz',
+    'Spazio Seby': 'Seby Space', 'Seby': 'Seby', 'Esplora': 'Explore', 'der/die/das': 'der/die/das',
+    'Categorie': 'Categories', 'Plurali': 'Plurals', 'Laute': 'Sounds', 'Tastiera': 'Keyboard',
+    'Verbi IT': 'IT Verbs', 'Articoli IT': 'IT Articles', 'Verbi': 'Verbs', 'Articoli': 'Articles',
+    "There · They're · Their": "There · They're · Their"
+  };
+  function navLabel(it, uiLang) {
+    return uiLang === 'en' ? (NAV_LABEL_EN[it] || it) : it;
+  }
+  function escAttr(v) {
+    return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  }
+
+  // One nav tab (anchor or in-page button). Keyboard-only tabs carry data-requires-keyboard and are `hidden`
+  // when the device has no physical keyboard (UX-06); the CSS rule `.nav-tab[hidden]` really hides them.
+  function navTabHTML(t, opts) {
+    const ui = opts.uiLang === 'en' ? 'en' : 'it';
+    const cls = ['nav-tab'];
+    if (t.isHome) cls.push('nav-tab-home');
+    if (t.active) cls.push('active');
+    if (t.extraClass) cls.push(t.extraClass);
+    const attrs = [`class="${cls.join(' ')}"`, `data-label-it="${escAttr(t.label)}"`, `data-label-en="${escAttr(NAV_LABEL_EN[t.label] || t.label)}"`];
+    if (t.kbd) {
+      attrs.push('data-requires-keyboard="1"');
+      if (opts.keyboard === false) attrs.push('hidden');
+    }
+    if (t.isHome) attrs.push('aria-label="Home"', 'title="Home"');
+    const span = t.isHome ? `<span class="home-label">${navLabel(t.label, ui)}</span>` : `<span>${navLabel(t.label, ui)}</span>`;
+    if (t.href) return `<a href="${t.href}" ${attrs.join(' ')}>${t.icon}${span}</a>`;
+    const data = Object.entries(t.data || {}).map(([k, v]) => `data-${k}="${escAttr(v)}"`).join(' ');
+    return `<button type="button" ${attrs.join(' ')} ${data}>${t.icon}${span}</button>`;
+  }
+
+  function buildNavTabsHTML(lang, activePage, mode, opts = {}) {
+    const o = { keyboard: opts.keyboard !== false, uiLang: opts.uiLang === 'en' ? 'en' : 'it' };
+    const render = (id, items) => `<div class="nav-tabs" id="${id}">${items.map((t) => navTabHTML(t, o)).join('')}</div>`;
+    const home = (lg) => ({ href: `index.html?lang=${lg}`, label: 'Home', icon: ICONS.home, isHome: true });
+
     if (mode === 'hero') {
       const heroLinks = {
         fr: [
@@ -72,7 +112,7 @@
           { href: 'german.html?level=2', label: 'Categorie', icon: ICONS.categories },
           { href: 'german.html?level=3', label: 'Plurali', icon: ICONS.plurals },
           { href: 'german.html?level=4', label: 'Laute', icon: ICONS.sounds },
-          { href: 'german.html?level=5', label: 'Tastiera', icon: ICONS.keyboard }
+          { href: 'german.html?level=5', label: 'Tastiera', icon: ICONS.keyboard, kbd: true }
         ],
         it: [
           { href: 'italian.html?tab=verbs', label: 'Verbi IT', icon: ICONS.verbes },
@@ -82,54 +122,38 @@
           { href: 'english.html', label: "There · They're · Their", icon: ICONS.verbes }
         ]
       };
-      const items = heroLinks[lang] || heroLinks.fr;
-      return `<div class="nav-tabs" id="homeNavTabs">${items.map((t) => `<a class="nav-tab" href="${t.href}">${t.icon}<span>${t.label}</span></a>`).join('')}</div>`;
+      return render('homeNavTabs', heroLinks[lang] || heroLinks.fr);
     }
 
     if (lang === 'de') {
-      if (activePage === 'german-p3.html') {
-        return `
-          <div class="nav-tabs" id="germanNavTabs">
-            <a href="index.html?lang=de" class="nav-tab nav-tab-home" aria-label="Home" title="Home">${ICONS.home}<span class="home-label">Home</span></a>
-            <a href="german.html?level=0" class="nav-tab">${ICONS.explore}<span>Esplora</span></a>
-            <a href="german.html?level=1" class="nav-tab">${ICONS.articles}<span>der/die/das</span></a>
-            <a href="german.html?level=2" class="nav-tab">${ICONS.categories}<span>Categorie</span></a>
-            <a href="german.html?level=3" class="nav-tab">${ICONS.plurals}<span>Plurali</span></a>
-            <a href="german.html?level=4" class="nav-tab">${ICONS.sounds}<span>Laute</span></a>
-            <a href="german.html?level=5" class="nav-tab">${ICONS.keyboard}<span>Tastiera</span></a>
-          </div>
-        `;
-      }
-      return `
-        <div class="nav-tabs" id="germanNavTabs">
-          <a href="index.html?lang=de" class="nav-tab nav-tab-home" aria-label="Home" title="Home">${ICONS.home}<span class="home-label">Home</span></a>
-          <button type="button" class="nav-tab active" data-nav-level="0">${ICONS.explore}<span>Esplora</span></button>
-          <button type="button" class="nav-tab" data-nav-level="1">${ICONS.articles}<span>der/die/das</span></button>
-          <button type="button" class="nav-tab" data-nav-level="2">${ICONS.categories}<span>Categorie</span></button>
-          <button type="button" class="nav-tab" data-nav-level="3">${ICONS.plurals}<span>Plurali</span></button>
-          <button type="button" class="nav-tab" data-nav-level="4">${ICONS.sounds}<span>Laute</span></button>
-          <button type="button" class="nav-tab" data-nav-level="5">${ICONS.keyboard}<span>Tastiera</span></button>
-        </div>
-      `;
+      const levels = [
+        { lvl: '0', label: 'Esplora', icon: ICONS.explore },
+        { lvl: '1', label: 'der/die/das', icon: ICONS.articles },
+        { lvl: '2', label: 'Categorie', icon: ICONS.categories },
+        { lvl: '3', label: 'Plurali', icon: ICONS.plurals },
+        { lvl: '4', label: 'Laute', icon: ICONS.sounds },
+        { lvl: '5', label: 'Tastiera', icon: ICONS.keyboard, kbd: true }
+      ];
+      // UX-05: in-page level buttons only exist on german.html; every other DE page gets real links.
+      const onGerman = activePage === 'german.html';
+      return render('germanNavTabs', [home('de'), ...levels.map((l, idx) => (onGerman
+        ? { label: l.label, icon: l.icon, kbd: l.kbd, active: idx === 0, data: { 'nav-level': l.lvl } }
+        : { href: `german.html?level=${l.lvl}`, label: l.label, icon: l.icon, kbd: l.kbd }))]);
     }
 
     if (lang === 'it') {
-      return `
-        <div class="nav-tabs" id="itNavTabs">
-          <a href="index.html?lang=it" class="nav-tab nav-tab-home" aria-label="Home" title="Home">${ICONS.home}<span class="home-label">Home</span></a>
-          <button type="button" class="nav-tab active" data-tab="verbs">${ICONS.verbes}<span>Verbi</span></button>
-          <button type="button" class="nav-tab" data-tab="articles">${ICONS.articles}<span>Articoli</span></button>
-        </div>
-      `;
+      const onItalian = activePage === 'italian.html';
+      const tabs = [
+        { tab: 'verbs', label: 'Verbi', icon: ICONS.verbes },
+        { tab: 'articles', label: 'Articoli', icon: ICONS.articles }
+      ];
+      return render('itNavTabs', [home('it'), ...tabs.map((t, idx) => (onItalian
+        ? { label: t.label, icon: t.icon, active: idx === 0, data: { tab: t.tab } }
+        : { href: `italian.html?tab=${t.tab}`, label: t.label, icon: t.icon }))]);
     }
 
     if (lang === 'en') {
-      return `
-        <div class="nav-tabs" id="enNavTabs">
-          <a href="index.html?lang=en" class="nav-tab nav-tab-home" aria-label="Home" title="Home">${ICONS.home}<span class="home-label">Home</span></a>
-          <a href="english.html" class="nav-tab active">${ICONS.verbes}<span>There · They're · Their</span></a>
-        </div>
-      `;
+      return render('enNavTabs', [home('en'), { href: 'english.html', label: "There · They're · Their", icon: ICONS.verbes, active: activePage === 'english.html' }]);
     }
 
     const frTabs = [
@@ -140,18 +164,7 @@
       { href: 'quiz.html', page: 'quiz.html', label: 'Quiz', icon: ICONS.quiz },
       { href: 'seby.html', page: 'seby.html', label: 'Seby', icon: ICONS.seby, extraClass: 'nav-tab-seby' }
     ];
-    return `
-      <div class="nav-tabs" id="frNavTabs">
-        ${frTabs.map((t) => {
-          const isActive = activePage === t.page ? ' active' : '';
-          const extra = t.extraClass ? ` ${t.extraClass}` : '';
-          if (t.isHome) {
-            return `<a href="${t.href}" class="nav-tab nav-tab-home${isActive}" aria-label="Home" title="Home">${t.icon}<span class="home-label">${t.label}</span></a>`;
-          }
-          return `<a href="${t.href}" class="nav-tab${isActive}${extra}">${t.icon}<span>${t.label}</span></a>`;
-        }).join('')}
-      </div>
-    `;
+    return render('frNavTabs', frTabs.map((t) => ({ ...t, active: activePage === t.page })));
   }
 
   function buildBreadcrumbsForPage(page, search) {
@@ -290,14 +303,26 @@
     return [];
   }
 
-  function buildBreadcrumbsHTML(page, search) {
+  // UX-17: breadcrumb labels follow the reading language too.
+  const CRUMB_LABEL_EN = {
+    'Esplora': 'Explore', 'Categorie': 'Categories', 'Plurali': 'Plurals', 'Laute': 'Sounds', 'Tastiera': 'Keyboard',
+    'Griglia 4x4': '4x4 Grid', 'Quiz Finale': 'Final Quiz', 'Spazio Seby (A1)': 'Seby Space (A1)',
+    'Verbi & Articoli': 'Verbs & Articles', 'Dashboard Genitori': 'Parents Dashboard', 'Nomen & Artikel': 'Nomen & Artikel',
+    'Contrari / Opposites': 'Opposites', 'Punteggiatura (. ? !)': 'Punctuation (. ? !)', 'Sillabe / Syllabes': 'Syllables'
+  };
+  function buildBreadcrumbsHTML(page, search, uiLang) {
     const crumbs = buildBreadcrumbsForPage(page, search);
     if (!crumbs.length) return '';
+    const en = uiLang === 'en';
+    const lab = (c) => {
+      const enLabel = CRUMB_LABEL_EN[c.label] || c.label;
+      return `<span data-label-it="${escAttr(c.label)}" data-label-en="${escAttr(enLabel)}">${en ? enLabel : c.label}</span>`;
+    };
     return `
-      <nav id="puffin-breadcrumbs" class="puffin-breadcrumbs" aria-label="Percorso di navigazione">
+      <nav id="puffin-breadcrumbs" class="puffin-breadcrumbs" aria-label="${en ? 'Breadcrumbs' : 'Percorso di navigazione'}">
         ${crumbs.map((c, idx) => {
           const sep = idx > 0 ? '<span class="crumb-sep">›</span>' : '';
-          return c.href ? `${sep}<a href="${c.href}">${c.label}</a>` : `${sep}<span class="crumb-current">${c.label}</span>`;
+          return c.href ? `${sep}<a href="${c.href}">${lab(c)}</a>` : `${sep}<span class="crumb-current">${lab(c)}</span>`;
         }).join('')}
       </nav>
     `;
@@ -313,10 +338,11 @@
     `;
   }
 
-  function buildHeaderHTML({ mode = 'subpage', lang = 'fr', page = '', search = '' } = {}) {
+  function buildHeaderHTML({ mode = 'subpage', lang = 'fr', page = '', search = '', settings = null } = {}) {
+    const s = settings || { keyboard: true, uiLang: 'it' };
     const sliderHtml = buildSliderHTML(lang);
     const mimicHtml = buildHeaderMimicHTML();
-    const navHtml = buildNavTabsHTML(lang, page, mode);
+    const navHtml = buildNavTabsHTML(lang, page, mode, s);
     const gearSvg = '<svg class="nav-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
     const loginHtml = `<puffin-login id="puffin-widget" app-id="ale-french" require-login="false" hide-utility-pill="true"></puffin-login><button type="button" id="puffin-settings-btn" class="puffin-gear-btn" title="Impostazioni / Settings" aria-label="Impostazioni">${gearSvg}</button>`;
 
@@ -355,7 +381,7 @@
       `;
     }
 
-    const crumbsHtml = buildBreadcrumbsHTML(page, search);
+    const crumbsHtml = buildBreadcrumbsHTML(page, search, s.uiLang);
     return `
       <header class="puffin-sub-header lang-${lang}" id="puffinMainHeader">
         <img class="hero-banner-bg" src="images/hub/puffin-lingua-wide-banner.jpg" alt="" onerror="this.src='images/hub/puffin-lingua-banner.jpg'">
@@ -383,6 +409,10 @@
     style.id = 'puffin-header-styles';
     style.textContent = `
       puffin-header { display: block; width: 100%; }
+      /* UX-06: keyboard-only / profile-hidden tabs must really disappear, beating the display:inline-flex !important rules below */
+      html body .nav-tab.nav-tab.nav-tab[hidden],
+      html body .nav-tab.nav-tab.nav-tab[style*="display: none"],
+      html body .nav-tab.nav-tab.nav-tab[style*="display:none"] { display: none !important; }
 
       header.puffin-sub-header {
         background: #0f172a !important;
@@ -890,7 +920,12 @@
       const raw = localStorage.getItem('puffin_settings_v1');
       if (raw) stored = JSON.parse(raw);
     } catch {}
-    const isTouch = typeof navigator !== 'undefined' && ((navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || /iPad|iPhone|Android/i.test(navigator.userAgent || ''));
+    // UX-10: same detection rules as src/device-mode.js (MacIntel+touch, iPad/iPhone/Android/Tablet UA, coarse pointer)
+    const isTouch = typeof navigator !== 'undefined' && (
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+      /iPad|iPhone|iPod|Android|Tablet/i.test(navigator.userAgent || '') ||
+      (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches)
+    );
     let keyboard = typeof stored?.keyboard === 'boolean' ? stored.keyboard : !isTouch;
     if (ipadUrl) keyboard = false;
     if (desktopUrl) keyboard = true;
@@ -988,6 +1023,29 @@
     });
   }
 
+  // Applies reading language + keyboard availability to an already-rendered header (no re-render).
+  // Also covers nav tabs injected later by pages (e.g. index.html #homeNavTabs) when they use data-label-*.
+  function applyHeaderSettings(root, settings) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    const s = settings || { keyboard: true, uiLang: 'it' };
+    const en = s.uiLang === 'en';
+    const scope = (typeof document !== 'undefined' && document) || root;
+    root.querySelectorAll('[data-label-it]').forEach((el) => {
+      const txt = en ? (el.getAttribute('data-label-en') || el.getAttribute('data-label-it')) : el.getAttribute('data-label-it');
+      const span = el.matches && el.matches('.nav-tab') ? el.querySelector('span') : el;
+      if (span) span.textContent = txt;
+    });
+    scope.querySelectorAll('.nav-tab[data-requires-keyboard]').forEach((el) => {
+      el.hidden = s.keyboard === false;
+    });
+    const crumbs = typeof document !== 'undefined' ? document.getElementById('puffin-breadcrumbs') : null;
+    if (crumbs && !root.contains(crumbs)) {
+      crumbs.querySelectorAll('[data-label-it]').forEach((el) => {
+        el.textContent = en ? (el.getAttribute('data-label-en') || el.getAttribute('data-label-it')) : el.getAttribute('data-label-it');
+      });
+    }
+  }
+
   function wireHeaderMimic(root) {
     const box = root.querySelector('.slinguazzo-header-mimic');
     if (!box) return;
@@ -1034,7 +1092,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { buildHeaderHTML, buildNavTabsHTML, buildBreadcrumbsForPage, detectLangFromLocation };
+    module.exports = { buildHeaderHTML, buildNavTabsHTML, buildBreadcrumbsForPage, detectLangFromLocation, readHeaderSettings, applyHeaderSettings };
   }
 
   if (typeof window !== 'undefined' && typeof HTMLElement !== 'undefined' && !customElements.get('puffin-header')) {
@@ -1054,7 +1112,7 @@
         const search = window.location.search || '';
         const lang = detectLangFromLocation(pathname, search, explicitLang);
 
-        this.innerHTML = buildHeaderHTML({ mode, lang, page, search });
+        this.innerHTML = buildHeaderHTML({ mode, lang, page, search, settings: readHeaderSettings() });
 
         if (extraNodes.length) {
           const actionsBox = this.querySelector('#puffinHeaderActions') || this.querySelector('.nav-actions');
@@ -1066,6 +1124,15 @@
         wireSlider(this);
         wireHeaderMimic(this);
         wireSettingsButton(this);
+
+        // UX-17 / UX-06: relabel + show/hide keyboard tabs IN PLACE (keeps page listeners on nav buttons intact)
+        this._onSettingsChanged = () => applyHeaderSettings(this, readHeaderSettings());
+        window.addEventListener('puffin-settings-changed', this._onSettingsChanged);
+        applyHeaderSettings(this, readHeaderSettings());
+      }
+
+      disconnectedCallback() {
+        if (this._onSettingsChanged) window.removeEventListener('puffin-settings-changed', this._onSettingsChanged);
       }
     }
     customElements.define('puffin-header', PuffinHeaderElement);

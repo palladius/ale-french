@@ -6,12 +6,19 @@ Runs a real headless Chromium/Chrome browser via Playwright against an ephemeral
 local HTTP server (or an explicit --base-url), logs in as guest Bot ("IntegrationBot"),
 plays through German P3 standalone exams from Q1 to the 🏆 Esame Completato medal screen,
 verifies anti-spoiler/anti-lame rules, fixed denominators, zero duplicates, automatic advance,
-live Firestore Cloud Run score submission (extra.play_id & extra.is_bot), and 10-run deck
-variability.
+score submission (extra.play_id & extra.is_bot), and 10-run deck variability.
+
+Every exam answers at least ONE question wrong on purpose and asserts correct == total - 1, so
+"any answer is accepted" / "every answer is rejected" bugs fail the run (see scripts/mutation-smoke.py).
+
+Firestore safety: by default every NON-GET request to *.run.app (POST /v1/scores, /v1/logins,
+/v1/cards/unlock, ...) is answered by a local stub (HTTP 201) and never reaches production.
+Pass --live to really submit (is_bot=true) to the production Cloud Run API.
 
 Usage:
-  just integration-test
-  just integration-test-random
+  just integration-test                      # stubbed, safe
+  just integration-test --exam adjektive
+  just integration-test-live                 # REAL production writes
   uv run --with playwright python3 scripts/integration-test.py --exam adjektive
 """
 
@@ -38,6 +45,58 @@ CLOUD_API_URL = "https://puffin-login-932724269481.europe-west1.run.app/v1"
 CLOUD_SCORES_URL_SUBSTR = "puffin-login-932724269481.europe-west1.run.app/v1/scores"
 BOT_GUEST_NAME = "IntegrationBot"
 BOT_DISPLAY_LABEL = "Bot"
+# Question index (1-based) answered WRONG on purpose in every exam (T5).
+WRONG_Q = 2
+_STUB_COUNTER = {"n": 0}
+
+
+def install_network_guards(context: Any, live: bool) -> None:
+    """T16: keep production clean. In stub mode, writes to *.run.app get a fake 201 locally."""
+    context.route("**://api.ipify.org/**", lambda route: route.abort())
+    if live:
+        return
+
+    def handle(route: Any) -> None:
+        req = route.request
+        if req.method.upper() in ("GET", "HEAD", "OPTIONS"):
+            route.continue_()
+            return
+        _STUB_COUNTER["n"] += 1
+        body: dict[str, Any] = {"ok": True, "stub": True, "id": f"stub_{_STUB_COUNTER['n']}"}
+        try:
+            body["echo"] = json.loads(req.post_data or "{}")
+        except Exception:
+            pass
+        route.fulfill(
+            status=201,
+            content_type="application/json",
+            headers={"Access-Control-Allow-Origin": "*"},
+            body=json.dumps(body),
+        )
+
+    context.route("**/*.run.app/**", handle)
+
+
+def hud_correct_count(hud_text: str) -> int | None:
+    """Read the running 'correct' counter from an exam HUD ('✅ Giuste: 3', '✅ Correct: 3', '✅ 3')."""
+    m = re.search(r"✅\s*(?:Giuste|Correct|Richtig)?\s*:?\s*(\d+)", hud_text or "")
+    return int(m.group(1)) if m else None
+
+
+def pick_wrong(choices: list[str], *also_ok: str) -> str:
+    """Pick a choice that is NOT any accepted answer (raises if the UI offers no wrong option)."""
+    ok = {a for a in also_ok if a}
+    for c in choices:
+        if c not in ok:
+            return c
+    raise AssertionError(f"Nessuna opzione sbagliata disponibile: choices={choices} ok={sorted(ok)}")
+
+
+def wrong_cut(word: str, correct_cuts: list[int]) -> int:
+    for c in range(1, len(word)):
+        if c not in correct_cuts:
+            return c
+    raise AssertionError(f"Impossibile trovare un taglio sbagliato per {word!r}")
 
 
 class QuietHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
@@ -100,8 +159,18 @@ def check_header_not_white(page: Page, page_label: str) -> None:
             const ph = document.querySelector('puffin-header');
             if (!ph) return { kind: 'missing', bg: '', bgImg: '' };
             const inner = ph.querySelector('header, .ph-bar, .puffin-header-bar') || ph.shadowRoot?.querySelector('header, .ph-bar, .puffin-header-bar') || ph;
-            const cs = getComputedStyle(inner);
-            return { kind: 'puffin-header', bg: cs.backgroundColor, bgImg: cs.backgroundImage, text: (inner.textContent || '').trim().slice(0, 60) };
+            // T18: a transparent header over a white page IS a white header -> walk up to the
+            // first element that actually paints a background colour or image.
+            const isClear = (c) => !c || c === 'transparent' || /rgba\\([^)]*,\\s*0\\)$/.test(c.replace(/\\s/g, ''));
+            let el = inner, cs = getComputedStyle(inner);
+            while (el && isClear(cs.backgroundColor) && (!cs.backgroundImage || cs.backgroundImage === 'none')) {
+                el = el.parentElement || (el.getRootNode && el.getRootNode().host) || null;
+                cs = el ? getComputedStyle(el) : null;
+                if (!cs) break;
+            }
+            const bg = cs ? cs.backgroundColor : 'rgb(255, 255, 255)';
+            const bgImg = cs ? cs.backgroundImage : 'none';
+            return { kind: 'puffin-header', bg: isClear(bg) ? 'rgb(255, 255, 255)' : bg, bgImg, text: (inner.textContent || '').trim().slice(0, 60), paintedBy: el ? el.tagName : 'none' };
         }"""
     )
     bg = (res.get("bg") or "").replace(" ", "")
@@ -441,6 +510,16 @@ def verify_firestore_and_summary(
         raise AssertionError(f"Mismatch extra.play_id={extra.get('play_id')} vs {play_id}")
     if require_is_bot and extra.get("is_bot") is not True:
         raise AssertionError(f"extra.is_bot mancante o != true nel payload Firestore! extra={extra}")
+    # The submitted payload must carry the SAME correct/total the kid saw (no free points).
+    if "correct" in extra and extra.get("correct") != expected_correct:
+        raise AssertionError(f"Payload extra.correct={extra.get('correct')} != expected={expected_correct}")
+    if "total" in extra and extra.get("total") != expected_total:
+        raise AssertionError(f"Payload extra.total={extra.get('total')} != expected={expected_total}")
+    # Exactly ONE submission per play_id (outbox re-POSTs / double-submit are bugs).
+    page.wait_for_timeout(400)
+    same_play = [e for e in capture.events if ((e.get("req") or {}).get("extra") or {}).get("play_id") == play_id]
+    if len(same_play) != 1:
+        raise AssertionError(f"Attesa 1 POST /v1/scores per play_id={play_id}, trovate {len(same_play)}")
 
     resp = ev["resp"] if isinstance(ev["resp"], dict) else {}
     score_id = (
@@ -471,12 +550,10 @@ def get_app_version_and_play_id(page: Page) -> tuple[str, str]:
 
 
 def open_exam(page: Page, base_url: str, tab: str, sub_index: int = 0) -> None:
-    page.goto(f"{base_url}/german-p3.html?tab={tab}&mode=exam&standalone=1", wait_until="domcontentloaded")
+    # Explicit ?sub=N = single sub-exercise exam (without it, exam mode runs the 10-question Hub chain).
+    page.goto(f"{base_url}/german-p3.html?tab={tab}&mode=exam&standalone=1&sub={sub_index}", wait_until="domcontentloaded")
     login_as_bot(page)
     page.wait_for_selector("#examHud", state="visible", timeout=8000)
-    if sub_index > 0:
-        page.locator(f'.sub-tab-btn[data-sub="{sub_index}"]').click()
-        page.wait_for_timeout(120)
     page.wait_for_selector("#examHudProgress", state="visible", timeout=5000)
 
 
@@ -733,13 +810,19 @@ def run_exam_rechtschreiben_ie(page: Page, base_url: str, capture: FirestoreScor
 
         seen.append(word)
         expected_answers.append(expected)
-        chosen = expected
-        correct_count += 1
+        if q_idx == WRONG_Q:
+            opts = page.evaluate("() => Array.from(document.querySelectorAll('[data-ie]')).map(b => b.dataset.ie)")
+            chosen = pick_wrong(opts, expected)
+        else:
+            chosen = expected
+        is_ok = chosen == expected
+        if is_ok:
+            correct_count += 1
 
         page.locator(f'[data-ie="{chosen}"]').click()
         wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
         lines.append(
-            f"{q_idx:02d}/{fixed_total:02d} | prompt={dom_q['masked']} ({dom_q['itText']}) | chosen={chosen} | expected={expected} -> ✅ OK"
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={dom_q['masked']} ({dom_q['itText']}) | chosen={chosen} | expected={expected} -> {'✅ OK' if is_ok else '❌ WRONG'}"
         )
 
     if len(set(expected_answers)) < 2:
@@ -808,12 +891,18 @@ def run_exam_rechtschreiben_endings(page: Page, base_url: str, capture: Firestor
             raise AssertionError(f"SPOILER alt! img alt='{dom_q['imgAlt']}' rivela '{word}' in Ex 6.3!")
 
         seen.append(word)
-        chosen = expected
-        correct_count += 1
+        if q_idx == WRONG_Q:
+            opts = page.evaluate("() => Array.from(document.querySelectorAll('[data-end]')).map(b => b.dataset.end)")
+            chosen = pick_wrong(opts, expected)
+        else:
+            chosen = expected
+        is_ok = chosen == expected
+        if is_ok:
+            correct_count += 1
         page.locator(f'[data-end="{chosen}"]').click()
         wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
         lines.append(
-            f"{q_idx:02d}/{fixed_total:02d} | prompt={dom_q['masked']} | chosen=-{chosen} | expected=-{expected} ({word}) -> ✅ OK"
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={dom_q['masked']} | chosen=-{chosen} | expected=-{expected} ({word}) -> {'✅ OK' if is_ok else '❌ WRONG'}"
         )
 
     play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
@@ -860,14 +949,20 @@ def run_exam_abc(page: Page, base_url: str, capture: FirestoreScoreCapture) -> N
         seen.append(target)
 
         # Type via real keyboard (tests auto-focus -> auto-advance to abcNext -> auto-grade -> auto-advance!)
+        typed_prev = prev_ch
+        if q_idx == WRONG_Q:
+            typed_prev = next((c for c in "XQZY" if c.lower() != prev_ch.lower()), "X")
+            typed_prev = typed_prev if prev_ch.isupper() else typed_prev.lower()
         page.locator("#abcPrev").click()
-        page.keyboard.type(prev_ch)
+        page.keyboard.type(typed_prev)
         page.keyboard.type(next_ch)
 
-        correct_count += 1
+        is_ok = typed_prev == prev_ch
+        if is_ok:
+            correct_count += 1
         wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
         lines.append(
-            f"{q_idx:02d}/{fixed_total:02d} | prompt=_ {target} _ | chosen={prev_ch},{next_ch} | expected={prev_ch},{next_ch} -> ✅ OK"
+            f"{q_idx:02d}/{fixed_total:02d} | prompt=_ {target} _ | chosen={typed_prev},{next_ch} | expected={prev_ch},{next_ch} -> {'✅ OK' if is_ok else '❌ WRONG'}"
         )
 
     play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
@@ -930,15 +1025,18 @@ def run_exam_silben(page: Page, base_url: str, capture: FirestoreScoreCapture) -
                 cuts.append(acc)
 
         seen.append(word)
-        for c in cuts:
+        to_click = [wrong_cut(word, cuts)] if q_idx == WRONG_Q else cuts
+        for c in to_click:
             page.locator(f'[data-cut-idx="{c}"]').click()
         page.locator("#btnVerifySilben").click()
 
-        correct_count += 1
+        is_ok = q_idx != WRONG_Q
+        if is_ok:
+            correct_count += 1
         wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
         expected_str = "-".join(item["syllables"])
         lines.append(
-            f"{q_idx:02d}/{fixed_total:02d} | prompt={word} (unsplit=✅) | chosen={expected_str} | expected={expected_str} -> ✅ OK"
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={word} (unsplit=✅) | cuts={to_click} | expected={expected_str} -> {'✅ OK' if is_ok else '❌ WRONG'}"
         )
 
     play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
@@ -980,12 +1078,18 @@ def run_exam_artikel(page: Page, base_url: str, capture: FirestoreScoreCapture) 
         expected = matches[0]["article"]
         seen.append(word_text)
 
-        chosen = expected
-        correct_count += 1
+        if q_idx == WRONG_Q:
+            opts = page.evaluate("() => Array.from(document.querySelectorAll('[data-art]')).map(b => b.dataset.art)")
+            chosen = pick_wrong(opts, expected)
+        else:
+            chosen = expected
+        is_ok = chosen == expected
+        if is_ok:
+            correct_count += 1
         page.locator(f'[data-art="{chosen}"]').click()
         wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
         lines.append(
-            f"{q_idx:02d}/{fixed_total:02d} | prompt={word_text} | chosen={chosen} | expected={expected} -> ✅ OK"
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={word_text} | chosen={chosen} | expected={expected} -> {'✅ OK' if is_ok else '❌ WRONG'}"
         )
 
     play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
@@ -1028,12 +1132,18 @@ def run_exam_satzarten(page: Page, base_url: str, capture: FirestoreScoreCapture
         expected = matches[0]["punct"]
         seen.append(stem)
 
-        chosen = expected
-        correct_count += 1
+        if q_idx == WRONG_Q:
+            opts = page.evaluate("() => Array.from(document.querySelectorAll('[data-p]')).map(b => b.dataset.p)")
+            chosen = pick_wrong(opts, expected)
+        else:
+            chosen = expected
+        is_ok = chosen == expected
+        if is_ok:
+            correct_count += 1
         page.locator(f'[data-p="{chosen}"]').click()
         wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
         lines.append(
-            f"{q_idx:02d}/{fixed_total:02d} | prompt={stem} ___ | chosen={chosen} | expected={expected} -> ✅ OK"
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={stem} ___ | chosen={chosen} | expected={expected} -> {'✅ OK' if is_ok else '❌ WRONG'}"
         )
 
     play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
@@ -1072,14 +1182,17 @@ def run_exam_lesetraining(page: Page, base_url: str, capture: FirestoreScoreCapt
         expected = matches[0]["ans"]
         seen.append(stmt_text)
 
-        chosen_val = "true" if expected else "false"
-        correct_count += 1
+        answer_val = bool(expected) if q_idx != WRONG_Q else not bool(expected)
+        chosen_val = "true" if answer_val else "false"
+        is_ok = answer_val == bool(expected)
+        if is_ok:
+            correct_count += 1
         page.locator(f'[data-tf="{chosen_val}"]').click()
         wait_for_auto_advance(page, q_idx, fixed_total, is_last=(q_idx == fixed_total))
         short_stmt = stmt_text if len(stmt_text) <= 44 else stmt_text[:41] + "..."
         lbl = "Richtig" if expected else "Falsch"
         lines.append(
-            f"{q_idx:02d}/{fixed_total:02d} | prompt={short_stmt} | chosen={lbl} | expected={lbl} -> ✅ OK"
+            f"{q_idx:02d}/{fixed_total:02d} | prompt={short_stmt} | chosen={'Richtig' if answer_val else 'Falsch'} | expected={lbl} -> {'✅ OK' if is_ok else '❌ WRONG'}"
         )
 
     play_id = page.evaluate("() => window.__SLINGUAZZO_LAST_EXAM?.playId || 'unknown'")
@@ -1247,6 +1360,29 @@ def run_exam_mots_caches_lang(
         seen: list[str] = []
         lines: list[str] = []
 
+        def drag_cells(r0: int, c0: int, r1: int, c1: int) -> None:
+            b0 = page.locator(f'#mcGrid .mc-cell[data-r="{r0}"][data-c="{c0}"]').bounding_box()
+            b1 = page.locator(f'#mcGrid .mc-cell[data-r="{r1}"][data-c="{c1}"]').bounding_box()
+            if not b0 or not b1:
+                raise AssertionError(f"Celle mancanti per drag ({r0},{c0})->({r1},{c1})")
+            page.mouse.move(b0["x"] + b0["width"] / 2, b0["y"] + b0["height"] / 2)
+            page.mouse.down()
+            page.mouse.move(b1["x"] + b1["width"] / 2, b1["y"] + b1["height"] / 2, steps=8)
+            page.mouse.up()
+
+        # T5: one deliberate WRONG drag first — the word minus its last letter must NOT count as found.
+        wpl = placements[0]
+        dr = (wpl["end"]["r"] > wpl["start"]["r"]) - (wpl["end"]["r"] < wpl["start"]["r"])
+        dc = (wpl["end"]["c"] > wpl["start"]["c"]) - (wpl["end"]["c"] < wpl["start"]["c"])
+        drag_cells(wpl["start"]["r"], wpl["start"]["c"], wpl["end"]["r"] - dr, wpl["end"]["c"] - dc)
+        page.wait_for_timeout(250)
+        found_after_wrong = page.evaluate("() => (window.__MOTS_CACHES_DEBUG?.found || []).length")
+        if found_after_wrong != 0:
+            raise AssertionError(
+                f"Mots Cachés ({lang}): un drag SBAGLIATO (prefisso di {wpl['display']}) è stato contato come trovato! found={found_after_wrong}"
+            )
+        lines.append(f"00/{total_words:02d} | drag=prefix of {wpl['display']} (wrong) -> ❌ rejected ✅")
+
         for idx, pl in enumerate(placements, start=1):
             start_r, start_c = pl["start"]["r"], pl["start"]["c"]
             end_r, end_c = pl["end"]["r"], pl["end"]["c"]
@@ -1278,8 +1414,12 @@ def run_exam_mots_caches_lang(
                 if url.endswith(f"/{slug}.mp3"):
                     matched_audio_status = st
                     break
-            if matched_audio_status is not None and matched_audio_status not in (200, 206):
-                raise AssertionError(f"Audio MP3 {slug}.mp3 ha restituito HTTP {matched_audio_status}!")
+            if matched_audio_status is None:
+                # T17: never accept "not requested" as OK — fetch the exact clip and require it to exist.
+                direct = page.request.get(f"{base_url}{audio_dir}{slug}.mp3")
+                matched_audio_status = direct.status
+            if matched_audio_status not in (200, 206, 304):
+                raise AssertionError(f"Audio MP3 {audio_dir}{slug}.mp3 ha restituito HTTP {matched_audio_status}!")
 
             seen.append(pl["normalized"])
             audio_tag = f"HTTP {matched_audio_status}" if matched_audio_status else "cached/ok"
@@ -1499,6 +1639,168 @@ def run_exam_liste_courses_lang(page: Page, base_url: str, capture: FirestoreSco
         page.remove_listener("response", on_audio_resp)
 
 
+def _fire_settings_change(page: Page, ui_lang: str) -> None:
+    page.evaluate(
+        """(ui) => {
+            if (typeof window.savePuffinSettings === 'function') window.savePuffinSettings({ uiLang: ui });
+            else window.dispatchEvent(new CustomEvent('puffin-settings-changed', { detail: { uiLang: ui } }));
+        }""",
+        ui_lang,
+    )
+
+
+def _hud_q_and_correct(page: Page) -> tuple[int, int | None]:
+    txt = page.locator("#examHudProgress").inner_text()
+    m = re.search(r"(?:Domanda|Question)\s+(\d+)", txt)
+    return (int(m.group(1)) if m else -1), hud_correct_count(txt)
+
+
+def run_check_settings_rerender(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    """UX-01 regression: answer Q1, change a setting (uiLang) mid-exam, try to answer Q1 AGAIN.
+    The second answer must not count: HUD must read Q2 with exactly 1 correct."""
+    results: list[str] = []
+    try:
+        # --- p3-cross contrari ---
+        page.goto(f"{base_url}/p3-cross.html?lang=it&tab=contrari&mode=exam", wait_until="domcontentloaded")
+        login_as_bot(page)
+        page.wait_for_selector("[data-opp]", state="visible", timeout=8000)
+        lookup = page.evaluate("() => window.P3_CROSS_DATA.CONTRARI.it")
+        base = page.locator(".word-big").inner_text().split("↔")[0].strip()
+        item = next(p for p in lookup if p["word"] == base)
+        page.locator(f'[data-opp="{item["opposite"]}"]').click()
+        _fire_settings_change(page, "en")
+        page.wait_for_timeout(200)
+        again = page.locator(f'[data-opp="{item["opposite"]}"]:not([disabled])')
+        same_q = page.locator(".word-big").count() > 0 and page.locator(".word-big").inner_text().split("↔")[0].strip() == base
+        if same_q and again.count() > 0:
+            again.first.click()
+        page.wait_for_function(
+            "() => /(?:Domanda|Question)\\s+2\\b/.test(document.getElementById('examHudProgress')?.textContent || '')",
+            timeout=6000,
+        )
+        page.wait_for_timeout(300)
+        q, correct = _hud_q_and_correct(page)
+        if q != 2 or correct != 1:
+            raise AssertionError(f"UX-01 p3-cross: dopo cambio impostazioni attesi Q2 e 1 giusta, HUD={page.locator('#examHudProgress').inner_text()!r}")
+        results.append("p3-cross contrari: answer→settings→answer again => Q2, ✅ 1 (no double score)")
+        _fire_settings_change(page, "it")
+
+        # --- liste-courses (fr) ---
+        page.goto(f"{base_url}/liste-courses.html?lang=fr&mode=exam", wait_until="domcontentloaded")
+        login_as_bot(page)
+        page.wait_for_selector("#wordSlotsRow .blank-input", state="visible", timeout=8000)
+
+        def answer_current() -> bool:
+            info = page.evaluate(
+                """() => ({
+                    prompt: (document.getElementById('itemPromptIt')?.textContent || '').trim(),
+                    blanks: Array.from(document.querySelectorAll('#wordSlotsRow .blank-input:not([disabled])')).map(el => Number(el.dataset.charIdx))
+                })"""
+            )
+            if not info["blanks"]:
+                return False
+            words = page.evaluate("() => window.LISTE_COURSES_DATA.getWordsByLang('fr')")
+            w = next((x for x in words if info["prompt"] in ((x.get("it") or "").strip(), (x.get("en") or "").strip())), None)
+            if not w:
+                return False
+            page.locator("#wordSlotsRow .blank-input:not([disabled])").first.click()
+            for ci in info["blanks"]:
+                page.keyboard.type(w["full"][ci].lower())
+            return True
+
+        if not answer_current():
+            raise AssertionError("UX-01 liste-courses: impossibile rispondere a Q1")
+        _fire_settings_change(page, "en")
+        page.wait_for_timeout(200)
+        q_now, _ = _hud_q_and_correct(page)
+        if q_now == 1:
+            answer_current()
+        page.wait_for_function(
+            "() => /(?:Domanda|Question)\\s+2\\b/.test(document.getElementById('examHudProgress')?.textContent || '')",
+            timeout=6000,
+        )
+        page.wait_for_timeout(300)
+        q, correct = _hud_q_and_correct(page)
+        if q != 2 or correct != 1:
+            raise AssertionError(f"UX-01 liste-courses: attesi Q2 e 1 giusta, HUD={page.locator('#examHudProgress').inner_text()!r}")
+        results.append("liste-courses fr: answer→settings→answer again => Q2, ✅ 1 (no double score)")
+    finally:
+        _fire_settings_change(page, "it")
+    print("\n=== [UX-01] Settings re-render must not re-score ===")
+    for r in results:
+        print("✅ " + r)
+
+
+def run_check_seby_numbers(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    """T5 for Seby 'Nombres' (M6): a WRONG number must not score; the right one must score +10."""
+    page.goto(f"{base_url}/seby.html?cat=nombres&mode=game", wait_until="domcontentloaded")
+    login_as_bot(page)
+    page.wait_for_selector(".big-num-opt-btn", state="visible", timeout=8000)
+    opts = page.evaluate(
+        """() => Array.from(document.querySelectorAll('.big-num-opt-btn')).map((b, i) => {
+            const m = (b.getAttribute('onclick') || '').match(/checkNumberAnswer\\(this,\\s*(\\d+),\\s*(\\d+)\\)/);
+            return m ? { i, chosen: Number(m[1]), correct: Number(m[2]) } : null;
+        }).filter(Boolean)"""
+    )
+    if len(opts) < 2:
+        raise AssertionError(f"Seby Nombres: opzioni non riconosciute ({opts})")
+    score = lambda: int((page.locator("#game-score-val").inner_text() or "0").strip() or 0)  # noqa: E731
+    before = score()
+    wrong = next(o for o in opts if o["chosen"] != o["correct"])
+    right = next(o for o in opts if o["chosen"] == o["correct"])
+    page.locator(".big-num-opt-btn").nth(wrong["i"]).click()
+    page.wait_for_timeout(250)
+    after_wrong = score()
+    if after_wrong != before:
+        raise AssertionError(f"Seby Nombres: risposta SBAGLIATA {wrong['chosen']} (giusta {wrong['correct']}) ha dato punti! {before} -> {after_wrong}")
+    page.locator(".big-num-opt-btn").nth(right["i"]).click()
+    page.wait_for_timeout(250)
+    after_right = score()
+    if after_right <= after_wrong:
+        raise AssertionError(f"Seby Nombres: risposta GIUSTA {right['chosen']} non ha dato punti ({after_wrong} -> {after_right})")
+    print(f"\n=== [Seby Nombres] wrong={wrong['chosen']} -> {after_wrong} pt (no points ✅) | right={right['chosen']} -> {after_right} pt ✅")
+
+
+def run_check_hub_exam_lengths(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
+    """UX-04: every Hub 'Esame' URL with an exam HUD must be exactly 10 questions."""
+    index_html = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
+    urls = list(dict.fromkeys(re.findall(r"examUrl:\s*'([^']+)'", index_html)))
+    bad: list[str] = []
+    no_hud: list[str] = []
+    print(f"\n=== [UX-04] Hub exam lengths ({len(urls)} URL) ===")
+    for u in urls:
+        page.goto(f"{base_url}/{u}", wait_until="domcontentloaded")
+        try:
+            login_as_bot(page)
+        except Exception:
+            pass
+        if u.startswith("mots-caches.html"):
+            print(f"  ⏭️  {u} (word search: N words, not questions)")
+            continue
+        try:
+            page.wait_for_selector("#examHudProgress, #hudCenter, #quiz-progress-label", state="attached", timeout=4000)
+            page.wait_for_timeout(250)
+        except Exception:
+            no_hud.append(u)
+            print(f"  ⚠️  {u}: nessun HUD esame riconosciuto")
+            continue
+        txt = page.evaluate(
+            """() => ['#examHudProgress', '#hudCenter', '#quiz-progress-label']
+                .map(s => document.querySelector(s)).filter(Boolean)
+                .map(el => el.textContent || '').join(' | ')"""
+        )
+        m = re.search(r"\d+\s*/\s*(\d+)", txt)
+        total = int(m.group(1)) if m else None
+        mark = "✅" if total == 10 else "❌"
+        print(f"  {mark} {u}: total={total} ({txt.strip()[:60]!r})")
+        if total != 10:
+            bad.append(f"{u} -> {total}")
+    if no_hud:
+        print(f"  ℹ️  {len(no_hud)} Hub exam URL senza HUD standard: {no_hud}")
+    if bad:
+        raise AssertionError(f"UX-04: esami Hub con lunghezza != 10: {bad}")
+
+
 def run_exam_liste_courses(page: Page, base_url: str, capture: FirestoreScoreCapture) -> None:
     run_exam_liste_courses_lang(page, base_url, capture, lang="fr")
 
@@ -1559,13 +1861,16 @@ def run_exam_p3_cross(page: Page, base_url: str, capture: FirestoreScoreCapture,
                 if page.evaluate("([h, w]) => window.PuffinLangHint.hasSelfSpoiler(h, w)", [dom_q["hint"], item["word"]]):
                     raise AssertionError(f"SELF-SPOILER in p3-cross sillabe ({lang}): hint='{dom_q['hint']}' vs '{item['word']}'")
                 seen.append(item["word"])
-                for c in item["splitIndices"]:
+                to_click = [wrong_cut(item["word"], item["splitIndices"])] if q_idx == WRONG_Q else item["splitIndices"]
+                for c in to_click:
                     page.locator(f'[data-cut-idx="{c}"]').click()
                 page.locator("#btnVerifySyl").click()
-                correct_count += 1
+                is_ok = q_idx != WRONG_Q
+                if is_ok:
+                    correct_count += 1
                 expected_str = "-".join(item["syllables"])
                 lines.append(
-                    f"{q_idx:02d}/{fixed_total:02d} | prompt={item['word']} ({dom_q['hint']}) | chosen={expected_str} | expected={expected_str} -> ✅ OK"
+                    f"{q_idx:02d}/{fixed_total:02d} | prompt={item['word']} ({dom_q['hint']}) | cuts={to_click} | expected={expected_str} -> {'✅ OK' if is_ok else '❌ WRONG'}"
                 )
             elif tab == "contrari":
                 dom_q = page.evaluate(
@@ -1580,11 +1885,14 @@ def run_exam_p3_cross(page: Page, base_url: str, capture: FirestoreScoreCapture,
                 if page.evaluate("([h, opp]) => window.PuffinLangHint.hasSelfSpoiler(h, opp)", [dom_q["hint"], item["opposite"]]):
                     raise AssertionError(f"SELF-SPOILER in p3-cross contrari ({lang}): hint='{dom_q['hint']}' vs '{item['opposite']}'")
                 seen.append(item["word"])
-                chosen = item["opposite"]
-                correct_count += 1
+                accepted = [item["opposite"], *(item.get("alsoValid") or [])]
+                chosen = pick_wrong(dom_q["choices"], *accepted) if q_idx == WRONG_Q else item["opposite"]
+                is_ok = chosen in accepted
+                if is_ok:
+                    correct_count += 1
                 page.locator(f'[data-opp="{chosen}"]').click()
                 lines.append(
-                    f"{q_idx:02d}/{fixed_total:02d} | prompt={item['word']} ({dom_q['hint']}) | chosen={chosen} | expected={chosen} -> ✅ OK"
+                    f"{q_idx:02d}/{fixed_total:02d} | prompt={item['word']} ({dom_q['hint']}) | chosen={chosen} | expected={item['opposite']} -> {'✅ OK' if is_ok else '❌ WRONG'}"
                 )
             else:
                 shown = page.locator(".word-big").inner_text().strip()
@@ -1594,15 +1902,19 @@ def run_exam_p3_cross(page: Page, base_url: str, capture: FirestoreScoreCapture,
                 item = next(s for s in lookup if s["stem"].strip() == stem)
                 seen.append(item["stem"])
                 expected = item["punctuation"]
-                correct_count += 1
+                accepted = [expected, *(item.get("alsoValid") or [])]
+                chosen = pick_wrong([".", "?", "!"], *accepted) if q_idx == WRONG_Q else expected
+                is_ok = chosen in accepted
+                if is_ok:
+                    correct_count += 1
                 key_map = {".": "1", "?": "2", "!": "3"}
                 if q_idx % 2 == 1:
-                    page.keyboard.press(key_map[expected])
+                    page.keyboard.press(key_map[chosen])
                 else:
-                    page.locator(f'[data-pun="{expected}"]').click()
+                    page.locator(f'[data-pun="{chosen}"]').click()
                 short_s = stem if len(stem) <= 42 else stem[:39] + "..."
                 lines.append(
-                    f"{q_idx:02d}/{fixed_total:02d} | prompt={short_s} ___ | chosen={expected} | expected={expected} -> ✅ OK"
+                    f"{q_idx:02d}/{fixed_total:02d} | prompt={short_s} ___ | chosen={chosen} | expected={expected} -> {'✅ OK' if is_ok else '❌ WRONG'}"
                 )
 
             if q_idx == fixed_total:
@@ -1632,14 +1944,41 @@ def run_exam_p3_cross(page: Page, base_url: str, capture: FirestoreScoreCapture,
         page.remove_listener("response", on_audio_resp)
 
 
+def _answer_any_and_advance(page: Page, q_idx: int, answer_sel: str = "", typed: bool = False, hud_sel: str = "#examHudProgress") -> None:
+    """Variability helper: exam 'Next' is locked until answered (LOG-17), so answer ANY option and
+    fast-forward the fake clock past the auto-advance, then require the HUD to show question q_idx+1."""
+    if typed:
+        blanks = page.locator("#wordSlotsRow .blank-input:not([disabled])")
+        n = blanks.count()
+        if n == 0:
+            raise AssertionError(f"Variabilità: nessun blank attivo a Q{q_idx}")
+        blanks.first.click()
+        for _ in range(n):
+            page.keyboard.type("z")
+    else:
+        page.locator(f"{answer_sel}:not([disabled])").first.click()
+    page.clock.run_for(2500)
+    page.wait_for_function(
+        """([sel, n]) => {
+            const m = /(?:Domanda|Question)\\s+(\\d+)/.exec(document.querySelector(sel)?.textContent || '');
+            return m && Number(m[1]) === n;
+        }""",
+        arg=[hud_sel, q_idx + 1],
+        timeout=6000,
+    )
+
+
 def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
     print(f"\n🎲 [Test Variabilità — {runs} run consecutive per esame]")
+    # Fake clock: auto-advance timers are fast-forwarded instead of waited for (~1.1 s x 900 answers).
+    page.clock.install()
     specs = [
         {
             "label": "Adjektive (Ex 5.1)",
             "tab": "adjektive",
             "sub": 0,
             "next_sel": "#btnNextAdj",
+            "answer_sel": "[data-adj]",
             "pool_expr": "(window.GERMAN_P3_DATA?.adjektive?.words || []).length",
             "key_expr": """() => {
                 const img = document.querySelector('#exercisePanel img.ex-img')?.getAttribute('src') || '';
@@ -1653,6 +1992,7 @@ def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
             "tab": "rechtschreiben",
             "sub": 0,
             "next_sel": "#btnNextStSp",
+            "answer_sel": "[data-stsp]",
             "pool_expr": "(window.GERMAN_P3_DATA?.rechtschreiben?.stSpWords || []).length",
             "key_expr": """() => {
                 const img = document.querySelector('#exercisePanel img.ex-img')?.getAttribute('src') || '';
@@ -1666,6 +2006,7 @@ def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
             "tab": "rechtschreiben",
             "sub": 1,
             "next_sel": "#btnNextIe",
+            "answer_sel": "[data-ie]",
             "pool_expr": "(window.GERMAN_P3_DATA?.rechtschreiben?.ieWords || []).length",
             "key_expr": """() => {
                 const masked = document.querySelector('#exercisePanel .ex-word-big')?.textContent?.trim() || '';
@@ -1695,7 +2036,7 @@ def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
                 k = page.evaluate(spec["key_expr"])
                 run_keys.append(k)
                 if q_idx < fixed_total:
-                    page.locator(spec["next_sel"]).click()
+                    _answer_any_and_advance(page, q_idx, answer_sel=spec["answer_sel"])
 
             if len(set(run_keys)) != fixed_total:
                 raise AssertionError(f"Duplicati in un singolo run di {spec['label']}: {run_keys}")
@@ -1746,7 +2087,7 @@ def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
             )
             run_keys.append(k)
             if q_idx < fixed_total:
-                page.locator("#btnNext").click()
+                _answer_any_and_advance(page, q_idx, typed=True)
         if len(set(run_keys)) != fixed_total:
             raise AssertionError(f"Duplicati in un singolo run di Liste des Courses: {run_keys}")
         lc_orders.append(tuple(run_keys))
@@ -1817,7 +2158,7 @@ def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
             k = page.locator("#sentenceBox").inner_text().strip()
             run_keys.append(k)
             if q_idx < 10:
-                page.locator("#btnNextEn").click()
+                _answer_any_and_advance(page, q_idx, answer_sel=".giant-btn[data-choice]", hud_sel="#hudCenter")
         if len(set(run_keys)) != 10:
             raise AssertionError(f"Duplicati in un singolo run di English Homophones: {run_keys}")
         en_orders.append(tuple(run_keys))
@@ -1847,7 +2188,7 @@ def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
             k = page.evaluate("() => (document.getElementById('itemPromptIt')?.textContent || '').trim()")
             run_keys.append(k)
             if q_idx < 10:
-                page.locator("#btnNext").click()
+                _answer_any_and_advance(page, q_idx, typed=True)
         if len(set(run_keys)) != 10:
             raise AssertionError(f"Duplicati in un singolo run di Italian Parole coi Buchi: {run_keys}")
         it_lc_orders.append(tuple(run_keys))
@@ -1873,7 +2214,7 @@ def run_variability_check(page: Page, base_url: str, runs: int = 10) -> None:
             k = page.locator(".word-big").inner_text().strip()
             run_keys.append(k)
             if q_idx < 10:
-                page.locator("#btnNextOpp").click()
+                _answer_any_and_advance(page, q_idx, answer_sel="[data-opp]")
         if len(set(run_keys)) != 10:
             raise AssertionError(f"Duplicati in un singolo run di Italian Contrari: {run_keys}")
         it_opp_orders.append(tuple(run_keys))
@@ -2021,6 +2362,10 @@ def run_exam_english_homophones(page: Page, base_url: str, capture: FirestoreSco
 
 
 EXAMS = {
+    "settings-rerender": run_check_settings_rerender,
+    "hub-lengths": run_check_hub_exam_lengths,
+    "seby-nombres": run_check_seby_numbers,
+    "variability": lambda p, u, c: run_variability_check(p, u, runs=10),
     "it-parole-buchi": lambda p, u, c: run_exam_liste_courses_lang(p, u, c, lang="it"),
     "de-luecken": lambda p, u, c: run_exam_liste_courses_lang(p, u, c, lang="de"),
     "en-spelling": lambda p, u, c: run_exam_liste_courses_lang(p, u, c, lang="en"),
@@ -2070,10 +2415,16 @@ DEFAULT_EXAM_ORDER = [
 
 
 def main() -> int:
+    try:
+        sys.stdout.reconfigure(line_buffering=True)  # keep stdout/stderr in order in logs
+    except Exception:
+        pass
     parser = argparse.ArgumentParser(description="Slinguazzo E2E Playability & Integration Tests")
     parser.add_argument("--base-url", default="", help="Use an existing server URL instead of ephemeral server")
     parser.add_argument("--exam", choices=sorted(EXAMS.keys()), help="Run a single specific exam")
-    parser.add_argument("--random", action="store_true", help="Pick 1 random German P3 exam and run it live")
+    parser.add_argument("--random", action="store_true", help="Pick 1 random exam (any language) from the default order and run it")
+    parser.add_argument("--live", action="store_true", help="REALLY submit scores to production Cloud Run/Firestore (default: stubbed locally)")
+    parser.add_argument("--root", default="", help="Serve this directory instead of the repo root (used by mutation-smoke)")
     parser.add_argument("--skip-variability", action="store_true", help="Skip 10-run variability check")
     args = parser.parse_args()
 
@@ -2081,7 +2432,7 @@ def main() -> int:
     if args.base_url:
         base_url = args.base_url.rstrip("/")
     else:
-        server, base_url = start_ephemeral_server(ROOT_DIR)
+        server, base_url = start_ephemeral_server(Path(args.root).resolve() if args.root else ROOT_DIR)
 
     started = time.time()
     page_errors: list[str] = []
@@ -2092,7 +2443,10 @@ def main() -> int:
             context = browser.new_context(viewport={"width": 1280, "height": 900})
             context.add_init_script(
                 f"window.PUFFINLOGIN_ENV = Object.assign({{}}, window.PUFFINLOGIN_ENV || {{}}, {{ apiUrl: '{CLOUD_API_URL}' }});"
+                " window.__SLINGUAZZO_BOT = true;"
             )
+            install_network_guards(context, live=args.live)
+            print(f"🛡️  Firestore: {'LIVE production writes (is_bot=true)' if args.live else 'STUBBED (no production writes)'}")
             page = context.new_page()
             page.on("pageerror", lambda err: page_errors.append(str(err)))
             capture = FirestoreScoreCapture(page)
@@ -2106,8 +2460,16 @@ def main() -> int:
             elif args.exam:
                 EXAMS[args.exam](page, base_url, capture)
             else:
-                for key in DEFAULT_EXAM_ORDER:
-                    EXAMS[key](page, base_url, capture)
+                # Run EVERY exam/check and report all failures at the end (not just the first one).
+                failures: list[str] = []
+                for key in [*DEFAULT_EXAM_ORDER, "settings-rerender", "seby-nombres", "hub-lengths"]:
+                    try:
+                        EXAMS[key](page, base_url, capture)
+                    except Exception as exc:  # noqa: BLE001
+                        failures.append(f"{key}: {exc}")
+                        print(f"\n❌ [{key}] {exc}")
+                if failures:
+                    raise AssertionError(f"{len(failures)} esami/check falliti:\n  - " + "\n  - ".join(failures))
                 if not args.skip_variability:
                     run_variability_check(page, base_url, runs=10)
 

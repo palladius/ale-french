@@ -200,7 +200,7 @@ async function generateImageBuffer(prompt, refImages = []) {
 
   let lastErr = null;
   for (const model of IMAGE_MODELS) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     const payload = {
       contents: [{ parts }],
       generationConfig: { responseModalities: ['IMAGE'] }
@@ -209,7 +209,7 @@ async function generateImageBuffer(prompt, refImages = []) {
       try {
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
           body: JSON.stringify(payload)
         });
         if (!res.ok) {

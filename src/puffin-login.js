@@ -49,7 +49,7 @@ import {
   createPuffinCardsElementClass,
   showPuffinCardRevealToast,
   showPuffinBoosterDraftModal,
-} from './puffin-cards.js';
+} from './puffin-cards.js?v=24c9f6a8';
 
 export {
   PUFFIN_CARD_BACK,
@@ -1603,7 +1603,10 @@ export function resolvePuffinConfig(overrides = {}) {
 
   const isGitHubPages =
     typeof window !== 'undefined' && /\.github\.io$/i.test(window.location?.hostname || '');
-  const defaultApiUrl = isGitHubPages ? DEFAULT_CLOUD_API_URL : '/v1';
+  // slinguazzo-patch: UX-12 — the static app has no local /v1 backend: every host (localhost, LAN iPad, Pages)
+  // talks to the Cloud Run API unless PUFFINLOGIN_ENV.apiUrl / meta puffinlogin:api_url overrides it.
+  void isGitHubPages;
+  const defaultApiUrl = DEFAULT_CLOUD_API_URL;
 
   return {
     appId: raw.appId || raw.PUFFINLOGIN_APP_ID || defaultAppId,
@@ -1624,20 +1627,86 @@ export function resolvePuffinConfig(overrides = {}) {
   };
 }
 
+// slinguazzo-patch: UX-02 / LOG-14 — outbox helpers (keyed by score id; in-flight set prevents double POSTs).
+const _outboxInFlight = new Set();
+let _outboxFlushPromise = null;
+function outboxKey(item) {
+  return String((item && (item.id || item.score_id)) || JSON.stringify(item || {}));
+}
+function outboxRead() {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.OUTBOX) : null;
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+function outboxWrite(arr) {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEYS.OUTBOX, JSON.stringify(arr));
+  } catch {}
+}
+function outboxAdd(item) {
+  const key = outboxKey(item);
+  const arr = outboxRead().filter((x) => outboxKey(x) !== key);
+  arr.push(item);
+  outboxWrite(arr);
+}
+function outboxRemove(item) {
+  const key = outboxKey(item);
+  outboxWrite(outboxRead().filter((x) => outboxKey(x) !== key));
+}
+
 const _telemetryCache = {
-  ipAddress: '192.168.1.27',
+  // slinguazzo-patch: UX-18 — no hard-coded LAN IP baked into every score/login record.
+  ipAddress: '',
   fetched: false,
 };
 
-export async function detectClientTelemetry(cfg = {}) {
+// slinguazzo-patch: UX-18 — client-side IP collection (ipify / whoami) is OFF unless explicitly enabled
+// via `PUFFINLOGIN_ENV.collectIp = true`, `<meta name="puffinlogin:collect_ip" content="true">` or cfg.collectIp.
+export function isIpTelemetryEnabled(cfg = {}) {
+  if (cfg && cfg.collectIp === true) return true;
+  if (typeof window !== 'undefined') {
+    const env = window.PUFFINLOGIN_ENV || {};
+    if (env.collectIp === true || String(env.PUFFINLOGIN_COLLECT_IP || '').toLowerCase() === 'true') return true;
+  }
+  if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+    const m = document.querySelector('meta[name="puffinlogin:collect_ip"]');
+    if (m && String(m.getAttribute('content')).toLowerCase() === 'true') return true;
+  }
+  return false;
+}
+
+// slinguazzo-patch: LOG-28 — synchronous telemetry snapshot (no network) so scores can be persisted before any await.
+export function getCachedClientTelemetry(cfg = {}) {
   const rawHost =
     cfg.hostname ||
     (typeof window !== 'undefined' && window.PUFFINLOGIN_ENV?.hostname) ||
     (typeof window !== 'undefined' && window.location?.hostname) ||
     '';
-
   const isGenericLocal = !rawHost || rawHost === 'localhost' || rawHost === '127.0.0.1';
   const hostname = isGenericLocal ? (cfg.hostname || '') : rawHost;
+  const ipAddress =
+    cfg.source_ip ||
+    cfg.ipAddress ||
+    (typeof window !== 'undefined' &&
+      (window.PUFFINLOGIN_ENV?.source_ip || window.PUFFINLOGIN_ENV?.ipAddress)) ||
+    _telemetryCache.ipAddress ||
+    '127.0.0.1';
+  const platform =
+    (typeof navigator !== 'undefined' &&
+      (navigator.userAgentData?.platform || navigator.platform)) ||
+    'Browser';
+  return { hostname, source_ip: ipAddress, ip_address: ipAddress, ipAddress, device: platform };
+}
+
+export async function detectClientTelemetry(cfg = {}) {
+  // slinguazzo-patch: UX-18 — skip every IP lookup unless explicitly enabled.
+  if (!isIpTelemetryEnabled(cfg)) {
+    return getCachedClientTelemetry(cfg);
+  }
   const apiUrl = cfg.apiUrl || resolvePuffinConfig(cfg).apiUrl || DEFAULT_CLOUD_API_URL;
 
   if (!_telemetryCache.fetched && typeof fetch === 'function') {
@@ -1674,20 +1743,7 @@ export async function detectClientTelemetry(cfg = {}) {
     }
   }
 
-  const ipAddress =
-    cfg.source_ip ||
-    cfg.ipAddress ||
-    (typeof window !== 'undefined' &&
-      (window.PUFFINLOGIN_ENV?.source_ip || window.PUFFINLOGIN_ENV?.ipAddress)) ||
-    _telemetryCache.ipAddress ||
-    '127.0.0.1';
-
-  const platform =
-    (typeof navigator !== 'undefined' &&
-      (navigator.userAgentData?.platform || navigator.platform)) ||
-    'Browser';
-
-  return { hostname, source_ip: ipAddress, ip_address: ipAddress, ipAddress, device: platform };
+  return getCachedClientTelemetry(cfg);
 }
 
 export function formatHostOrIp(entry) {
@@ -3108,10 +3164,13 @@ export class PuffinLoginElement extends BaseElement {
     this.$feedback = this.shadowRoot.querySelector('.feedback-msg');
     this.$forgotBtn = this.shadowRoot.querySelector('.forgot-link');
 
-    this._onConnectivityChange = () => {
+    this._onConnectivityChange = (ev) => {
       this.renderBadge();
       this.renderOfflineBanner();
-      if (!isAirplaneModeActive()) {
+      // slinguazzo-patch: UX-02 — never flush on `offline`; flush only when we (re)gain connectivity.
+      const isOnlineNow = typeof navigator === 'undefined' || navigator.onLine !== false;
+      if (ev && ev.type === 'offline') return;
+      if (!isAirplaneModeActive() && isOnlineNow) {
         PuffinLogin.flushOfflineOutbox().catch(() => {});
       }
     };
@@ -3467,7 +3526,8 @@ export class PuffinLoginElement extends BaseElement {
         if (res.ok) {
           const data = await res.json();
           const serverIp = String(data?.source_ip || data?.ip_address || data?.login?.source_ip || '').trim();
-          if (serverIp) {
+          // slinguazzo-patch: UX-18 — only keep the server-observed IP when IP telemetry is explicitly enabled.
+          if (serverIp && isIpTelemetryEnabled(this.config)) {
             _telemetryCache.ipAddress = serverIp;
             enriched = validateAndNormalizeLoginPayload(
               {
@@ -5466,7 +5526,9 @@ export const PuffinLogin = {
       hostname: payload.hostname,
       ipAddress: payload.ip_address || payload.ipAddress,
     });
-    const telemetry = await detectClientTelemetry(cfg);
+    // slinguazzo-patch: LOG-28 — synchronous telemetry snapshot; never await the network before persisting the score.
+    const telemetry = getCachedClientTelemetry(cfg);
+    if (isIpTelemetryEnabled(cfg)) detectClientTelemetry(cfg).catch(() => {});
 
     const explicitPlayerId =
       payload.player_id !== undefined
@@ -5526,19 +5588,24 @@ export const PuffinLogin = {
       const list = ensureDummyScoresSeeded(false);
       list.push(normalized);
       localStorage.setItem(STORAGE_KEYS.SCORES, JSON.stringify(list));
-
-      const outboxRaw = localStorage.getItem(STORAGE_KEYS.OUTBOX);
-      const outbox = outboxRaw ? JSON.parse(outboxRaw) : [];
-      outbox.push(normalized);
-      localStorage.setItem(STORAGE_KEYS.OUTBOX, JSON.stringify(outbox));
     } catch {}
 
+    // slinguazzo-patch: UX-02 / LOG-14 — queue first (survives tab close), POST, and drop from the outbox on 2xx.
+    // A flush (on `online`) only re-sends what is still queued, and never what is in flight right now.
+    outboxAdd(normalized);
     try {
+      const key = outboxKey(normalized);
+      _outboxInFlight.add(key);
       fetch(`${cfg.apiUrl}/scores`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(normalized),
-      }).catch(() => {});
+      })
+        .then((res) => {
+          if (res && res.ok) outboxRemove(normalized);
+        })
+        .catch(() => {})
+        .finally(() => _outboxInFlight.delete(key));
     } catch {}
 
     if (!payload.skipCardDrop && (Number(normalized.score) || 0) > 0) {
@@ -5924,38 +5991,47 @@ export const PuffinLogin = {
     if (isAirplaneModeActive()) {
       return { ok: false, flushed: 0, reason: 'airplane_mode' };
     }
-    try {
-      const raw = typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEYS.OUTBOX);
-      const outbox = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(outbox) || outbox.length === 0) {
-        return { ok: true, flushed: 0 };
-      }
-      const cfg = resolvePuffinConfig();
-      const remaining = [];
-      let flushed = 0;
-      for (const scoreItem of outbox) {
-        try {
-          const res = await fetch(`${cfg.apiUrl}/scores`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(scoreItem),
-          });
-          if (res.ok) {
-            flushed += 1;
-          } else {
-            remaining.push(scoreItem);
-          }
-        } catch {
-          remaining.push(scoreItem);
+    // slinguazzo-patch: UX-02 — single in-flight flush; skip items whose POST is already running; remove each on 2xx.
+    if (_outboxFlushPromise) return _outboxFlushPromise;
+    const run = (async () => {
+      await Promise.resolve();
+      try {
+        const queued = outboxRead();
+        if (queued.length === 0) {
+          return { ok: true, flushed: 0, remaining: 0 };
         }
+        const cfg = resolvePuffinConfig();
+        let flushed = 0;
+        for (const scoreItem of queued) {
+          const key = outboxKey(scoreItem);
+          if (_outboxInFlight.has(key)) continue;
+          _outboxInFlight.add(key);
+          try {
+            const res = await fetch(`${cfg.apiUrl}/scores`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(scoreItem),
+            });
+            if (res && res.ok) {
+              flushed += 1;
+              outboxRemove(scoreItem);
+            }
+          } catch {
+            // stays queued
+          } finally {
+            _outboxInFlight.delete(key);
+          }
+        }
+        return { ok: true, flushed, remaining: outboxRead().length };
+      } catch {
+        return { ok: false, flushed: 0 };
       }
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(STORAGE_KEYS.OUTBOX, JSON.stringify(remaining));
-      }
-      return { ok: true, flushed, remaining: remaining.length };
-    } catch {
-      return { ok: false, flushed: 0 };
-    }
+    })();
+    _outboxFlushPromise = run;
+    run.finally(() => {
+      if (_outboxFlushPromise === run) _outboxFlushPromise = null;
+    }).catch(() => {});
+    return run;
   },
 
   openScores(scope = null) {

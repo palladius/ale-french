@@ -59,7 +59,7 @@ test('2. Generator script scripts/generate-french-games-tts.mjs follows GEMINI.m
   assert.match(src, /speech_metadata/, 'Must pass style via parts[].speech_metadata.style');
   assert.match(src, /fr-FR/, 'Must specify fr-FR style');
   assert.match(src, /Created with gemini-3\.8-flash-tts|Created with \$\{MODEL\}/, 'Must embed ID3 metadata');
-  assert.match(src, /hasGeminiMetadata/, 'Must skip already-valid MP3 files idempotently');
+  assert.match(src, /isUpToDateGeminiClip\(/, 'Must skip already-valid MP3 files idempotently');
 });
 
 test('3. 100% of French words in liste-courses-data.js and mots-caches-data.js have static gemini-3.8-flash-tts MP3s + ID3 metadata + manifest.json', () => {

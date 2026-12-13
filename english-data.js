@@ -89,9 +89,9 @@
     {
       id: 'en-there-4',
       before: '',
-      after: ' are three little puffins splashing happily in Zurich lake.',
+      after: ' are three little puffins splashing happily in Lake Zurich.',
       answer: 'there',
-      emoji: '🐧',
+      emoji: '🐦',
       explanation: '📍 THERE introduces things that exist ("There are three puffins")!'
     },
     {
@@ -229,10 +229,10 @@
     {
       id: 'en-theyre-5',
       before: '',
-      after: ' cycling past Zurich lake on a bright red tandem bike.',
+      after: ' cycling past Lake Zurich on a bright red tandem bike.',
       answer: "they're",
       emoji: '🚴',
-      explanation: "🛟 THEY'RE = They are! ('They are cycling past Zurich lake!')"
+      explanation: "🛟 THEY'RE = They are! ('They are cycling past Lake Zurich!')"
     },
     {
       id: 'en-theyre-6',

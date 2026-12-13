@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🇬🇧 There · They're · Their — Slinguazzo</title>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css?v=5">
-  <script type="module" src="src/puffin-login.js?v=4"></script>
-  <script src="src/device-mode.js?v=1"></script>
-  <script src="src/puffin-header.js?v=5"></script>
-  <script src="src/puffin-footer.js?v=2"></script>
+  <link rel="stylesheet" href="profile-switcher.css?v=6e58c252">
+  <script type="module" src="src/puffin-login.js?v=55cddf15"></script>
+  <script src="src/device-mode.js?v=23c714ec"></script>
+  <script src="src/puffin-header.js?v=de9d7be9"></script>
+  <script src="src/puffin-footer.js?v=dccded04"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -415,11 +415,15 @@
 
   <puffin-footer lang="en"></puffin-footer>
 
-  <script src="telemetry.js"></script>
-  <script src="profile-switcher.js?v=3"></script>
-  <script src="english-data.js"></script>
+  <script src="telemetry.js?v=f41b3e5e"></script>
+  <script src="profile-switcher.js?v=da452df5"></script>
+  <script src="english-data.js?v=faa049b6"></script>
+  <script src="src/game-utils.js?v=5acafa31"></script>
+  <script src="src/exam-kit.js?v=12023427"></script>
   <script>
     (function () {
+      const KIT = window.SlinguazzoExamKit;
+      const getUi = () => (KIT ? KIT.readUiLang() : 'it');
       const BEST_STREAK_KEY = 'puffin_en_homophones_best_v1';
       const EXAM_LEN = 10;
       const DATA = window.ENGLISH_DATA || { RULES: {}, SENTENCES: [] };
@@ -459,7 +463,8 @@
           rightAnswers: [],
           wrongAnswers: [],
           submitted: false,
-          submittedScoreId: null
+          submittedScoreId: null,
+          ledger: KIT ? KIT.createAnswerLedger() : null
         };
       }
 
@@ -471,6 +476,19 @@
       function scheduleAutoAdvance(fn, delayMs = 1100) {
         if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
         autoAdvanceTimer = setTimeout(() => { autoAdvanceTimer = null; fn(); }, delayMs);
+      }
+
+      // One scored answer per question (LOG-16 pattern) + exam Next lock (LOG-17).
+      function qKey() {
+        return String(state.qIndex);
+      }
+      function isCurrentAnswered() {
+        return Boolean(state.exam.ledger && state.exam.ledger.has(qKey()));
+      }
+      function syncNextButtons() {
+        const lock = state.mode === 'exam' && !isCurrentAnswered();
+        const b = document.getElementById('btnNextEn');
+        if (b) b.disabled = lock;
       }
 
       function getDeck() {
@@ -606,12 +624,15 @@
         const endedIso = new Date().toISOString();
         const durationSec = Math.max(1, Math.round((Date.parse(endedIso) - Date.parse(state.exam.startedAt)) / 1000));
 
+        const result = KIT
+          ? KIT.computeExamResult({ correct: state.exam.correct, attempts: state.exam.total, deckLen: state.exam.deckLen })
+          : { correct: state.exam.correct, total: state.exam.deckLen || state.exam.total };
         const snapshot = {
           playId: state.exam.playId,
           stage: 'english-homophones',
           score: state.exam.points,
-          correct: state.exam.correct,
-          total: state.exam.deckLen || state.exam.total,
+          correct: result.correct,
+          total: result.total,
           rightAnswers: [...state.exam.rightAnswers],
           wrongAnswers: [...state.exam.wrongAnswers],
           submittedScoreId: null
@@ -620,15 +641,10 @@
 
         if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
           try {
-            const curUser = (typeof window.PuffinLogin.getCurrentUser === 'function' && window.PuffinLogin.getCurrentUser()) || null;
-            const userStr = typeof curUser === 'string'
-              ? curUser
-              : String((curUser && (curUser.guest_name || curUser.username || curUser.name || curUser.id)) || '');
-            const isBot = Boolean(
-              (curUser && typeof curUser === 'object' && curUser.role === 'bot')
-              || /bot/i.test(userStr)
-            );
-            const res = window.PuffinLogin.submitScore({
+            // UX-03 / T15: resolved player + explicit bot flag only (never inferred from the name).
+            const who = KIT ? KIT.playerPayloadFields() : { extra: { is_bot: false } };
+            const isBot = who.extra.is_bot;
+            const payload = ({
               appId: 'ale-french',
               score: state.exam.points,
               mode: 'english-homophones',
@@ -640,12 +656,15 @@
                 is_bot: isBot,
                 language: 'en',
                 app_version: window.ALE_FRENCH_VERSION || '2.1.0',
-                correct: state.exam.correct,
-                total: state.exam.deckLen || state.exam.total,
+                correct: result.correct,
+                total: result.total,
                 right_answers: state.exam.rightAnswers,
                 wrong_answers: state.exam.wrongAnswers
               }
             });
+            if (who.player_id) payload.player_id = who.player_id;
+            if (who.guest_name) payload.guest_name = who.guest_name;
+            const res = window.PuffinLogin.submitScore(payload);
             if (res && typeof res.then === 'function') {
               res.then((data) => {
                 const sid = data && (data.id || data.score_id || data.scoreId || (data.score && data.score.id));
@@ -662,31 +681,38 @@
       function renderComplete(container, deckLen) {
         clearTimersAndKeys();
         submitScore();
+        const ui = getUi();
+        const it = ui !== 'en';
+        const isExam = state.mode === 'exam';
         const total = deckLen || EXAM_LEN;
-        const correct = state.mode === 'exam' ? state.exam.correct : total;
-        const pct = Math.round((correct / Math.max(1, total)) * 100);
-        const medal = pct >= 90 ? '🥇 Gold' : (pct >= 70 ? '🥈 Silver' : '🥉 Bronze');
+        // UX-08/09: medal in the UI language, no medal in practice, Bronze needs ≥ 50%.
+        const result = isExam && KIT
+          ? KIT.computeExamResult({ correct: state.exam.correct, attempts: state.exam.total, deckLen: total })
+          : { correct: total, total, pct: 100 };
+        const medal = KIT ? KIT.medalLabel(result.pct, ui) : '';
 
         const mistakesHtml = state.mode === 'exam' && state.exam.wrongAnswers.length > 0
           ? `<div style="text-align:left;background:#fff1f2;border:2px solid #fecdd3;border-radius:14px;padding:12px 16px;width:100%;max-width:480px">
-              <strong style="color:#be123c">📝 To review (${state.exam.wrongAnswers.length}):</strong>
+              <strong style="color:#be123c">📝 ${it ? 'Da ripassare' : 'To review'} (${state.exam.wrongAnswers.length}):</strong>
               <ul style="margin:6px 0 0 18px;color:#881337;font-size:0.9rem">
-                ${state.exam.wrongAnswers.map((m) => `<li><strong>${m.expected}</strong> (you picked: ${m.chosen})</li>`).join('')}
+                ${state.exam.wrongAnswers.map((m) => `<li><strong>${m.expected}</strong> (${it ? 'avevi scelto' : 'you picked'}: ${m.chosen})</li>`).join('')}
               </ul>
             </div>`
           : '';
 
         container.innerHTML = `
           <div class="win-card" id="roundCompleteCard">
-            <h3 style="color:#15803d;font-size:1.55rem">🏆 ${state.mode === 'exam' ? 'Exam Complete!' : 'Round Complete!'}</h3>
-            <div style="font-size:2rem;font-weight:700">${medal}</div>
+            <h3 style="color:#15803d;font-size:1.55rem">🏆 ${isExam ? (it ? 'Esame Completato!' : 'Exam Complete!') : (it ? 'Allenamento Completato!' : 'Round Complete!')}</h3>
+            ${isExam ? `<div style="font-size:2rem;font-weight:700" id="roundMedal">${medal}</div>` : ''}
             <p style="font-size:1.15rem;font-weight:700">
-              Score: <strong>${correct} / ${total}</strong> (${pct}%)${state.mode === 'exam' ? ` · ⭐ ${state.exam.points} pts` : ''}
+              ${isExam
+                ? `${it ? 'Risultato' : 'Score'}: <strong>${result.correct} / ${result.total}</strong> (${result.pct}%) · ⭐ ${KIT ? KIT.pointsLabel(state.exam.points, ui) : state.exam.points}`
+                : `${it ? 'Frasi svolte' : 'Sentences practised'}: <strong>${total}</strong>`}
             </p>
             ${mistakesHtml}
             <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
-              <button type="button" class="btn btn-confirm" id="btnRetry">🔄 Play Again (new order)</button>
-              <a href="index.html?lang=en" class="btn btn-primary" style="text-decoration:none">🏠 Back to English Hub</a>
+              <button type="button" class="btn btn-confirm" id="btnRetry">🔄 ${it ? 'Riprova (nuovo ordine)' : 'Play Again (new order)'}</button>
+              <a href="index.html?lang=en" class="btn btn-primary" style="text-decoration:none">🏠 ${it ? 'Torna agli Esercizi EN' : 'Back to English Hub'}</a>
             </div>
           </div>
         `;
@@ -701,6 +727,10 @@
       }
 
       function advanceNext() {
+        if (state.mode === 'exam' && !isCurrentAnswered()) {
+          showFeedback(false, getUi() === 'en' ? 'Answer the question first!' : 'Prima rispondi alla domanda!');
+          return;
+        }
         clearTimersAndKeys();
         state.qIndex += 1;
         hideFeedback();
@@ -784,7 +814,8 @@
             state.streak = 0;
           }
 
-          if (state.mode === 'exam') {
+          const firstScore = !(state.mode === 'exam' && state.exam.ledger) || state.exam.ledger.record(qKey(), ok, chosen);
+          if (state.mode === 'exam' && firstScore) {
             state.exam.total += 1;
             if (ok) {
               state.exam.correct += 1;
@@ -795,6 +826,7 @@
             }
           }
           updateHud(deck.length);
+          syncNextButtons();
 
           const rule = (DATA.RULES && DATA.RULES[expected]) || { icon: '💡', trick: '' };
           showFeedback(ok, ok
@@ -812,6 +844,7 @@
 
         container.querySelector('#btnReplayEn').addEventListener('click', () => playEnAudio(item));
         container.querySelector('#btnNextEn').addEventListener('click', advanceNext);
+        syncNextButtons();
 
         activeKeydown = (e) => {
           if (answered || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -841,6 +874,14 @@
 
       document.getElementById('btnModePlay').addEventListener('click', () => setMode('play'));
       document.getElementById('btnModeExam').addEventListener('click', () => setMode('exam'));
+      function applyModeLabels() {
+        if (!KIT) return;
+        const labels = KIT.modeLabels(getUi());
+        document.getElementById('btnModePlay').textContent = labels.play;
+        document.getElementById('btnModeExam').textContent = labels.exam;
+      }
+      applyModeLabels();
+      window.addEventListener('puffin-settings-changed', () => { applyModeLabels(); updateHud(); });
 
       render();
     })();

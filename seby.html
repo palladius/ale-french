@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css?v=4">
-  <script type="module" src="./src/puffin-login.js"></script>
-  <script src="src/puffin-header.js?v=5"></script>
-  <script src="src/puffin-footer.js?v=1"></script>
+  <link rel="stylesheet" href="profile-switcher.css?v=6e58c252">
+  <script type="module" src="./src/puffin-login.js?v=55cddf15"></script>
+  <script src="src/puffin-header.js?v=de9d7be9"></script>
+  <script src="src/puffin-footer.js?v=dccded04"></script>
   <style>
     :root {
       --bg-seby: #f0fdf4;
@@ -856,10 +856,11 @@
     <!-- Populated dynamically via JS -->
   </main>
 
-  <script src="audio-player.js"></script>
-  <script src="telemetry.js"></script>
-  <script src="seby-data.js"></script>
-  <script src="profile-switcher.js"></script>
+  <script src="audio-player.js?v=e6282ede"></script>
+  <script src="telemetry.js?v=f41b3e5e"></script>
+  <script src="seby-data.js?v=0db3b308"></script>
+  <script src="profile-switcher.js?v=da452df5"></script>
+  <script src="src/game-utils.js?v=5acafa31"></script>
   <script>
     // =========================================================================
     // STATE & CONFIG
@@ -884,7 +885,33 @@
     let numbersGameSubMode = 'listen'; // 'listen' | 'count' | 'spell'
     let questionStartTime = 0;
     let questionHintsUsed = 0;
-    let spellScore = 0;
+    let spellScore = 0; // session total (Gran Quiz banner only)
+    let roundScore = 0; // LOG-13: points of the current 5-question round (submitted)
+    let roundStartedAt = Date.now();
+
+    // LOG-12: every pending game timer lives in ONE bag; any navigation clears it
+    // and bumps the round token so a callback that already fired is ignored.
+    const gameTimers = PuffinGameUtils.createTimerBag();
+    let roundToken = 0;
+    function cancelPendingGameTimers() {
+      gameTimers.clearAll();
+      roundToken++;
+    }
+    function scheduleGame(fn, ms) {
+      const token = roundToken;
+      return gameTimers.set(() => { if (token === roundToken) fn(); }, ms);
+    }
+    function startNewRound(questions) {
+      roundQuestions = questions;
+      roundScore = 0;
+      roundStartedAt = Date.now();
+    }
+    function addRoundPoints(pts) {
+      roundScore += pts;
+      spellScore += pts;
+      const el = document.getElementById('game-score-val');
+      if (el) el.textContent = roundScore;
+    }
 
     // Active Game Session State
     let currentQuestionIndex = 0;
@@ -986,7 +1013,9 @@
         document.getElementById('toggle-it-label').textContent = 'Italiano';
         document.getElementById('toggle-it-icon').textContent = '👁️';
       }
-      renderCategory();
+      // LOG-12: the game views don't use italianMode; re-rendering them would reset an
+      // already-answered question (double scoring / skipped index).
+      if (viewMode === 'study' || currentCategory === 'quiz') renderCategory();
     }
 
     function uncoverItalian(el) {
@@ -995,6 +1024,7 @@
 
     // Switch active Category Tab
     function setCategory(cat) {
+      cancelPendingGameTimers();
       currentCategory = cat;
       document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
       const activeBtn = document.getElementById(`cat-${cat}`);
@@ -1006,6 +1036,7 @@
 
     // Toggle View Mode: Game vs Study Table
     function setViewMode(mode) {
+      cancelPendingGameTimers();
       viewMode = mode;
       currentQuestionIndex = 0;
       questionAnswered = false;
@@ -1014,6 +1045,7 @@
 
     // Toggle Difficulty: Facile (Seby) vs Campione (Ale)
     function setDifficulty(diff) {
+      cancelPendingGameTimers();
       currentDifficulty = diff;
       currentQuestionIndex = 0;
       questionAnswered = false;
@@ -1022,6 +1054,7 @@
 
     // Set Numbers Sub-Game
     function setNumbersSubMode(sub) {
+      cancelPendingGameTimers();
       numbersGameSubMode = sub;
       currentQuestionIndex = 0;
       questionAnswered = false;
@@ -1030,6 +1063,7 @@
 
     // Main render router
     function renderCategory() {
+      cancelPendingGameTimers();
       const container = document.getElementById('content-container');
       if (currentCategory === 'nombres') {
         renderNombres(container);
@@ -1147,7 +1181,7 @@
 
       if (currentQuestionIndex === 0 || roundQuestions.length === 0) {
         // Shuffle pool
-        roundQuestions = [...SEBY_DATA.nombres].sort(() => 0.5 - Math.random()).slice(0, TOTAL_QUESTIONS_PER_ROUND);
+        startNewRound(PuffinGameUtils.shuffle(SEBY_DATA.nombres).slice(0, TOTAL_QUESTIONS_PER_ROUND));
       }
 
       if (currentQuestionIndex >= roundQuestions.length) {
@@ -1162,13 +1196,13 @@
 
       // Select distractors
       const optionCount = currentDifficulty === 'facile' ? 3 : 4;
-      const otherNumbers = SEBY_DATA.nombres.filter(n => n.num !== currentQuestion.num).sort(() => 0.5 - Math.random()).slice(0, optionCount - 1);
-      const options = [currentQuestion, ...otherNumbers].sort(() => 0.5 - Math.random());
+      const otherNumbers = PuffinGameUtils.shuffle(SEBY_DATA.nombres.filter(n => n.num !== currentQuestion.num)).slice(0, optionCount - 1);
+      const options = PuffinGameUtils.shuffle([currentQuestion, ...otherNumbers]);
 
       stage.innerHTML = `
         <div class="game-stage-card">
           <div class="game-score-bar">
-            <span class="game-stars-badge">🏆 Punti: <span id="game-score-val">${spellScore}</span> ⭐</span>
+            <span class="game-stars-badge">🏆 Punti: <span id="game-score-val">${roundScore}</span> ⭐</span>
             <span class="game-step-badge">Sfida ${currentQuestionIndex + 1} di ${TOTAL_QUESTIONS_PER_ROUND} 🎯</span>
           </div>
 
@@ -1200,7 +1234,7 @@
       `;
 
       // Auto-speak target after short delay
-      setTimeout(() => speakFr(currentQuestion.fr, true), 350);
+      scheduleGame(() => speakFr(currentQuestion.fr, true), 350);
     }
 
     function checkNumberAnswer(btn, chosenNum, correctNum) {
@@ -1226,12 +1260,11 @@
         questionAnswered = true;
         btn.classList.add('correct');
         playTone('correct');
-        spellScore += 10;
-        document.getElementById('game-score-val').textContent = spellScore;
+        addRoundPoints(10);
         fb.innerHTML = `<span style="color: #059669;">🌟 Bravo! C'est parfait ! (${currentQuestion.fr.toUpperCase()})</span>`;
-        speakFr(`Bravo ! C'est ${currentQuestion.fr}`);
+        speakFr(currentQuestion.fr, true); // C-11: only the pre-generated number MP3
 
-        setTimeout(() => {
+        scheduleGame(() => {
           currentQuestionIndex++;
           initNumbersListenRound();
         }, 1300);
@@ -1240,7 +1273,7 @@
         playTone('wrong');
         fb.innerHTML = `<span style="color: #dc2626;">Quasi! Riascolta bene e riprova!</span>`;
         speakFr(currentQuestion.fr);
-        setTimeout(() => {
+        scheduleGame(() => {
           btn.classList.remove('wrong');
         }, 700);
       }
@@ -1253,8 +1286,8 @@
 
       if (currentQuestionIndex === 0 || roundQuestions.length === 0) {
         // Pick 5 random numbers between 1 and 10
-        const pool = SEBY_DATA.nombres.filter(n => n.num >= 1 && n.num <= 10).sort(() => 0.5 - Math.random());
-        roundQuestions = pool.slice(0, TOTAL_QUESTIONS_PER_ROUND);
+        const pool = PuffinGameUtils.shuffle(SEBY_DATA.nombres.filter(n => n.num >= 1 && n.num <= 10));
+        startNewRound(pool.slice(0, TOTAL_QUESTIONS_PER_ROUND));
       }
 
       if (currentQuestionIndex >= roundQuestions.length) {
@@ -1271,8 +1304,8 @@
 
       // Distractors
       const optionCount = currentDifficulty === 'facile' ? 3 : 4;
-      const otherNumbers = SEBY_DATA.nombres.filter(n => n.num >= 1 && n.num <= 12 && n.num !== targetCroissantsCount).sort(() => 0.5 - Math.random()).slice(0, optionCount - 1);
-      const options = [currentQuestion, ...otherNumbers].sort(() => 0.5 - Math.random());
+      const otherNumbers = PuffinGameUtils.shuffle(SEBY_DATA.nombres.filter(n => n.num >= 1 && n.num <= 12 && n.num !== targetCroissantsCount)).slice(0, optionCount - 1);
+      const options = PuffinGameUtils.shuffle([currentQuestion, ...otherNumbers]);
 
       let itemsHtml = '';
       for (let i = 1; i <= targetCroissantsCount; i++) {
@@ -1287,7 +1320,7 @@
       stage.innerHTML = `
         <div class="game-stage-card">
           <div class="game-score-bar">
-            <span class="game-stars-badge">🏆 Punti: <span id="game-score-val">${spellScore}</span> ⭐</span>
+            <span class="game-stars-badge">🏆 Punti: <span id="game-score-val">${roundScore}</span> ⭐</span>
             <span class="game-step-badge">Sfida ${currentQuestionIndex + 1} di ${TOTAL_QUESTIONS_PER_ROUND} 🥐</span>
           </div>
 
@@ -1311,20 +1344,26 @@
         </div>
       `;
 
-      speakFr(`Combien de croissants ?`, true);
+      // C-11: no MP3 exists for "Combien de croissants ?"; the written prompt is enough.
     }
 
     function tapCountItem(idx) {
       const el = document.getElementById(`croissant-${idx}`);
       const badge = document.getElementById(`item-badge-${idx}`);
-      if (!el) return;
+      // C-23: count with a running counter (whatever order the child taps in) and
+      // ignore re-taps of an already counted croissant.
+      if (!el || el.classList.contains('popped') || questionAnswered) return;
 
+      countedCroissants++;
       playTone('pop');
       el.classList.add('popped');
-      if (badge) badge.style.display = 'flex';
+      if (badge) {
+        badge.textContent = countedCroissants;
+        badge.style.display = 'flex';
+      }
 
-      // Speak French number for this tap
-      const itemData = SEBY_DATA.nombres.find(n => n.num === idx);
+      // Speak the French number reached so far
+      const itemData = SEBY_DATA.nombres.find(n => n.num === countedCroissants);
       if (itemData) {
         speakFr(itemData.fr, true);
       }
@@ -1353,12 +1392,11 @@
         questionAnswered = true;
         btn.classList.add('correct');
         playTone('correct');
-        spellScore += 10;
-        document.getElementById('game-score-val').textContent = spellScore;
-        fb.innerHTML = `<span style="color: #059669;">🌟 Esatto! C'est parfait : il y a ${currentQuestion.fr} croissants !</span>`;
-        speakFr(`Très bien ! ${currentQuestion.fr} croissants !`);
+        addRoundPoints(10);
+        fb.innerHTML = `<span style="color: #059669;">🌟 Esatto! C'est parfait : il y a ${targetCroissantsCount === 1 ? 'un croissant' : `${currentQuestion.fr} croissants`} !</span>`;
+        speakFr(currentQuestion.fr, true); // C-11: only the pre-generated number MP3
 
-        setTimeout(() => {
+        scheduleGame(() => {
           currentQuestionIndex++;
           initNumbersCountRound();
         }, 1400);
@@ -1366,7 +1404,7 @@
         btn.classList.add('wrong');
         playTone('wrong');
         fb.innerHTML = `<span style="color: #dc2626;">Conta di nuovo i cornetti e tocca il numero giusto!</span>`;
-        setTimeout(() => {
+        scheduleGame(() => {
           btn.classList.remove('wrong');
         }, 700);
       }
@@ -1378,7 +1416,7 @@
       if (!stage) return;
 
       if (currentQuestionIndex === 0 || roundQuestions.length === 0) {
-        roundQuestions = SEBY_DATA.nombres.filter(n => n.num >= 1 && n.num <= 10).sort(() => 0.5 - Math.random()).slice(0, TOTAL_QUESTIONS_PER_ROUND);
+        startNewRound(PuffinGameUtils.shuffle(SEBY_DATA.nombres.filter(n => n.num >= 1 && n.num <= 10)).slice(0, TOTAL_QUESTIONS_PER_ROUND));
       }
 
       if (currentQuestionIndex >= roundQuestions.length) {
@@ -1394,12 +1432,12 @@
       questionHintsUsed = 0;
 
       const letters = currentSpellWord.split('');
-      const scrambled = [...letters].sort(() => 0.5 - Math.random());
+      const scrambled = PuffinGameUtils.shuffle(letters);
 
       stage.innerHTML = `
         <div class="game-stage-card">
           <div class="game-score-bar">
-            <span class="game-stars-badge">🏆 Punti: <span id="game-score-val">${spellScore}</span> ⭐</span>
+            <span class="game-stars-badge">🏆 Punti: <span id="game-score-val">${roundScore}</span> ⭐</span>
             <span class="game-step-badge">Sfida ${currentQuestionIndex + 1} di ${TOTAL_QUESTIONS_PER_ROUND} ✍️</span>
           </div>
 
@@ -1429,7 +1467,7 @@
         </div>
       `;
 
-      setTimeout(() => speakFr(currentQuestion.fr, true), 350);
+      scheduleGame(() => speakFr(currentQuestion.fr, true), 350);
     }
 
     function pickLetterBubble(char, bubbleIdx) {
@@ -1486,18 +1524,17 @@
       if (isCorrect) {
         playTone('correct');
         fb.innerHTML = `<span style="color: #059669;">🌟 Fantastico! C'est parfait : ${currentSpellWord.toUpperCase()} !</span>`;
-        spellScore += 15;
-        document.getElementById('game-score-val').textContent = spellScore;
+        addRoundPoints(15);
         speakFr(currentSpellWord);
 
-        setTimeout(() => {
+        scheduleGame(() => {
           currentQuestionIndex++;
           initNumbersSpellRound();
         }, 1400);
       } else {
         playTone('wrong');
         fb.innerHTML = `<span style="color: #dc2626;">Oops! La parola giusta era: <b>${currentSpellWord}</b></span>`;
-        setTimeout(() => {
+        scheduleGame(() => {
           resetSpellBubble();
         }, 1400);
       }
@@ -1544,7 +1581,7 @@
       if (!stage) return;
 
       if (currentQuestionIndex === 0 || roundQuestions.length === 0) {
-        roundQuestions = [...SEBY_DATA.salutations].sort(() => 0.5 - Math.random()).slice(0, TOTAL_QUESTIONS_PER_ROUND);
+        startNewRound(PuffinGameUtils.shuffle(SEBY_DATA.salutations).slice(0, TOTAL_QUESTIONS_PER_ROUND));
       }
 
       if (currentQuestionIndex >= roundQuestions.length) {
@@ -1558,13 +1595,13 @@
       questionHintsUsed = 0;
 
       const optionCount = currentDifficulty === 'facile' ? 3 : 4;
-      const otherSaluts = SEBY_DATA.salutations.filter(s => s.id !== currentQuestion.id).sort(() => 0.5 - Math.random()).slice(0, optionCount - 1);
-      const options = [currentQuestion, ...otherSaluts].sort(() => 0.5 - Math.random());
+      const otherSaluts = PuffinGameUtils.shuffle(SEBY_DATA.salutations.filter(s => s.id !== currentQuestion.id)).slice(0, optionCount - 1);
+      const options = PuffinGameUtils.shuffle([currentQuestion, ...otherSaluts]);
 
       stage.innerHTML = `
         <div class="game-stage-card">
           <div class="game-score-bar">
-            <span class="game-stars-badge">🏆 Punti: <span id="game-score-val">${spellScore}</span> ⭐</span>
+            <span class="game-stars-badge">🏆 Punti: <span id="game-score-val">${roundScore}</span> ⭐</span>
             <span class="game-step-badge">Sfida ${currentQuestionIndex + 1} di ${TOTAL_QUESTIONS_PER_ROUND} 👋</span>
           </div>
 
@@ -1591,7 +1628,7 @@
         </div>
       `;
 
-      setTimeout(() => speakFr(currentQuestion.fr, true), 350);
+      scheduleGame(() => speakFr(currentQuestion.fr, true), 350);
     }
 
     function checkSalutationAnswer(btn, chosen, correct) {
@@ -1617,11 +1654,10 @@
         questionAnswered = true;
         btn.classList.add('correct');
         playTone('correct');
-        spellScore += 10;
-        document.getElementById('game-score-val').textContent = spellScore;
+        addRoundPoints(10);
         fb.innerHTML = `<span style="color: #059669;">🎉 Très bien ! C'est parfait !</span>`;
 
-        setTimeout(() => {
+        scheduleGame(() => {
           currentQuestionIndex++;
           initSalutationsRound();
         }, 1300);
@@ -1630,7 +1666,7 @@
         playTone('wrong');
         fb.innerHTML = `<span style="color: #dc2626;">Quasi! Riascolta bene e tocca la carta corretta!</span>`;
         speakFr(correct);
-        setTimeout(() => btn.classList.remove('wrong'), 700);
+        scheduleGame(() => btn.classList.remove('wrong'), 700);
       }
     }
 
@@ -1699,7 +1735,7 @@
           ...SEBY_DATA.couleurs.map(c => ({ id: c.id, fr: c.fr, it: c.it, icon: c.icon, hex: c.hex, border: c.border, type: 'colore' })),
           ...SEBY_DATA.formes.map(f => ({ id: f.id, fr: f.fr, it: f.it, icon: f.icon, type: 'forma' }))
         ];
-        roundQuestions = pool.sort(() => 0.5 - Math.random()).slice(0, TOTAL_QUESTIONS_PER_ROUND);
+        startNewRound(PuffinGameUtils.shuffle(pool).slice(0, TOTAL_QUESTIONS_PER_ROUND));
       }
 
       if (currentQuestionIndex >= roundQuestions.length) {
@@ -1712,17 +1748,18 @@
       questionStartTime = (typeof performance !== 'undefined') ? performance.now() : Date.now();
       questionHintsUsed = 0;
 
-      const otherItems = [
+      const otherPool = [
         ...SEBY_DATA.couleurs.map(c => ({ id: c.id, fr: c.fr, it: c.it, icon: c.icon, hex: c.hex, border: c.border, type: 'colore' })),
         ...SEBY_DATA.formes.map(f => ({ id: f.id, fr: f.fr, it: f.it, icon: f.icon, type: 'forma' }))
-      ].filter(x => x.id !== currentQuestion.id).sort(() => 0.5 - Math.random()).slice(0, 3);
+      ].filter(x => x.id !== currentQuestion.id);
+      const otherItems = PuffinGameUtils.shuffle(otherPool).slice(0, 3);
 
-      const options = [currentQuestion, ...otherItems].sort(() => 0.5 - Math.random());
+      const options = PuffinGameUtils.shuffle([currentQuestion, ...otherItems]);
 
       stage.innerHTML = `
         <div class="game-stage-card">
           <div class="game-score-bar">
-            <span class="game-stars-badge">🏆 Punti: <span id="game-score-val">${spellScore}</span> ⭐</span>
+            <span class="game-stars-badge">🏆 Punti: <span id="game-score-val">${roundScore}</span> ⭐</span>
             <span class="game-step-badge">Sfida ${currentQuestionIndex + 1} di ${TOTAL_QUESTIONS_PER_ROUND} 🎨</span>
           </div>
 
@@ -1748,7 +1785,7 @@
         </div>
       `;
 
-      setTimeout(() => speakFr(currentQuestion.fr, true), 350);
+      scheduleGame(() => speakFr(currentQuestion.fr, true), 350);
     }
 
     function checkCouleurAnswer(btn, chosen, correct) {
@@ -1776,11 +1813,10 @@
         questionAnswered = true;
         btn.classList.add('correct');
         playTone('correct');
-        spellScore += 10;
-        document.getElementById('game-score-val').textContent = spellScore;
+        addRoundPoints(10);
         fb.innerHTML = `<span style="color: #059669;">🎉 Super! Bravissimo! C'est ${correct} !</span>`;
 
-        setTimeout(() => {
+        scheduleGame(() => {
           currentQuestionIndex++;
           initCouleursRound();
         }, 1300);
@@ -1789,7 +1825,7 @@
         playTone('wrong');
         fb.innerHTML = `<span style="color: #dc2626;">Quasi! Riprova a toccare quello giusto!</span>`;
         speakFr(correct);
-        setTimeout(() => btn.classList.remove('wrong'), 700);
+        scheduleGame(() => btn.classList.remove('wrong'), 700);
       }
     }
 
@@ -1848,7 +1884,7 @@
       if (!stage || !sebyObjects.length) return;
 
       if (currentQuestionIndex === 0 || roundQuestions.length === 0) {
-        roundQuestions = [...sebyObjects].sort(() => 0.5 - Math.random()).slice(0, TOTAL_QUESTIONS_PER_ROUND);
+        startNewRound(PuffinGameUtils.shuffle(sebyObjects).slice(0, TOTAL_QUESTIONS_PER_ROUND));
       }
 
       if (currentQuestionIndex >= roundQuestions.length) {
@@ -1861,16 +1897,13 @@
       questionStartTime = (typeof performance !== 'undefined') ? performance.now() : Date.now();
       questionHintsUsed = 0;
 
-      const others = sebyObjects
-        .filter(x => x.id !== currentQuestion.id)
-        .sort(() => 0.5 - Math.random())
-        .slice(0, 3);
-      const options = [currentQuestion, ...others].sort(() => 0.5 - Math.random());
+      const others = PuffinGameUtils.shuffle(sebyObjects.filter(x => x.id !== currentQuestion.id)).slice(0, 3);
+      const options = PuffinGameUtils.shuffle([currentQuestion, ...others]);
 
       stage.innerHTML = `
         <div class="game-stage-card">
           <div class="game-score-bar">
-            <span class="game-stars-badge">🏆 Punti: <span id="game-score-val">${spellScore}</span> ⭐</span>
+            <span class="game-stars-badge">🏆 Punti: <span id="game-score-val">${roundScore}</span> ⭐</span>
             <span class="game-step-badge">Sfida ${currentQuestionIndex + 1} di ${TOTAL_QUESTIONS_PER_ROUND} 🎒</span>
           </div>
 
@@ -1900,7 +1933,7 @@
         </div>
       `;
 
-      setTimeout(() => speakFr(currentQuestion.infinitive, true), 350);
+      scheduleGame(() => speakFr(currentQuestion.infinitive, true), 350);
     }
 
     function checkObjetAnswer(btn, chosen, correct) {
@@ -1926,11 +1959,10 @@
         questionAnswered = true;
         btn.classList.add('correct');
         playTone('correct');
-        spellScore += 10;
-        document.getElementById('game-score-val').textContent = spellScore;
+        addRoundPoints(10);
         fb.innerHTML = `<span style="color: #059669;">🎉 Super! Bravissimo! C'est ${correct} !</span>`;
 
-        setTimeout(() => {
+        scheduleGame(() => {
           currentQuestionIndex++;
           initObjetsRound();
         }, 1300);
@@ -1939,7 +1971,7 @@
         playTone('wrong');
         fb.innerHTML = `<span style="color: #dc2626;">Quasi! Riascolta bene e tocca l'oggetto giusto!</span>`;
         speakFr(correct);
-        setTimeout(() => btn.classList.remove('wrong'), 700);
+        scheduleGame(() => btn.classList.remove('wrong'), 700);
       }
     }
 
@@ -1948,7 +1980,7 @@
     // =========================================================================
     function renderRoundVictory(stageEl, categoryName) {
       playTone('fanfare');
-      submitPuffinScore(spellScore, categoryName);
+      submitPuffinScore(roundScore, categoryName);
 
       stageEl.innerHTML = `
         <div class="game-stage-card" style="border-color: #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);">
@@ -1958,7 +1990,7 @@
 
           <div style="margin: 20px 0;">
             <span class="game-stars-badge" style="font-size: 1.4rem; padding: 10px 24px;">
-              Punteggio Totale: ${spellScore} Punti ⭐
+              Punteggio: ${roundScore} Punti ⭐
             </span>
           </div>
 
@@ -2014,14 +2046,32 @@
     }
 
     // Score persistence with PuffinLogin
-    function submitPuffinScore(pts, mode) {
+    function submitPuffinScore(pts, categoryName) {
       if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
         const user = (typeof getActiveFrenchUser === 'function' ? getActiveFrenchUser() : 'seby') || 'seby';
-        window.PuffinLogin.submitScore({
+        const submode = currentCategory === 'nombres' ? numbersGameSubMode : 'listen';
+        const p = PuffinGameUtils.resolvePlayer();
+        const payload = {
           appId: 'ale-french',
           score: pts,
-          extra: { mode: mode, player: user, difficulty: currentDifficulty }
-        }).catch(err => console.debug('Puffin score sync:', err));
+          mode: 'seby-' + currentCategory + '-' + submode,
+          started_at: new Date(roundStartedAt).toISOString(),
+          duration_sec: Math.max(0, Math.round((Date.now() - roundStartedAt) / 1000)),
+          extra: {
+            category: categoryName,
+            player: user,
+            difficulty: currentDifficulty,
+            is_bot: PuffinGameUtils.isBotRun()
+          }
+        };
+        // T15 / UX-03: attach the known player; leave undefined otherwise so
+        // PuffinLogin's own logged-in user fallback still applies.
+        if (p) {
+          payload.player_id = p.id ?? null;
+          payload.guest_name = p.guestName ?? null;
+        }
+        Promise.resolve(window.PuffinLogin.submitScore(payload))
+          .catch(err => console.debug('Puffin score sync:', err));
       }
     }
 

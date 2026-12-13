@@ -708,7 +708,7 @@
     { word: 'rot', it: 'rosso', hint: 'Il colore brillante di una mela matura!', emoji: '🍎', img: 'images/de/der-apfel.jpg' },
     { word: 'grün', it: 'verde', hint: 'Il colore di una rana nello stagno!', emoji: '🐸', img: 'images/de/der-frosch.jpg' },
     { word: 'schlau', it: 'furbo / astuto', hint: 'Come una volpe intelligente nel bosco!', emoji: '🦊', img: 'images/de/der-fuchs.jpg' },
-    { word: 'hoch', it: 'alto', hint: 'Come il collo lunghissimo di una giraffa!', emoji: '🦒', img: 'images/de/die-giraffe.jpg' }
+    { word: 'hoch', it: 'alto', hint: 'Come una giraffa che arriva in cima all\'albero!', emoji: '🦒', img: 'images/de/die-giraffe.jpg' }
   ];
 
   const nounPhrasesRaw = [
@@ -718,7 +718,7 @@
       noun: 'Kinder',
       template: 'die ___ Kinder',
       best: 'fröhlichen',
-      choices: ['fröhlichen', 'runden', 'sauren', 'nassen'],
+      choices: ['fröhlichen', 'runden', 'sauren', 'reifen'],
       accepted: ['fröhlichen', 'witzigen', 'wilden', 'schnellen', 'kleinen', 'lauten', 'lieben', 'netten', 'guten'],
       it: 'i bambini allegri',
       emoji: '🧒',
@@ -730,7 +730,7 @@
       noun: 'Löwe',
       template: 'der ___ Löwe',
       best: 'wilde',
-      choices: ['wilde', 'saure', 'bunte', 'nasse'],
+      choices: ['wilde', 'saure', 'bunte', 'reife'],
       accepted: ['wilde', 'schnelle', 'große', 'laute', 'starke', 'mutige', 'gelbe', 'müde'],
       it: 'il leone selvatico',
       emoji: '🦁',
@@ -793,7 +793,7 @@
     { left: 'leise', right: 'laut', itLeft: 'silenzioso', itRight: 'rumoroso', emojiLeft: '🤫', emojiRight: '📢' },
     { left: 'klein', right: 'groß', itLeft: 'piccolo', itRight: 'grande', emojiLeft: '🐜', emojiRight: '🐘' },
     { left: 'dunkel', right: 'hell', itLeft: 'scuro', itRight: 'chiaro', emojiLeft: '🌑', emojiRight: '☀️' },
-    { left: 'sauber', right: 'dreckig', itLeft: 'pulito', itRight: 'sporco', emojiLeft: '✨', emojiRight: '🥾' },
+    { left: 'sauber', right: 'schmutzig', itLeft: 'pulito', itRight: 'sporco', emojiLeft: '✨', emojiRight: '🥾' },
     { left: 'hoch', right: 'tief', itLeft: 'alto', itRight: 'profondo / basso', emojiLeft: '🏔️', emojiRight: '🕳️' }
   ];
 
@@ -862,7 +862,7 @@
       highlightIndices: [0, 1],
       note: 'Si pronuncia "Scht-" ma si scrive St!',
       it: 'la cicogna',
-      emoji: '🦢',
+      emoji: '🪺',
       img: 'images/de/p3/storch.jpg'
     },
     {
@@ -882,7 +882,7 @@
       highlightIndices: [0, 1],
       note: 'Inizia con Sp (si legge Schp)!',
       it: 'il temperamatite',
-      emoji: '✂️',
+      emoji: '✏️',
       img: 'images/de/p3/spitzer.jpg'
     },
     {
@@ -961,7 +961,7 @@
       category: 'st',
       trap: 'st',
       highlightIndices: [3, 4],
-      note: 'Contiene "st" dentro Mon-ster!',
+      note: 'Contiene "st" dentro Mons-ter (in mezzo alla parola si legge s-t, non Scht)!',
       it: 'il mostro',
       emoji: '👾',
       img: 'images/de/p3/monster.jpg'
@@ -971,7 +971,7 @@
       category: 'st',
       trap: 'st',
       highlightIndices: [3, 4],
-      note: 'Contiene "st" dentro Fen-ster!',
+      note: 'Contiene "st" dentro Fens-ter (in mezzo alla parola si legge s-t, non Scht)!',
       it: 'la finestra',
       emoji: '🪟',
       img: 'images/une-fenetre.jpg'
@@ -1216,7 +1216,7 @@
       displayAfter: 'r',
       answer: 'ie',
       it: 'l\'ornitorinco',
-      emoji: '🦫',
+      emoji: '🐾',
       img: 'images/de/p3/schnabeltier-win.jpg',
       ruleHint: 'In Schnabeltiiier (Tier = animale) la i è lunga → si scrive ie!'
     },

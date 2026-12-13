@@ -38,8 +38,9 @@
     }
   }
 
-  function getFrenchProfileDefaults() {
-    const user = getActiveUser() || 'ale';
+  function getFrenchProfileDefaults(explicitUser) {
+    // T13: when a user is passed, never touch localStorage/window (testable via require()).
+    const user = explicitUser || getActiveUser() || 'ale';
     if (user === 'seby') {
       return {
         user: 'seby',
@@ -365,7 +366,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { detectPageLang, resolveLangSwitchTarget, resolveBreadcrumbs };
+    module.exports = { detectPageLang, resolveLangSwitchTarget, resolveBreadcrumbs, getFrenchProfileDefaults };
   }
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return;

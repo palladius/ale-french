@@ -304,34 +304,7 @@ test('8. mots-caches.html and french/mots-caches/index.html follow Slinguazzo UI
   assert.match(routeHtml, /\.\.\/\.\.\/mots-caches\.html/, 'french/mots-caches/index.html must redirect to ../../mots-caches.html');
 });
 
-// Local fallback matching src/lang-hint.js contract so tests work both standalone and with src/lang-hint.js
-function resolvePromptLang(targetLang, uiLang) {
-  if (targetLang === 'it') return 'en';
-  if (targetLang === 'en') return 'it';
-  return uiLang === 'en' ? 'en' : 'it';
-}
-
-function foldForSpoiler(s) {
-  return String(s || '')
-    .toLowerCase()
-    .replace(/ß/g, 'ss')
-    .replace(/œ/g, 'oe')
-    .replace(/æ/g, 'ae')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function hasSelfSpoiler(promptText, targetAnswer) {
-  const p = foldForSpoiler(promptText);
-  const a = foldForSpoiler(targetAnswer);
-  if (!p || !a) return false;
-  if (p === a) return true;
-  const tokens = a.split(' ').filter((t) => t.length >= 3);
-  return tokens.some((tok) => p.includes(tok));
-}
+// T20: no private copy of the anti-spoiler logic — the suite must exercise the SHIPPED src/lang-hint.js.
 
 test('9. mots-caches-data.js expands to 4 languages (FR, DE>=32, IT>=32, EN>=32) with per-lang audio entries', () => {
   const data = require(path.join(ROOT_DIR, 'mots-caches-data.js'));
@@ -380,13 +353,12 @@ test('9. mots-caches-data.js expands to 4 languages (FR, DE>=32, IT>=32, EN>=32)
 
 test('10. Anti-Self-Spoiler Guard: ZERO self-spoiling hints across all 4 languages in BOTH uiLang=it and uiLang=en', () => {
   const data = require(path.join(ROOT_DIR, 'mots-caches-data.js'));
-  let langHint = null;
   const langHintPath = path.join(ROOT_DIR, 'src', 'lang-hint.js');
-  if (fs.existsSync(langHintPath)) {
-    langHint = require(langHintPath);
-  }
-  const resolveLang = langHint ? langHint.resolvePromptLanguage : resolvePromptLang;
-  const checkSpoiler = langHint ? langHint.hasSelfSpoiler : hasSelfSpoiler;
+  assert.ok(fs.existsSync(langHintPath), 'src/lang-hint.js must exist (no silent fallback implementation)');
+  const langHint = require(langHintPath);
+  assert.equal(typeof langHint.hasSelfSpoiler, 'function');
+  const resolveLang = langHint.resolvePromptLanguage;
+  const checkSpoiler = langHint.hasSelfSpoiler;
 
   // Verify IT pack fixed zaino -> zaino self-spoiler!
   const itPack = data.getPackById('it-natura-scuola');
@@ -436,8 +408,8 @@ test('11. 10-run grid variability & 100% placement across all 4 languages (FR, D
 test('12. mots-caches.html multilingual upgrade & redirect routes for DE/IT/EN exist', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'mots-caches.html'), 'utf8');
   assert.match(html, /src="src\/lang-hint\.js/, 'mots-caches.html must load src/lang-hint.js');
-  assert.match(html, /src="src\/puffin-header\.js\?v=5"/, 'mots-caches.html must use puffin-header.js?v=5');
-  assert.match(html, /src="src\/puffin-footer\.js\?v=2"/, 'mots-caches.html must use puffin-footer.js?v=2');
+  assert.match(html, /src="src\/puffin-header\.js\?v=[0-9a-z]+"/, 'mots-caches.html must use puffin-header.js?v=5');
+  assert.match(html, /src="src\/puffin-footer\.js\?v=[0-9a-z]+"/, 'mots-caches.html must use puffin-footer.js?v=2');
   assert.match(html, /puffin-settings-changed/, 'mots-caches.html must listen to puffin-settings-changed for uiLang');
   assert.match(html, /audio\/de\/games\//, 'mots-caches.html must play audio/de/games/<slug>.mp3');
   assert.match(html, /audio\/it\/games\//, 'mots-caches.html must play audio/it/games/<slug>.mp3');

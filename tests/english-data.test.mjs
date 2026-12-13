@@ -128,7 +128,7 @@ test('5. Generator script scripts/generate-english-tts.mjs follows GEMINI.md rul
   assert.match(src, /speech_metadata/, 'Must pass style via parts[].speech_metadata.style');
   assert.match(src, /en-GB/, 'Must specify en-GB style');
   assert.match(src, /Created with gemini-3\.8-flash-tts/, 'Must embed ID3 metadata');
-  assert.match(src, /hasGeminiMetadata/, 'Must skip already-valid MP3s idempotently');
+  assert.match(src, /isUpToDateGeminiClip\(/, 'Must skip already-valid MP3s idempotently');
 });
 
 test('6. 24/24 static gemini-3.8-flash-tts MP3s + ID3 tags + audio/en/manifest.json exist', () => {

@@ -1,0 +1,19 @@
+# Secrets — TTS/image generators read GEMINI_API_KEY from ROOT/.env
+.env
+.env.*
+!.env.example
+
+# Local machine markers (never commit)
+.chumbia.touch
+
+# Generator / tooling scratch
+*.wav
+*.tmp
+tmp/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+test-results/
+playwright-report/
+.DS_Store

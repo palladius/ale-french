@@ -185,7 +185,7 @@ test('4. All 5 HTML pages (including seby.html) load audio-player.js, escape apo
     const html = fs.readFileSync(fullPath, 'utf8');
     assert.match(
       html,
-      /<script\s+src=["']audio-player\.js["']><\/script>/,
+      /<script\s+src=["']audio-player\.js(?:\?v=[0-9a-z]+)?["']><\/script>/,
       `${file} must include <script src="audio-player.js"></script>`
     );
     assert.match(

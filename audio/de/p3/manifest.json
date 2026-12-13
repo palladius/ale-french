@@ -1335,15 +1335,6 @@
       "createdAt": "2026-12-02T20:29:38.260Z",
       "sha256": "67e09655ed19722fb824657ea980c78b91c2cd9177364288d4cd9746c8f85ed1"
     },
-    "dreckig": {
-      "slug": "dreckig",
-      "text": "dreckig",
-      "file": "audio/de/p3/dreckig.mp3",
-      "model": "gemini-3.8-flash-tts",
-      "voiceName": "Aoede",
-      "createdAt": "2026-12-02T20:29:38.935Z",
-      "sha256": "6d270171f9179d71ed3eaa41fb849310670d647f4189390f9fad86089c980e71"
-    },
     "sauber": {
       "slug": "sauber",
       "text": "sauber",
@@ -1991,7 +1982,16 @@
       "voiceName": "Aoede",
       "createdAt": "2026-12-04T07:32:07.478Z",
       "sha256": "158696749379778ba0458fa9ab9da28b7e771967c46e62e1389c2a560e30ea65"
+    },
+    "schmutzig": {
+      "slug": "schmutzig",
+      "text": "schmutzig",
+      "file": "audio/de/p3/schmutzig.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:53.816Z",
+      "sha256": "893a27ebf759c610b8b0b3aae1f458ca5f3d613e662fee1c70d6de5db66eadb9"
     }
   },
-  "updatedAt": "2026-12-04T07:32:07.479Z"
+  "updatedAt": "2026-12-13T14:23:53.816Z"
 }

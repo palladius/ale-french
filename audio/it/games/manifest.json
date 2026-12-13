@@ -804,15 +804,6 @@
       "createdAt": "2026-12-06T20:19:41.066Z",
       "sha256": "7525c201e6494a8546492109ec61fc21a451a057c80c9db4e3578271ff69b014"
     },
-    "mi-aiuti-a-preparare-lo-zaino": {
-      "slug": "mi-aiuti-a-preparare-lo-zaino",
-      "text": "Mi aiuti a preparare lo zaino?",
-      "file": "audio/it/games/mi-aiuti-a-preparare-lo-zaino.mp3",
-      "model": "gemini-3.8-flash-tts",
-      "voiceName": "Aoede",
-      "createdAt": "2026-12-06T20:19:41.504Z",
-      "sha256": "1cb0aa4f6268481b8612642875dec484cad733bcb1533291b3f2883a23192880"
-    },
     "la-tartaruga-cammina-lentamente-nel-prato": {
       "slug": "la-tartaruga-cammina-lentamente-nel-prato",
       "text": "La tartaruga cammina lentamente nel prato.",
@@ -849,15 +840,6 @@
       "createdAt": "2026-12-06T20:19:42.231Z",
       "sha256": "1c9ce73eea1d4f08865fda6be00b5c147ba1b528361942e4a29d27ff703dfdda"
     },
-    "vuoi-una-fetta-di-torta-alle-mele": {
-      "slug": "vuoi-una-fetta-di-torta-alle-mele",
-      "text": "Vuoi una fetta di torta alle mele?",
-      "file": "audio/it/games/vuoi-una-fetta-di-torta-alle-mele.mp3",
-      "model": "gemini-3.8-flash-tts",
-      "voiceName": "Aoede",
-      "createdAt": "2026-12-06T20:19:42.714Z",
-      "sha256": "230923b561974433f01083e9193ac0d11cd85c2536db78e52a226e66b0d3fae1"
-    },
     "quante-sillabe-ha-la-parola-farfalla": {
       "slug": "quante-sillabe-ha-la-parola-farfalla",
       "text": "Quante sillabe ha la parola farfalla?",
@@ -867,15 +849,6 @@
       "createdAt": "2026-12-06T20:19:43.108Z",
       "sha256": "750b6dd47fb355a45b2a44ff8e22e26aa56071d7b1f9b4ab1f75096880e5dd85"
     },
-    "hai-visto-il-riccio-dietro-la-zucca": {
-      "slug": "hai-visto-il-riccio-dietro-la-zucca",
-      "text": "Hai visto il riccio dietro la zucca?",
-      "file": "audio/it/games/hai-visto-il-riccio-dietro-la-zucca.mp3",
-      "model": "gemini-3.8-flash-tts",
-      "voiceName": "Aoede",
-      "createdAt": "2026-12-06T20:19:43.232Z",
-      "sha256": "6c9c477e5811ec7e67cc236bc631c6c8befe9fc0cc344f0653ceb7fe1f687c31"
-    },
     "qual-e-il-tuo-animale-preferito": {
       "slug": "qual-e-il-tuo-animale-preferito",
       "text": "Qual è il tuo animale preferito?",
@@ -884,15 +857,6 @@
       "voiceName": "Aoede",
       "createdAt": "2026-12-06T20:19:43.745Z",
       "sha256": "4216962e9c6afd97d7cca756b39f268edcbde68d26c935d9696fba9c9a119f6d"
-    },
-    "metti-subito-in-ordine-la-tua-cameretta": {
-      "slug": "metti-subito-in-ordine-la-tua-cameretta",
-      "text": "Metti subito in ordine la tua cameretta!",
-      "file": "audio/it/games/metti-subito-in-ordine-la-tua-cameretta.mp3",
-      "model": "gemini-3.8-flash-tts",
-      "voiceName": "Aoede",
-      "createdAt": "2026-12-06T20:19:43.987Z",
-      "sha256": "050cdabb457098c91783be9bf342df1ab83be2a47c2d43931bfade5b4cfb8335"
     },
     "che-bellissimo-arcobaleno-nel-cielo": {
       "slug": "che-bellissimo-arcobaleno-nel-cielo",
@@ -911,24 +875,6 @@
       "voiceName": "Aoede",
       "createdAt": "2026-12-06T20:19:44.401Z",
       "sha256": "3786abfa6cd1343906c32e398e159f61d1d639e95ee32f4eec22f6a446470f46"
-    },
-    "corri-veloce-prima-che-piova": {
-      "slug": "corri-veloce-prima-che-piova",
-      "text": "Corri veloce prima che piova!",
-      "file": "audio/it/games/corri-veloce-prima-che-piova.mp3",
-      "model": "gemini-3.8-flash-tts",
-      "voiceName": "Aoede",
-      "createdAt": "2026-12-06T20:19:44.498Z",
-      "sha256": "df6585cee84711bf45b2b8224fc2e6b0b263479493e910bed8d96268ddfe299b"
-    },
-    "fermati-subito-al-semaforo-rosso": {
-      "slug": "fermati-subito-al-semaforo-rosso",
-      "text": "Fermati subito al semaforo rosso!",
-      "file": "audio/it/games/fermati-subito-al-semaforo-rosso.mp3",
-      "model": "gemini-3.8-flash-tts",
-      "voiceName": "Aoede",
-      "createdAt": "2026-12-06T20:19:44.710Z",
-      "sha256": "7d16afcf3206232fd8802ac6bb77f5aac6107de60dc3a836e4595cb4c0f8827d"
     },
     "evviva-abbiamo-vinto-la-medaglia-d-oro": {
       "slug": "evviva-abbiamo-vinto-la-medaglia-d-oro",
@@ -2981,7 +2927,61 @@
       "voiceName": "Aoede",
       "createdAt": "2026-12-06T20:48:44.772Z",
       "sha256": "61e4b0b57235c1f21fd7a4ce39769213b788d46f9ad54788dbae0eee075879fb"
+    },
+    "quante-fette-di-torta-alle-mele-vuoi": {
+      "slug": "quante-fette-di-torta-alle-mele-vuoi",
+      "text": "Quante fette di torta alle mele vuoi?",
+      "file": "audio/it/games/quante-fette-di-torta-alle-mele-vuoi.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:56.788Z",
+      "sha256": "a779ab874ecda60001bd5ec443d1250ccfb5d69123f4243ff45f74779a572348"
+    },
+    "chi-mi-aiuta-a-preparare-lo-zaino": {
+      "slug": "chi-mi-aiuta-a-preparare-lo-zaino",
+      "text": "Chi mi aiuta a preparare lo zaino?",
+      "file": "audio/it/games/chi-mi-aiuta-a-preparare-lo-zaino.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:56.959Z",
+      "sha256": "7b53732a31df6385ad801d489260e3088b73b32bd0b91b13c57a4cf2ce8db7fd"
+    },
+    "chi-ha-visto-il-riccio-dietro-la-zucca": {
+      "slug": "chi-ha-visto-il-riccio-dietro-la-zucca",
+      "text": "Chi ha visto il riccio dietro la zucca?",
+      "file": "audio/it/games/chi-ha-visto-il-riccio-dietro-la-zucca.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:57.169Z",
+      "sha256": "c661e09c22d5689279e53bd2977cc215b7f04be6c2c578b43f9cb616cdd26548"
+    },
+    "evviva-la-cameretta-e-finalmente-in-ordine": {
+      "slug": "evviva-la-cameretta-e-finalmente-in-ordine",
+      "text": "Evviva, la cameretta è finalmente in ordine!",
+      "file": "audio/it/games/evviva-la-cameretta-e-finalmente-in-ordine.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:57.319Z",
+      "sha256": "7d187bb398ff711930852d00fa6c8ce7b22611d58ccdadb48a2048a89c980da6"
+    },
+    "aiuto-sta-arrivando-un-temporale": {
+      "slug": "aiuto-sta-arrivando-un-temporale",
+      "text": "Aiuto, sta arrivando un temporale!",
+      "file": "audio/it/games/aiuto-sta-arrivando-un-temporale.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:58.487Z",
+      "sha256": "1b9fcd1dd880b01207b69d16d449def34bf0d5ee7e4bf9a89f5dc800f212612b"
+    },
+    "attenta-il-semaforo-e-rosso": {
+      "slug": "attenta-il-semaforo-e-rosso",
+      "text": "Attenta, il semaforo è rosso!",
+      "file": "audio/it/games/attenta-il-semaforo-e-rosso.mp3",
+      "model": "gemini-3.8-flash-tts",
+      "voiceName": "Aoede",
+      "createdAt": "2026-12-13T14:23:58.657Z",
+      "sha256": "38d62400cb1239e7754015b0e317d91f95c3c72215458e5b5048acb2924d7d7a"
     }
   },
-  "updatedAt": "2026-12-06T20:49:01.018Z"
+  "updatedAt": "2026-12-13T14:54:14.089Z"
 }

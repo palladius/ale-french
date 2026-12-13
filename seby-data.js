@@ -7,7 +7,7 @@ const SEBY_DATA = {
       id: "bonjour",
       fr: "Bonjour",
       it: "Buongiorno / Ciao",
-      phonetic: "bon-giùr",
+      phonetic: "bon-jùr",
       icon: "☀️",
       example_fr: "Bonjour maîtresse !",
       example_it: "Buongiorno maestra!",
@@ -77,7 +77,7 @@ const SEBY_DATA = {
       id: "quel-age-as-tu",
       fr: "Quel âge as-tu ?",
       it: "Quanti anni hai?",
-      phonetic: "kèl ag-ia-tü?",
+      phonetic: "kè-laj a-tü?",
       icon: "🎂",
       example_fr: "Quel âge as-tu ? — J'ai 6 ans.",
       example_it: "Quanti anni hai? — Ho 6 anni.",
@@ -87,7 +87,7 @@ const SEBY_DATA = {
       id: "jai-6-ans",
       fr: "J'ai 6 ans",
       it: "Ho 6 anni",
-      phonetic: "jè sis an",
+      phonetic: "jè siz‿an",
       icon: "🎈",
       example_fr: "Moi, j'ai 6 ans !",
       example_it: "Io ho 6 anni!",
@@ -177,7 +177,7 @@ const SEBY_DATA = {
     { id: "le-cercle", fr: "le cercle", it: "il cerchio", icon: "⭕", phonetic: "le sercl" },
     { id: "le-carre", fr: "le carré", it: "il quadrato", icon: "⬛", phonetic: "le car-rè" },
     { id: "le-triangle", fr: "le triangle", it: "il triangolo", icon: "🔺", phonetic: "le tri-angl" },
-    { id: "le-rectangle", fr: "le rectangle", it: "il rettangolo", icon: "🟩", phonetic: "le rèk-tangl" }
+    { id: "le-rectangle", fr: "le rectangle", it: "il rettangolo", icon: "▭", phonetic: "le rèk-tangl" }
   ]
 };
 

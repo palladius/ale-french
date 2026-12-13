@@ -7,11 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css?v=4">
-  <script type="module" src="./src/puffin-login.js"></script>
-  <script src="src/puffin-header.js?v=5"></script>
-  <script src="src/puffin-footer.js?v=1"></script>
-  <script src="src/device-mode.js?v=1"></script>
+  <link rel="stylesheet" href="profile-switcher.css?v=6e58c252">
+  <script type="module" src="./src/puffin-login.js?v=55cddf15"></script>
+  <script src="src/puffin-header.js?v=de9d7be9"></script>
+  <script src="src/puffin-footer.js?v=dccded04"></script>
+  <script src="src/device-mode.js?v=23c714ec"></script>
   <style>
     :root {
       --bg-main: #f1f5f9;
@@ -799,10 +799,11 @@
 
   <puffin-footer lang="de"></puffin-footer>
 
-  <script src="audio-player.js"></script>
-  <script src="telemetry.js"></script>
-  <script src="profile-switcher.js"></script>
-  <script src="german-data.js"></script>
+  <script src="audio-player.js?v=e6282ede"></script>
+  <script src="telemetry.js?v=f41b3e5e"></script>
+  <script src="profile-switcher.js?v=da452df5"></script>
+  <script src="german-data.js?v=ef71ffc4"></script>
+  <script src="src/game-utils.js?v=5acafa31"></script>
   <script>
     (function () {
       const {
@@ -962,14 +963,19 @@
         const durationSec = Math.max(1, Math.round((Date.parse(endedIso) - Date.parse(exam.startedAt)) / 1000));
         if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
           try {
+            const GU = window.PuffinGameUtils;
+            const player = GU ? GU.resolvePlayer() : null; // UX-03
+            const identity = player ? { player_id: player.id ?? null, guest_name: player.guestName ?? null } : {};
             window.PuffinLogin.submitScore({
               appId: 'ale-french',
+              ...identity,
               score: exam.points,
               mode: `deutsch-l${levelNum}`,
               started_at: exam.startedAt,
               ended_at: endedIso,
               duration_sec: durationSec,
               extra: {
+                is_bot: GU ? GU.isBotRun() : false, // T15
                 language: 'de',
                 level: levelNum,
                 app_version: window.ALE_FRENCH_VERSION || '2.1.0',
@@ -1067,8 +1073,12 @@
         if (!state.deck.length) prepareDeckForLevel();
         return state.deck[state.qIndex % state.deck.length];
       }
+      // Read-only test hook (used by tests/e2e/test_german.py).
+      window.__germanDebug = () => ({ noun: state.deck.length ? currentNoun() : null, qIndex: state.qIndex, l5Mode: state.l5Mode, exam: state.exam ? { ...state.exam } : null });
 
       function advanceExamOrNext() {
+        clearAdvanceTimer();
+        if (state.exam && state.exam.finished) return; // LOG-05: never finish/submit twice
         if (state.exam && state.exam.answered >= state.exam.total) {
           state.exam.finished = true;
           submitExamToPuffin(state.level, state.exam);
@@ -1640,6 +1650,7 @@
         document.getElementById('btnL5Pl').addEventListener('click', () => { state.l5Mode = 'plural'; startFreshExam(); });
         document.getElementById('btnHearL5').addEventListener('click', () => speakDe(isPlural ? `die ${n.plural}` : `${n.article} ${n.singular}`));
         document.getElementById('btnSkipL5').addEventListener('click', () => {
+          if (answered) return; // LOG-05: already scored, the auto-advance is pending
           recordExamAttempt(false, n, isPlural ? `die ${n.plural}` : `${n.article} ${n.singular}`, 'l5-typing', '(skipped)');
           if (state.exam) state.exam.answered += 1;
           advanceExamOrNext();
@@ -1654,9 +1665,11 @@
 
         stage.querySelectorAll('.umlaut-key').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (inputEl.disabled) return;
             const ch = btn.dataset.ch;
-            const start = inputEl.selectionStart || inputEl.value.length;
-            const end = inputEl.selectionEnd || inputEl.value.length;
+            // LOG-20: caret at 0 is valid (|| would treat it as "end").
+            const start = inputEl.selectionStart ?? inputEl.value.length;
+            const end = inputEl.selectionEnd ?? inputEl.value.length;
             inputEl.value = inputEl.value.slice(0, start) + ch + inputEl.value.slice(end);
             inputEl.focus();
             inputEl.setSelectionRange(start + ch.length, start + ch.length);
@@ -1701,20 +1714,38 @@
         else renderLevel5(stage);
       }
 
+      // <puffin-header> owns the breadcrumbs (bilingual, data-label-it/en). On a level switch we
+      // only relabel the current crumb in place (and add the "Nomen" step if the page was opened
+      // without ?level), mirroring buildBreadcrumbsForPage('german.html').
       function updateGermanBreadcrumb(lv) {
         const nav = document.getElementById('puffin-breadcrumbs');
         if (!nav) return;
-        const lvNames = { 0: 'Esplora', 1: 'der / die / das', 2: 'Categorie', 3: 'Plurali', 4: 'Laute', 5: 'Tastiera' };
-        const label = lvNames[Number(lv)] || 'Nomen & Artikel';
-        nav.innerHTML = `
-          <a href="index.html?lang=de">PuffinLingua</a>
-          <span class="crumb-sep">›</span>
-          <a href="index.html?lang=de">Deutsch</a>
-          <span class="crumb-sep">›</span>
-          <a href="german.html?level=0">Nomen</a>
-          <span class="crumb-sep">›</span>
-          <span class="crumb-current">${label}</span>
-        `;
+        const LV = {
+          0: ['Esplora', 'Explore'], 1: ['der / die / das', 'der / die / das'], 2: ['Categorie', 'Categories'],
+          3: ['Plurali', 'Plurals'], 4: ['Laute', 'Sounds'], 5: ['Tastiera', 'Keyboard']
+        };
+        const pair = LV[Number(lv)];
+        if (!pair) return;
+        let uiEn = false;
+        try { uiEn = typeof window.getPuffinSettings === 'function' && window.getPuffinSettings().uiLang === 'en'; } catch (_) {}
+        const current = nav.querySelector('.crumb-current');
+        if (!current) return;
+        const hasNomen = Array.from(nav.querySelectorAll('a')).some((a) => /german\.html\?level=0/.test(a.getAttribute('href') || ''));
+        if (!hasNomen) {
+          const sep = document.createElement('span');
+          sep.className = 'crumb-sep';
+          sep.textContent = '›';
+          const a = document.createElement('a');
+          a.href = 'german.html?level=0';
+          a.innerHTML = '<span data-label-it="Nomen" data-label-en="Nomen">Nomen</span>';
+          current.before(a, sep);
+        }
+        current.innerHTML = '';
+        const span = document.createElement('span');
+        span.setAttribute('data-label-it', pair[0]);
+        span.setAttribute('data-label-en', pair[1]);
+        span.textContent = uiEn ? pair[1] : pair[0];
+        current.appendChild(span);
       }
 
       function selectLevel(lv) {
@@ -1754,6 +1785,7 @@
           document.querySelectorAll('#worksheetFilters .rail-chip').forEach((c) => c.classList.remove('active'));
           chip.classList.add('active');
           state.filter = chip.dataset.filter;
+          clearAdvanceTimer(); // LOG-20: a pending advance must not skip Q1 of the new deck
           prepareDeckForLevel();
           renderStage();
         });

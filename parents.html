@@ -7,10 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css?v=4">
-  <script type="module" src="./src/puffin-login.js"></script>
-  <script src="src/puffin-header.js?v=5"></script>
-  <script src="src/puffin-footer.js?v=1"></script>
+  <link rel="stylesheet" href="profile-switcher.css?v=6e58c252">
+  <script type="module" src="./src/puffin-login.js?v=55cddf15"></script>
+  <script src="src/puffin-header.js?v=de9d7be9"></script>
+  <script src="src/puffin-footer.js?v=dccded04"></script>
+  <script src="src/device-mode.js?v=23c714ec"></script>
   <style>
     :root { --bg: #f1f5f9; --surface: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -286,6 +287,7 @@
             <button type="button" class="pill-btn" data-child="ale">🦁 Alessandro</button>
             <button type="button" class="pill-btn" data-child="seby">🐻 Sebastian</button>
           </div>
+          <button type="button" class="pill-btn" id="btnToggleTest" aria-pressed="false" title="Mostra anche le partite di test (bot) e degli ospiti">🧪 Test &amp; ospiti: nascosti</button>
           <button type="button" class="refresh-btn" id="btnRefresh">🔄 Aggiorna</button>
           <button type="button" class="lock-action-btn" id="btnLockParents">🔒 Blocca</button>
         </div>
@@ -318,8 +320,8 @@
 
   <puffin-footer lang="it"></puffin-footer>
 
-  <script src="parents-dashboard.js?v=3"></script>
-  <script src="profile-switcher.js"></script>
+  <script src="parents-dashboard.js?v=50215203"></script>
+  <script src="profile-switcher.js?v=da452df5"></script>
   <script>
     (function () {
       const SCORES_URL = 'https://puffin-login-932724269481.europe-west1.run.app/v1/scores?game_id=ale-french&limit=200';
@@ -335,6 +337,8 @@
         validateParentPassphrase,
         isParentDashboardUnlocked,
         normalizeChildId,
+        isTestOrGuestScore,
+        avatarForChild,
         resolveModeKey,
         resolveAccuracy,
         resolveDurationSec,
@@ -345,6 +349,7 @@
       let allCards = [];
       let dateRange = 'today';
       let childFilter = 'all';
+      let includeTest = false; // T3: bot / guest runs hidden unless the parent asks for them
       let hasAppliedInitialRange = false;
       let manualLocked = false;
       let scoresLoadedOnce = false;
@@ -487,7 +492,7 @@
       function renderDashboard() {
         renderAchievementsWall();
 
-        const filtered = filterScoresByDateAndChild(allScores, { dateRange, child: childFilter })
+        const filtered = filterScoresByDateAndChild(allScores, { dateRange, child: childFilter, includeTest })
           .slice()
           .sort((a, b) => new Date(resolveScoreTimestamp(b) || 0) - new Date(resolveScoreTimestamp(a) || 0));
         const stats = aggregateParentStats(filtered);
@@ -573,7 +578,7 @@
         } else {
           histEl.innerHTML = filtered.slice(0, 60).map((s) => {
             const cid = normalizeChildId(s);
-            const avatar = cid === 'seby' ? 'images/avatar-seby.png' : 'images/avatar-ale.png';
+            const avatar = avatarForChild(cid);
             const childName = cid === 'seby' ? 'Sebastian' : (cid === 'ale' ? 'Alessandro' : (s.player_name || s.player_id || 'Ospite'));
             const mode = resolveModeKey(s);
             const acc = resolveAccuracy(s);
@@ -647,7 +652,7 @@
           allScores = Array.isArray(data) ? data : (data.scores || data.items || []);
 
           if (!hasAppliedInitialRange) {
-            const initial = resolveInitialDateRange(allScores, { child: childFilter });
+            const initial = resolveInitialDateRange(allScores, { child: childFilter, includeTest });
             dateRange = initial.dateRange;
             hasAppliedInitialRange = true;
             setActiveDateButton(dateRange);
@@ -731,6 +736,14 @@
           childFilter = btn.dataset.child;
           renderDashboard();
         });
+      });
+
+      document.getElementById('btnToggleTest').addEventListener('click', (e) => {
+        includeTest = !includeTest;
+        e.currentTarget.classList.toggle('active', includeTest);
+        e.currentTarget.setAttribute('aria-pressed', String(includeTest));
+        e.currentTarget.textContent = includeTest ? '🧪 Test & ospiti: visibili' : '🧪 Test & ospiti: nascosti';
+        renderDashboard();
       });
 
       document.getElementById('btnRefresh').addEventListener('click', () => {

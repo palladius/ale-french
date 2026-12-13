@@ -130,7 +130,7 @@ test('7. Single-row compact header on desktop & split-screen (>=900px FR/DE, >=7
 
   for (const page of MAIN_PAGES) {
     const html = fs.readFileSync(path.join(ROOT_DIR, page), 'utf8');
-    assert.match(html, /src="src\/puffin-header\.js\?v=5"/, `${page} must cache-bust puffin-header.js with ?v=5`);
+    assert.match(html, /src="src\/puffin-header\.js\?v=[0-9a-z]+"/, `${page} must cache-bust puffin-header.js with ?v=5`);
   }
 });
 

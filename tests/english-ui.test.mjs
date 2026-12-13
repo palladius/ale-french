@@ -51,7 +51,7 @@ test('3. english.html mounts unified header/footer, 3 giant buttons, 1/2/3 short
 
   assert.match(html, /<puffin-header\s+mode="subpage"\s+lang="en"\s+page="english\.html"/, 'must mount unified <puffin-header> for en');
   assert.match(html, /<puffin-footer\s+lang="en"/, 'must mount <puffin-footer lang="en">');
-  assert.match(html, /src="english-data\.js"/, 'must load english-data.js');
+  assert.match(html, /src="english-data\.js(?:\?v=[0-9a-z]+)?"/, 'must load english-data.js');
   assert.doesNotMatch(html, /<header[\s>]/i, 'must NOT hand-code <header>');
   assert.doesNotMatch(html, /<footer[\s>]/i, 'must NOT hand-code <footer>');
 

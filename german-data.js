@@ -180,7 +180,7 @@
       category: 'Dinge',
       it: 'l\'armadio',
       itPlural: 'gli armadi',
-      emoji: '🚪',
+      emoji: '🗄️',
       image: 'images/de/der-schrank.jpg',
       worksheet: 1,
       phonics: ['vokale', 'umlaute'],
@@ -257,9 +257,9 @@
       plural: 'Papageientaucher',
       pluralRule: 'Invariabile (-)',
       category: 'Tiere',
-      it: 'il puffino (pulcinella di mare)',
-      itPlural: 'i puffini',
-      emoji: '🐧',
+      it: 'la pulcinella di mare',
+      itPlural: 'le pulcinelle di mare',
+      emoji: '🐦',
       image: 'images/de/der-papageientaucher.jpg',
       worksheet: 'extra',
       phonics: ['zwielaute'],
@@ -828,7 +828,7 @@
     { id: 'der-krebs', article: 'der', singular: 'Krebs', plural: 'Krebse', pluralRule: '-e', category: 'Tiere', it: 'il granchio', itPlural: 'i granchi', emoji: '🦀', image: 'images/de/der-krebs.jpg', worksheet: 3, phonics: ['konsonanten'], distractors: ['Krebsen', 'Krebss', 'Krebser'] },
     { id: 'die-qualle', article: 'die', singular: 'Qualle', plural: 'Quallen', pluralRule: '-n', category: 'Tiere', it: 'la medusa', itPlural: 'le meduse', emoji: '🪼', image: 'images/de/die-qualle.jpg', worksheet: 3, phonics: ['konsonanten'], distractors: ['Qualle', 'Qualles', 'Quäller'] },
     { id: 'der-yak', article: 'der', singular: 'Yak', plural: 'Yaks', pluralRule: '-s', category: 'Tiere', it: 'lo yak', itPlural: 'gli yak', emoji: '🐃', image: 'images/de/der-yak.jpg', worksheet: 3, phonics: ['konsonanten'], distractors: ['Yake', 'Yaken', 'Yäke'] },
-    { id: 'die-laus', article: 'die', singular: 'Laus', plural: 'Läuse', pluralRule: 'Umlaut + -e', category: 'Tiere', it: 'il pidocchio', itPlural: 'i pidocchi', emoji: '🪳', image: 'images/de/die-laus.jpg', worksheet: 3, phonics: ['zwielaute', 'umlaute'], distractors: ['Lause', 'Läusen', 'Lauss'] },
+    { id: 'die-laus', article: 'die', singular: 'Laus', plural: 'Läuse', pluralRule: 'Umlaut + -e', category: 'Tiere', it: 'il pidocchio', itPlural: 'i pidocchi', emoji: '🐛', image: 'images/de/die-laus.jpg', worksheet: 3, phonics: ['zwielaute', 'umlaute'], distractors: ['Lause', 'Läusen', 'Lauss'] },
 
     { id: 'der-apfelbaum', article: 'der', singular: 'Apfelbaum', plural: 'Apfelbäume', pluralRule: 'Umlaut + -e', category: 'Pflanzen', it: 'il melo', itPlural: 'i meli', emoji: '🌳', image: 'images/de/der-apfelbaum.jpg', worksheet: 2, phonics: ['zwielaute', 'umlaute'], distractors: ['Apfelbaume', 'Apfelbäumen', 'Apfelbaums'] },
     { id: 'die-fichte', article: 'die', singular: 'Fichte', plural: 'Fichten', pluralRule: '-n', category: 'Pflanzen', it: 'l\'abete rosso', itPlural: 'gli abeti rossi', emoji: '🌲', image: 'images/de/die-fichte.jpg', worksheet: 2, phonics: ['vokale'], distractors: ['Fichte', 'Fichtes', 'Fichter'] },
@@ -860,7 +860,7 @@
     { id: 'der-kleber', article: 'der', singular: 'Kleber', plural: 'Kleber', pluralRule: 'Invariabile (-)', category: 'Dinge', it: 'la colla', itPlural: 'le colle', emoji: '🧴', image: 'images/une-colle.jpg', worksheet: 'a2', phonics: ['vokale'], distractors: ['Klebern', 'Klebers', 'Klebere'] },
     { id: 'das-maeppchen', article: 'das', singular: 'Mäppchen', plural: 'Mäppchen', pluralRule: 'Invariabile (-)', category: 'Dinge', it: 'l\'astuccio', itPlural: 'gli astucci', emoji: '👝', image: 'images/une-trousse.jpg', worksheet: 'a2', phonics: ['umlaute'], distractors: ['Mäppchens', 'Mäppchene', 'Mappchen'] },
     { id: 'der-stuhl', article: 'der', singular: 'Stuhl', plural: 'Stühle', pluralRule: 'Umlaut + -e', category: 'Dinge', it: 'la sedia', itPlural: 'le sedie', emoji: '🪑', image: 'images/une-chaise.jpg', worksheet: 'a2', phonics: ['vokale', 'umlaute'], distractors: ['Stuhle', 'Stühlen', 'Stuhls'] },
-    { id: 'der-tisch', article: 'der', singular: 'Tisch', plural: 'Tische', pluralRule: '-e', category: 'Dinge', it: 'il tavolo', itPlural: 'i tavoli', emoji: '🪵', image: 'images/une-table.jpg', worksheet: 'a2', phonics: ['vokale'], distractors: ['Tischen', 'Tischs', 'Tischer'] },
+    { id: 'der-tisch', article: 'der', singular: 'Tisch', plural: 'Tische', pluralRule: '-e', category: 'Dinge', it: 'il tavolo', itPlural: 'i tavoli', emoji: '🍽️', image: 'images/une-table.jpg', worksheet: 'a2', phonics: ['vokale'], distractors: ['Tischen', 'Tischs', 'Tischer'] },
     { id: 'die-tuer', article: 'die', singular: 'Tür', plural: 'Türen', pluralRule: '-en', category: 'Dinge', it: 'la porta', itPlural: 'le porte', emoji: '🚪', image: 'images/une-porte.jpg', worksheet: 'a2', phonics: ['umlaute'], distractors: ['Türe', 'Türs', 'Turer'] },
     { id: 'das-fenster', article: 'das', singular: 'Fenster', plural: 'Fenster', pluralRule: 'Invariabile (-)', category: 'Dinge', it: 'la finestra', itPlural: 'le finestre', emoji: '🪟', image: 'images/une-fenetre.jpg', worksheet: 'a2', phonics: ['vokale'], distractors: ['Fenstern', 'Fensters', 'Fenstere'] },
     { id: 'der-muelleimer', article: 'der', singular: 'Mülleimer', plural: 'Mülleimer', pluralRule: 'Invariabile (-)', category: 'Dinge', it: 'il cestino', itPlural: 'i cestini', emoji: '🗑️', image: 'images/une-poubelle.jpg', worksheet: 'a2', phonics: ['umlaute', 'zwielaute'], distractors: ['Mülleimern', 'Mülleimers', 'Mulleimer'] },
@@ -900,12 +900,13 @@
   }
 
   function evaluateGermanTyping(input, targetNoun, mode) {
-    const cleanInput = String(input || '').trim().replace(/\s+/g, ' ');
-    const expectedWord = mode === 'plural' ? targetNoun.plural : targetNoun.singular;
-    const expectedWithArticle =
+    // LOG-21: NFC so decomposed umlauts (a + U+0308 from paste/IMEs) compare equal.
+    const cleanInput = String(input || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+    const expectedWord = String(mode === 'plural' ? targetNoun.plural : targetNoun.singular).normalize('NFC');
+    const expectedWithArticle = (
       mode === 'plural'
         ? `die ${targetNoun.plural}`
-        : `${targetNoun.article} ${targetNoun.singular}`;
+        : `${targetNoun.article} ${targetNoun.singular}`).normalize('NFC');
     const expectedViele = mode === 'plural' ? `viele ${targetNoun.plural}` : null;
 
     if (!cleanInput) {

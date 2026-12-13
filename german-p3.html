@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🎓 Deutschprofi P3 Quest — Slinguazzo</title>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css">
-  <script type="module" src="src/puffin-login.js?v=4"></script>
-  <script src="src/device-mode.js?v=1"></script>
-  <script src="src/puffin-header.js?v=5"></script>
-  <script src="src/puffin-footer.js"></script>
+  <link rel="stylesheet" href="profile-switcher.css?v=6e58c252">
+  <script type="module" src="src/puffin-login.js?v=55cddf15"></script>
+  <script src="src/device-mode.js?v=23c714ec"></script>
+  <script src="src/puffin-header.js?v=de9d7be9"></script>
+  <script src="src/puffin-footer.js?v=dccded04"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -1123,12 +1123,15 @@
 
   <puffin-footer lang="de"></puffin-footer>
 
-  <script src="audio-player.js"></script>
-  <script src="telemetry.js"></script>
-  <script src="profile-switcher.js?v=3"></script>
-  <script src="german-p3-data.js"></script>
+  <script src="audio-player.js?v=e6282ede"></script>
+  <script src="telemetry.js?v=f41b3e5e"></script>
+  <script src="profile-switcher.js?v=da452df5"></script>
+  <script src="german-p3-data.js?v=d3ec2527"></script>
+  <script src="src/game-utils.js?v=5acafa31"></script>
+  <script src="src/exam-kit.js?v=12023427"></script>
   <script>
     (function () {
+      const KIT = window.SlinguazzoExamKit;
       const QUEST_STORAGE_KEY = 'puffin_de_p3_quest_v1';
       const FALLBACK_STAGES = [
         { id: 'silben', tab: 'silben', title: '1. Silben', subtitle: 'Sillabe, archi e conteggio 1–6', img: 'images/hub/de-p3-silben.jpg', color: '#2563eb' },
@@ -1158,6 +1161,8 @@
         ieDeck: null,
         progress: loadQuestProgress(),
         exam: resetExamState(),
+        examPlan: null,
+        playCorrect: 0,
         helperUsedThisQ: false,
         cipherUnlocked: new Set(),
         selectedSwapIdx: null,
@@ -1167,6 +1172,64 @@
       };
 
       const EXAM_LEN = 10;
+
+      // UX-04: every Hub "Esame" (mode=exam, no explicit sub) is a 10-question exam
+      // chained across the stage's sub-exercises (no 3-question give-away Satzarten exam).
+      const EXAM_PLANS = {
+        silben: [{ sub: 0, count: 5 }, { sub: 2, count: 5 }],
+        abc: [{ sub: 0, count: 4 }, { sub: 1, count: 3 }, { sub: 2, count: 3 }],
+        satzarten: [{ sub: 1, count: 6 }, { sub: 2, count: 4 }],
+        'artikel-cases': [{ sub: 0, count: 7 }, { sub: 1, count: 3 }],
+        adjektive: [{ sub: 0, count: 6 }, { sub: 1, count: 4 }],
+        rechtschreiben: [{ sub: 0, count: 4 }, { sub: 1, count: 3 }, { sub: 2, count: 3 }],
+        lesetraining: [{ sub: 0, count: 7 }, { sub: 1, count: 3 }]
+      };
+      // UX-14: on iPad / no-keyboard devices skip the text-input ABC sequences.
+      const EXAM_PLANS_NO_KEYBOARD = {
+        abc: [{ sub: 0, count: 5 }, { sub: 2, count: 5 }]
+      };
+
+      function buildExamPlan(tab) {
+        const noKbd = KIT && KIT.keyboardHidden();
+        const segs = (noKbd && EXAM_PLANS_NO_KEYBOARD[tab]) || EXAM_PLANS[tab];
+        if (!segs) return null;
+        return {
+          segments: segs.map((s) => ({ ...s })),
+          seg: 0,
+          offset: 0,
+          total: segs.reduce((acc, s) => acc + s.count, 0)
+        };
+      }
+
+      function startExamPlanIfNeeded() {
+        state.examPlan = state.mode === 'exam' ? buildExamPlan(state.tab) : null;
+        if (state.examPlan) state.subIndex = state.examPlan.segments[0].sub;
+      }
+
+      function currentPlanSegment() {
+        const p = state.examPlan;
+        if (!p) return null;
+        const seg = p.segments[p.seg];
+        return seg && seg.sub === state.subIndex ? seg : null;
+      }
+
+      // LOG-01 / LOG-09: one scored answer per question key (ledger lives in state.exam,
+      // so every resetExamState() starts a fresh ledger).
+      function qKey() {
+        return `${state.tab}:${state.subIndex}:${state.qIndex}`;
+      }
+      function isCurrentAnswered() {
+        return Boolean(state.exam.ledger && state.exam.ledger.has(qKey()));
+      }
+      function syncNextButtons() {
+        const panel = document.getElementById('exercisePanel');
+        if (!panel) return;
+        const lock = state.mode === 'exam' && !isCurrentAnswered();
+        panel.querySelectorAll('[id^="btnNext"]:not(#btnNextSubExercise)').forEach((b) => {
+          b.disabled = lock;
+          b.title = lock ? 'Rispondi prima alla domanda' : '';
+        });
+      }
 
       function buildUniqueDeck(items, keyFn, { shuffle = true } = {}) {
         const list = Array.isArray(items) ? items : [];
@@ -1196,8 +1259,13 @@
           let built = typeof opts.customBuilder === 'function'
             ? opts.customBuilder(items)
             : buildUniqueDeck(items, keyFn, opts);
-          if (state.mode === 'exam' && !opts.keepFullLength) {
-            built = built.slice(0, Math.min(EXAM_LEN, built.length));
+          if (state.mode === 'exam') {
+            const seg = currentPlanSegment();
+            if (seg) {
+              built = built.slice(0, Math.min(seg.count, built.length));
+            } else if (!opts.keepFullLength) {
+              built = built.slice(0, Math.min(EXAM_LEN, built.length));
+            }
           }
           state.decks[deckKey] = built;
         }
@@ -1268,7 +1336,8 @@
           rightAnswers: [],
           wrongAnswers: [],
           submitted: false,
-          submittedScoreId: null
+          submittedScoreId: null,
+          ledger: KIT ? KIT.createAnswerLedger() : null
         };
       }
 
@@ -1385,8 +1454,13 @@
         } catch (_) {}
       }
 
-      function recordAnswer(ok, expectedLabel, chosenLabel, pointsMultiplier = 1) {
+      function recordAnswer(ok, expectedLabel, chosenLabel, pointsMultiplier = 1, keyOverride = null) {
         if (state.mode === 'exam') {
+          const key = keyOverride || qKey();
+          // LOG-01: a question can be scored only once, whatever re-renders happen.
+          if (state.exam.ledger && !state.exam.ledger.record(key, ok, chosenLabel)) {
+            return false;
+          }
           state.exam.total += 1;
           if (ok) {
             state.exam.correct += 1;
@@ -1396,6 +1470,9 @@
             state.exam.wrongAnswers.push({ expected: expectedLabel, chosen: chosenLabel });
           }
           updateExamHud();
+          syncNextButtons();
+        } else if (ok) {
+          state.playCorrect += 1;
         }
         if (typeof window.recordFrenchTelemetry === 'function') {
           try {
@@ -1404,22 +1481,33 @@
         }
       }
 
+      function getUi() {
+        return KIT ? KIT.readUiLang() : 'it';
+      }
+
+      function examDenominator(fallbackDeckLen) {
+        if (state.examPlan) return state.examPlan.total;
+        return fallbackDeckLen || state.exam.deckLen || Math.max(1, state.exam.total);
+      }
+
       function submitP3ExamScore(stageId) {
         if (state.mode !== 'exam' || state.exam.submitted || state.exam.total === 0) return;
         state.exam.submitted = true;
         const endedIso = new Date().toISOString();
         const durationSec = Math.max(1, Math.round((Date.parse(endedIso) - Date.parse(state.exam.startedAt)) / 1000));
-        const pct = Math.round((state.exam.correct / Math.max(1, state.exam.total)) * 100);
-        const stars = pct >= 90 ? 3 : (pct >= 70 ? 2 : 1);
-        markStageProgress(stageId, stars);
+        const result = KIT
+          ? KIT.computeExamResult({ correct: state.exam.correct, attempts: state.exam.total, deckLen: examDenominator() })
+          : { correct: state.exam.correct, total: Math.max(1, state.exam.total), pct: Math.round((state.exam.correct / Math.max(1, state.exam.total)) * 100) };
+        const starCount = KIT ? KIT.stars(result.pct) : (result.pct >= 90 ? 3 : (result.pct >= 70 ? 2 : 1));
+        if (starCount > 0) markStageProgress(stageId, starCount);
 
         const examSnapshot = {
           playId: state.exam.playId,
           stage: stageId,
           subIndex: state.subIndex,
           score: state.exam.points,
-          correct: state.exam.correct,
-          total: state.exam.deckLen || state.exam.total,
+          correct: result.correct,
+          total: result.total,
           rightAnswers: [...state.exam.rightAnswers],
           wrongAnswers: [...state.exam.wrongAnswers],
           submittedScoreId: null
@@ -1428,15 +1516,9 @@
 
         if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
           try {
-            const curUser = (typeof window.PuffinLogin.getCurrentUser === 'function' && window.PuffinLogin.getCurrentUser()) || null;
-            const userStr = typeof curUser === 'string'
-              ? curUser
-              : String((curUser && (curUser.guest_name || curUser.username || curUser.name || curUser.id)) || '');
-            const isBot = Boolean(
-              (curUser && typeof curUser === 'object' && curUser.role === 'bot')
-              || /bot/i.test(userStr)
-            );
-            const res = window.PuffinLogin.submitScore({
+            // UX-03 / T15: attach the resolved player; is_bot only via explicit bot run.
+            const who = KIT ? KIT.playerPayloadFields() : { extra: { is_bot: false } };
+            const payload = {
               appId: 'ale-french',
               score: state.exam.points,
               mode: `deutsch-p3-${stageId}`,
@@ -1445,18 +1527,22 @@
               duration_sec: durationSec,
               extra: {
                 play_id: state.exam.playId,
-                is_bot: isBot,
+                is_bot: who.extra.is_bot,
                 language: 'de',
                 stage: stageId,
-                sub_index: state.subIndex,
+                sub_index: state.examPlan ? 'hub-exam' : state.subIndex,
+                exam_plan: state.examPlan ? state.examPlan.segments.map((s) => `${s.sub}x${s.count}`).join(',') : null,
                 app_version: window.ALE_FRENCH_VERSION || '2.1.0',
-                correct: state.exam.correct,
-                total: state.exam.deckLen || state.exam.total,
+                correct: result.correct,
+                total: result.total,
                 penalty_count: state.exam.penaltyCount,
                 right_answers: state.exam.rightAnswers,
                 wrong_answers: state.exam.wrongAnswers
               }
-            });
+            };
+            if (who.player_id) payload.player_id = who.player_id;
+            if (who.guest_name) payload.guest_name = who.guest_name;
+            const res = window.PuffinLogin.submitScore(payload);
             if (res && typeof res.then === 'function') {
               res.then((data) => {
                 const sid = data && (data.id || data.score_id || data.scoreId || (data.score && data.score.id));
@@ -1474,7 +1560,9 @@
         const hud = document.getElementById('examHud');
         const completeBtn = document.getElementById('btnCompleteStage');
         if (completeBtn) completeBtn.style.display = state.mode === 'exam' ? 'none' : '';
-        if (typeof explicitDeckLen === 'number' && explicitDeckLen > 0) {
+        if (state.examPlan) {
+          state.exam.deckLen = state.examPlan.total;
+        } else if (typeof explicitDeckLen === 'number' && explicitDeckLen > 0) {
           state.exam.deckLen = explicitDeckLen;
         }
         if (state.mode !== 'exam') {
@@ -1482,64 +1570,103 @@
           return;
         }
         hud.style.display = 'flex';
+        const en = getUi() === 'en';
         const deckLen = state.exam.deckLen || Math.max(1, state.exam.total);
-        const curNum = Math.min(state.qIndex + 1, deckLen);
-        document.getElementById('examHudScore').textContent = `⭐ Punti: ${state.exam.points}`;
-        document.getElementById('examHudProgress').textContent = `Domanda ${curNum} / ${deckLen} · ✅ Giuste: ${state.exam.correct}`;
+        const offset = state.examPlan ? state.examPlan.offset : 0;
+        const curNum = Math.min(offset + state.qIndex + 1, deckLen);
+        document.getElementById('examHudScore').textContent = `⭐ ${en ? 'Points' : 'Punti'}: ${state.exam.points}`;
+        document.getElementById('examHudProgress').textContent = en
+          ? `Question ${curNum} / ${deckLen} · ✅ Right: ${state.exam.correct}`
+          : `Domanda ${curNum} / ${deckLen} · ✅ Giuste: ${state.exam.correct}`;
         document.getElementById('examHudPenalty').textContent = state.exam.penaltyCount > 0
-          ? `⚠️ Aiuto A–Z usato ${state.exam.penaltyCount}× (-30%)`
-          : '🎯 Modalità Esame Medaglia';
+          ? (en ? `⚠️ A–Z helper used ${state.exam.penaltyCount}× (-30%)` : `⚠️ Aiuto A–Z usato ${state.exam.penaltyCount}× (-30%)`)
+          : (en ? '🎯 Medal Exam Mode' : '🎯 Modalità Esame Medaglia');
       }
 
       function renderRoundComplete(panel, deckLen, extraHtml = '') {
         clearAutoAdvance();
-        const total = deckLen || state.exam.deckLen || Math.max(1, state.exam.total);
-        const correct = state.mode === 'exam' ? state.exam.correct : total;
-        const pct = Math.round((correct / Math.max(1, total)) * 100);
-        const medal = pct >= 90 ? '🥇 Oro' : (pct >= 70 ? '🥈 Argento' : '🥉 Bronzo');
-        const stars = pct >= 90 ? 3 : (pct >= 70 ? 2 : 1);
 
-        if (state.mode === 'exam') {
-          submitP3ExamScore(state.tab);
-        } else {
-          markStageProgress(state.tab, stars);
+        // UX-04: chained Hub exam → continue with the next sub-exercise, same exam state.
+        const plan = state.examPlan;
+        if (state.mode === 'exam' && plan && plan.seg < plan.segments.length - 1) {
+          plan.offset += deckLen || plan.segments[plan.seg].count;
+          plan.seg += 1;
+          state.subIndex = plan.segments[plan.seg].sub;
+          state.qIndex = 0;
+          state.cipherUnlocked = new Set();
+          state.memorySelected = null;
+          state.memoryMatched = new Set();
+          state.memoryOrder = null;
+          state.memoryAttempts = 0;
+          state.selectedSwapIdx = null;
+          hideFeedback();
+          renderCurrentStage();
+          return;
         }
 
-        const mistakesHtml = state.mode === 'exam' && state.exam.wrongAnswers.length > 0
+        const ui = getUi();
+        const en = ui === 'en';
+        const isExam = state.mode === 'exam';
+        const result = isExam && KIT
+          ? KIT.computeExamResult({ correct: state.exam.correct, attempts: state.exam.total, deckLen: examDenominator(deckLen) })
+          : { correct: deckLen || 0, total: deckLen || 0, pct: 100 };
+        const medal = KIT ? KIT.medalLabel(result.pct, ui) : '';
+
+        if (isExam) {
+          submitP3ExamScore(state.tab);
+        } else {
+          // No free ⭐⭐⭐ for finishing a practice round: practice marks the stage visited (1 star).
+          markStageProgress(state.tab, 1);
+        }
+
+        const mistakesHtml = isExam && state.exam.wrongAnswers.length > 0
           ? `<div style="text-align:left;background:#fff1f2;border:2px solid #fecdd3;border-radius:14px;padding:12px 16px;width:100%;max-width:480px">
-              <strong style="color:#be123c">📝 Da ripassare (${state.exam.wrongAnswers.length}):</strong>
+              <strong style="color:#be123c">📝 ${en ? 'To review' : 'Da ripassare'} (${state.exam.wrongAnswers.length}):</strong>
               <ul style="margin:6px 0 0 18px;color:#881337;font-size:0.9rem">
-                ${state.exam.wrongAnswers.map((m) => `<li><strong>${m.expected}</strong> (avevi scelto: ${m.chosen})</li>`).join('')}
+                ${state.exam.wrongAnswers.map((m) => `<li><strong>${m.expected}</strong> (${en ? 'you picked' : 'avevi scelto'}: ${m.chosen})</li>`).join('')}
               </ul>
             </div>`
           : '';
 
         const subs = SUB_EXERCISES[state.tab] || [];
-        const hasNextSub = state.subIndex + 1 < subs.length;
+        const hasNextSub = !plan && state.subIndex + 1 < subs.length;
+        const title = isExam
+          ? (en ? 'Exam Complete!' : 'Esame Completato!')
+          : (en ? 'Practice Complete!' : 'Allenamento Completato!');
+        const resultLine = isExam
+          ? `${en ? 'Score' : 'Risultato'}: <strong>${result.correct} / ${result.total}</strong> (${result.pct}%) · ⭐ ${KIT ? KIT.pointsLabel(state.exam.points, ui) : state.exam.points}`
+          : `${en ? 'Words practised' : 'Esercizi svolti'}: <strong>${result.total}</strong>`;
 
         panel.innerHTML = `
           <div class="win-card" id="roundCompleteCard">
-            <h3 style="color:#15803d;font-size:1.55rem">🏆 ${state.mode === 'exam' ? 'Esame Completato!' : 'Allenamento Completato!'}</h3>
-            <div style="font-size:2rem;font-weight:700">${medal}</div>
+            <h3 style="color:#15803d;font-size:1.55rem">🏆 ${title}</h3>
+            ${isExam ? `<div style="font-size:2rem;font-weight:700" id="roundMedal">${medal}</div>` : ''}
             <p style="font-size:1.15rem;font-weight:700;color:#0f172a">
-              Risultato: <strong>${correct} / ${total}</strong> (${pct}%)${state.mode === 'exam' ? ` · ⭐ ${state.exam.points} punti` : ''}
+              ${resultLine}
             </p>
             ${extraHtml}
             ${mistakesHtml}
             <div class="choices-row" style="margin-top:6px">
-              <button type="button" class="btn btn-confirm" id="btnRetryRound">🔄 Riprova (nuovo ordine)</button>
-              ${hasNextSub ? '<button type="button" class="btn btn-primary" id="btnNextSubExercise">Prossimo esercizio →</button>' : '<a href="index.html?lang=de" class="btn btn-primary" style="text-decoration:none">🏠 Torna agli Esercizi DE</a>'}
+              <button type="button" class="btn btn-confirm" id="btnRetryRound">🔄 ${en ? 'Try again (new order)' : 'Riprova (nuovo ordine)'}</button>
+              ${hasNextSub ? `<button type="button" class="btn btn-primary" id="btnNextSubExercise">${en ? 'Next exercise →' : 'Prossimo esercizio →'}</button>` : `<a href="index.html?lang=de" class="btn btn-primary" style="text-decoration:none">🏠 ${en ? 'Back to DE exercises' : 'Torna agli Esercizi DE'}</a>`}
             </div>
           </div>
         `;
 
         panel.querySelector('#btnRetryRound').addEventListener('click', () => {
-          const dk = `${state.tab}:${state.subIndex}`;
-          delete state.decks[dk];
+          if (state.examPlan) {
+            Object.keys(state.decks).forEach((k) => { if (k.startsWith(`${state.tab}:`)) delete state.decks[k]; });
+            startExamPlanIfNeeded();
+          } else {
+            delete state.decks[`${state.tab}:${state.subIndex}`];
+          }
           state.qIndex = 0;
           state.cipherUnlocked = new Set();
           state.memorySelected = null;
           state.memoryMatched = new Set();
+          state.memoryOrder = null;
+          state.memoryAttempts = 0;
+          state.selectedSwapIdx = null;
           state.exam = resetExamState();
           hideFeedback();
           renderCurrentStage();
@@ -1550,6 +1677,7 @@
           nextSubBtn.addEventListener('click', () => {
             state.subIndex += 1;
             state.qIndex = 0;
+            state.selectedSwapIdx = null;
             state.exam = resetExamState();
             hideFeedback();
             renderCurrentStage();
@@ -1695,7 +1823,10 @@
         state.selectedSwapIdx = null;
         state.memorySelected = null;
         state.memoryMatched = new Set();
+          state.memoryOrder = null;
+          state.memoryAttempts = 0;
         state.exam = resetExamState();
+        startExamPlanIfNeeded();
         hideFeedback();
         syncUrl();
         renderQuestMap();
@@ -1732,8 +1863,15 @@
       }
 
       function advanceNextQuestion() {
+        // LOG-17: in exam you cannot skip a question without answering it.
+        if (state.mode === 'exam' && !isCurrentAnswered()) {
+          const en = getUi() === 'en';
+          showFeedback(false, en ? 'Answer the question first!' : 'Prima rispondi alla domanda!');
+          return;
+        }
         clearAutoAdvance();
         state.qIndex += 1;
+        state.selectedSwapIdx = null;
         hideFeedback();
         renderCurrentStage();
       }
@@ -1767,6 +1905,7 @@
             state.qIndex = 0;
             state.helperUsedThisQ = false;
             state.selectedSwapIdx = null;
+            state.examPlan = null; // manual sub-exercise choice = single-exercise exam
             state.exam = resetExamState();
             hideFeedback();
             renderCurrentStage();
@@ -1789,6 +1928,23 @@
         else if (state.tab === 'adjektive') renderAdjektive(panel);
         else if (state.tab === 'rechtschreiben') renderRechtschreiben(panel);
         else if (state.tab === 'lesetraining') renderLesetraining(panel);
+
+        syncNextButtons();
+        // A re-render of an already-scored exam question (e.g. ✂️/🧩 toggle) must not
+        // become answerable again: lock it and move on.
+        if (state.mode === 'exam' && isCurrentAnswered() && !panel.querySelector('#roundCompleteCard')) {
+          panel.querySelectorAll('button:not([id^="btnNext"]), input').forEach((el) => { el.disabled = true; });
+          scheduleAutoAdvance(advanceNextQuestion, 700);
+        }
+        if (KIT && KIT.keyboardHidden() && state.tab === 'abc' && state.subIndex === 1) {
+          const note = document.createElement('p');
+          note.className = 'ex-instruction';
+          note.id = 'ipadKeyboardNotice';
+          note.textContent = getUi() === 'en'
+            ? '⌨️ This exercise needs typing: tap a box to open the on-screen keyboard.'
+            : '⌨️ Questo esercizio richiede di scrivere: tocca una casella per aprire la tastiera dello schermo.';
+          panel.prepend(note);
+        }
       }
 
       // ================= STAGE 1: SILBEN =================
@@ -1913,8 +2069,8 @@
             }
             drawSlicer();
           } else {
-            const scrambled = [...syllables];
-            if (scrambled.length >= 2) scrambled.push(scrambled.shift());
+            // LOG-18: real shuffle (never the identity order), not a predictable rotation.
+            const scrambled = KIT ? KIT.shuffleNotIdentity(syllables) : [...syllables].reverse();
             let nextExpectedIdx = 0;
             const built = [];
             const usedIndices = new Set();
@@ -2024,7 +2180,15 @@
                 }
               } else {
                 recordAnswer(false, 'Vokal/Umlaut/Zwielaut', val);
-                showFeedback(false, `Quasi! <strong>${val}</strong> non è una vocale. Riprova!`);
+                if (state.mode === 'exam') {
+                  // LOG-09: in exam a wrong pick fails the question (no free retries to 100%).
+                  answered = true;
+                  panel.querySelectorAll('[data-gr]').forEach((b) => { b.disabled = true; });
+                  showFeedback(false, `No! <strong>${val}</strong> non è una vocale. La regola: <strong>Vokal, Umlaut, Zwielaut</strong>.`);
+                  scheduleAutoAdvance(() => renderRoundComplete(panel, 1), 1400);
+                } else {
+                  showFeedback(false, `Quasi! <strong>${val}</strong> non è una vocale. Riprova!`);
+                }
               }
             });
           });
@@ -2307,8 +2471,10 @@
             if (answered) return;
             answered = true;
             panel.querySelector('#btnCheckSeq').disabled = true;
-            const inputs = Array.from(panel.querySelectorAll('[data-seq-blank]')).map((el) => el.value.trim().toLowerCase());
-            const expected = answers.map((a) => String(a).toLowerCase());
+            // LOG-21: NFC + whitespace normalization before comparing.
+            const normA = (v) => (KIT ? KIT.normalizeAnswer(v) : String(v || '').trim()).toLowerCase();
+            const inputs = Array.from(panel.querySelectorAll('[data-seq-blank]')).map((el) => normA(el.value));
+            const expected = answers.map((a) => normA(a));
             const ok = inputs.length === expected.length && inputs.every((v, i) => v === expected[i]);
             recordAnswer(ok, expected.join(' '), inputs.join(' '));
             showFeedback(ok, ok
@@ -2400,7 +2566,7 @@
           const rSign = item.punct || item.sign;
           const rSignName = item.punctName || item.signName || '';
           panel.innerHTML = `
-            <p class="ex-instruction">Quale segno va alla fine di un <strong>${rName}</strong> (${item.it || ''})? (${state.qIndex + 1}/${rules.length})</p>
+            <p class="ex-instruction">Quale segno va alla fine di un <strong>${rName}</strong>${state.mode === 'exam' ? '' : ` (${item.it || ''})`}? (${state.qIndex + 1}/${rules.length})</p>
             <div class="choices-row">
               ${['.', '?', '!'].map((s) => `<button type="button" class="punct-btn" data-rule-sign="${s}">${s}</button>`).join('')}
             </div>
@@ -2714,7 +2880,10 @@
             deck.push({ text: p.a || p.left, pairId: idx });
             deck.push({ text: p.b || p.right, pairId: idx });
           });
-          const ordered = deck.sort((x, y) => ((x.text.charCodeAt(0) * 13 + x.pairId) % 29) - ((y.text.charCodeAt(0) * 13 + y.pairId) % 29));
+          if (!state.memoryOrder || state.memoryOrder.length !== deck.length) {
+            state.memoryOrder = KIT ? KIT.shuffle(deck) : deck;
+          }
+          const ordered = state.memoryOrder;
 
           function drawMemory() {
             panel.innerHTML = `
@@ -2739,7 +2908,8 @@
                   drawMemory();
                 } else {
                   const ok = state.memorySelected.card.pairId === card.pairId;
-                  recordAnswer(ok, `${state.memorySelected.card.text} ↔ ${card.text}`, card.text);
+                  state.memoryAttempts = (state.memoryAttempts || 0) + 1;
+                  recordAnswer(ok, `${state.memorySelected.card.text} ↔ ${card.text}`, card.text, 1, `${qKey()}:mem${state.memoryAttempts}`);
                   if (ok) {
                     state.memoryMatched.add(card.pairId);
                     showFeedback(true, `Coppia trovata! <strong>${state.memorySelected.card.text} ↔ ${card.text}</strong>!`);
@@ -2913,8 +3083,11 @@
             <p class="ex-instruction"><strong>Il Codice Segreto:</strong> rispondi <strong>Richtig ✓</strong> o <strong>Falsch ✗</strong> (${state.qIndex + 1}/${stmts.length})!</p>
             <div class="cipher-rail" aria-label="Parola segreta">
               ${letters.map((ch, idx) => {
-                const stmtIdx = stmts.length - 1 - idx;
-                const unlocked = state.cipherUnlocked.has(stmtIdx);
+                // Map letters against the FULL statement list; statements not asked in a
+                // shortened (Hub exam) deck reveal their letter for free.
+                const fullCount = (mod.secretStatements || []).length || stmts.length;
+                const stmtIdx = fullCount - 1 - idx;
+                const unlocked = state.cipherUnlocked.has(stmtIdx) || stmtIdx >= stmts.length;
                 return `<span class="cipher-box ${unlocked ? 'unlocked' : ''}">${unlocked ? ch : '?'}</span>`;
               }).join('')}
             </div>
@@ -2996,7 +3169,10 @@
         state.cipherUnlocked = new Set();
         state.memorySelected = null;
         state.memoryMatched = new Set();
+          state.memoryOrder = null;
+          state.memoryAttempts = 0;
         state.exam = resetExamState();
+        startExamPlanIfNeeded();
         hideFeedback();
         document.getElementById('btnModePlay').classList.toggle('active', nextMode === 'play');
         document.getElementById('btnModeExam').classList.toggle('active', nextMode === 'exam');
@@ -3030,14 +3206,43 @@
       });
 
       document.getElementById('btnCompleteStage').addEventListener('click', () => {
-        if (state.mode === 'exam' && state.exam.total > 0) {
-          submitP3ExamScore(state.tab);
-          showFeedback(true, `🏆 Tappa <strong>${state.tab}</strong> completata e punteggio Esame salvato (${state.exam.points} pt)!`);
+        const en = getUi() === 'en';
+        if (state.mode === 'exam') return; // exams finish on their own (button hidden in exam)
+        // LOG-17: no free ⭐⭐⭐ — practice earns 1 star, and only after real correct answers.
+        if (state.playCorrect > 0) {
+          markStageProgress(state.tab, 1);
+          showFeedback(true, en
+            ? `⭐ Stage <strong>${state.tab}</strong> marked as practised! Take the Medal Exam to earn up to 3 stars.`
+            : `⭐ Tappa <strong>${state.tab}</strong> segnata come allenata! Fai l'Esame Medaglia per guadagnare fino a 3 stelline.`);
         } else {
-          markStageProgress(state.tab, 3);
-          showFeedback(true, `⭐ Tappa <strong>${state.tab}</strong> completata! Hai guadagnato le stelline sulla mappa Quest!`);
+          showFeedback(false, en
+            ? 'Play at least one exercise of this stage first!'
+            : 'Prima gioca almeno un esercizio di questa tappa!');
         }
       });
+
+      function applyModeLabels() {
+        if (!KIT) return;
+        const labels = KIT.modeLabels(getUi());
+        ['btnModePlay', 'btnStandalonePlay'].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = labels.play; });
+        ['btnModeExam', 'btnStandaloneExam'].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = labels.exam; });
+      }
+      applyModeLabels();
+      window.addEventListener('puffin-settings-changed', () => {
+        // Relabel only — never re-render (and re-open) the current question.
+        applyModeLabels();
+        updateExamHud();
+      });
+
+      // Explicit ?sub=N opens a single sub-exercise; otherwise exam mode = 10-question Hub exam.
+      const subParam = qs.get('sub');
+      const subCount = (SUB_EXERCISES[state.tab] || []).length;
+      if (subParam !== null && /^\d+$/.test(subParam) && Number(subParam) < subCount) {
+        state.subIndex = Number(subParam);
+        state.examPlan = null;
+      } else {
+        startExamPlanIfNeeded();
+      }
 
       applyStandaloneUI();
       syncUrl();
@@ -3047,6 +3252,14 @@
         if (btnStandaloneExam) btnStandaloneExam.classList.add('active');
         if (btnStandalonePlay) btnStandalonePlay.classList.remove('active');
       }
+
+      // LOG-17: keep exam "Next" buttons locked through every local redraw of the panel.
+      try {
+        const panelEl = document.getElementById('exercisePanel');
+        if (panelEl && typeof MutationObserver === 'function') {
+          new MutationObserver(() => syncNextButtons()).observe(panelEl, { childList: true });
+        }
+      } catch (_) {}
 
       renderQuestMap();
       renderCurrentStage();

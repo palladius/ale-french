@@ -68,23 +68,43 @@
     return merged;
   }
 
+  function readStoredSettings() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (raw) {
+          const v = JSON.parse(raw);
+          return v && typeof v === 'object' ? v : null;
+        }
+      }
+    } catch {}
+    return null;
+  }
+
   function savePuffinSettings(patch) {
-    const current = getPuffinSettings();
+    // UX-15: build on what is STORED, not on getPuffinSettings() (which folds in ?ipad=1 / ?desktop=1 URL overrides),
+    // so a temporary URL override is never persisted when the kid changes another setting.
+    const stored = readStoredSettings() || {};
     const next = {
-      keyboard: typeof patch?.keyboard === 'boolean' ? patch.keyboard : current.keyboard,
-      uiLang: patch?.uiLang === 'en' ? 'en' : (patch?.uiLang === 'it' ? 'it' : current.uiLang),
-      level: ['principiante', 'intermedio', 'pro'].includes(patch?.level) ? patch.level : current.level
+      uiLang: patch?.uiLang === 'en' ? 'en' : (patch?.uiLang === 'it' ? 'it' : (stored.uiLang === 'en' ? 'en' : 'it')),
+      level: ['principiante', 'intermedio', 'pro'].includes(patch?.level)
+        ? patch.level
+        : (['principiante', 'intermedio', 'pro'].includes(stored.level) ? stored.level : 'intermedio')
     };
+    if (typeof patch?.keyboard === 'boolean') next.keyboard = patch.keyboard;
+    else if (typeof stored.keyboard === 'boolean') next.keyboard = stored.keyboard;
+    // else: keep auto-detection (no keyboard key persisted)
     try {
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
-        localStorage.setItem(LEGACY_KEY, next.keyboard ? '0' : '1');
+        if (typeof next.keyboard === 'boolean') localStorage.setItem(LEGACY_KEY, next.keyboard ? '0' : '1');
       }
     } catch {}
-    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-      window.dispatchEvent(new CustomEvent('puffin-settings-changed', { detail: next }));
+    const effective = getPuffinSettings();
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('puffin-settings-changed', { detail: effective }));
     }
-    return next;
+    return effective;
   }
 
   function shouldHideKeyboardExercises(env) {

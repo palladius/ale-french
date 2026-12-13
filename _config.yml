@@ -1,0 +1,7 @@
+# GitHub Pages (Jekyll) build config — publish ONLY the static kids' app.
+# parents-portal/ is a separate Cloud Run + IAP service (absolute /api paths): never publish it on Pages (UX-13).
+exclude:
+  - parents-portal/
+  - tests/
+  - scripts/
+  - Justfile

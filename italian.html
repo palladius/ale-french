@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile-switcher.css?v=4">
-  <script type="module" src="./src/puffin-login.js"></script>
-  <script src="src/puffin-header.js?v=5"></script>
-  <script src="src/puffin-footer.js?v=1"></script>
+  <link rel="stylesheet" href="profile-switcher.css?v=6e58c252">
+  <script type="module" src="./src/puffin-login.js?v=55cddf15"></script>
+  <script src="src/puffin-header.js?v=de9d7be9"></script>
+  <script src="src/puffin-footer.js?v=dccded04"></script>
   <style>
     :root { --bg: #f1f5f9; --primary: #059669; --border: #cbd5e1; --text: #0f172a; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -67,10 +67,11 @@
 
   <puffin-footer lang="it"></puffin-footer>
 
-  <script src="italian-data.js?v=1"></script>
-  <script src="audio-player.js"></script>
-  <script src="telemetry.js"></script>
-  <script src="profile-switcher.js"></script>
+  <script src="italian-data.js?v=67c5e4ec"></script>
+  <script src="audio-player.js?v=e6282ede"></script>
+  <script src="telemetry.js?v=f41b3e5e"></script>
+  <script src="profile-switcher.js?v=da452df5"></script>
+  <script src="src/game-utils.js?v=5acafa31"></script>
   <script>
     (function () {
       const { IT_VERBS, IT_ARTICLES, buildArticleQuizDeck, buildVerbQuizQuestions } = window.ITALIAN_DATA;
@@ -136,6 +137,41 @@
       let verbWrongAnswers = [];
       let verbStartTime = Date.now();
       let verbQuestions = [];
+      let verbSubmitted = false;
+      let articleSubmitted = false;
+
+      // LOG-06: full points only on the first try; a retry after mistakes earns a little.
+      const POINTS_FIRST_TRY = 100;
+      const POINTS_AFTER_MISTAKE = 30;
+      // Medal from first-try accuracy (not from points): 🥇 ≥ 90%, 🥈 ≥ 70%, 🥉 ≥ 50%, else 💪.
+      function medalFor(correct, total) {
+        const pct = total ? correct / total : 0;
+        return pct >= 0.9 ? '🥇' : pct >= 0.7 ? '🥈' : pct >= 0.5 ? '🥉' : '💪';
+      }
+
+      // LOG-26: every entry point starts a clean round (answers, timing, submit flag).
+      function resetVerbRound() {
+        clearPendingTimer();
+        vqIdx = 0;
+        vScore = 0;
+        vCorrectFirstTry = 0;
+        verbRightAnswers = [];
+        verbWrongAnswers = [];
+        verbStartTime = Date.now();
+        verbSubmitted = false;
+        verbQuestions = buildVerbQuizQuestions(10, verbTense);
+      }
+      function resetArticleRound() {
+        clearPendingTimer();
+        articleDeck = buildArticleQuizDeck(10);
+        qIdx = 0;
+        score = 0;
+        correctFirstTry = 0;
+        articleRightAnswers = [];
+        articleWrongAnswers = [];
+        articleStartTime = Date.now();
+        articleSubmitted = false;
+      }
 
       function clearPendingTimer() {
         if (pendingTimer) {
@@ -143,6 +179,12 @@
           pendingTimer = null;
         }
       }
+
+      // Read-only test hook (used by tests/e2e/test_italian.py).
+      window.__italianDebug = () => ({
+        verbQuestion: verbQuestions[vqIdx] || null,
+        articleExpected: articleDeck[qIdx] ? articleDeck[qIdx][(ARTICLE_MODES[articleMode] || ARTICLE_MODES.def).field] : null
+      });
 
       function syncUrl() {
         const url = new URL(window.location.href);
@@ -157,12 +199,17 @@
         const durationSec = Math.max(1, Math.round((Date.now() - (startedAtMs || Date.now())) / 1000));
         if (window.PuffinLogin && typeof window.PuffinLogin.submitScore === 'function') {
           try {
+            const GU = window.PuffinGameUtils;
+            const player = GU ? GU.resolvePlayer() : null; // UX-03
+            const identity = player ? { player_id: player.id ?? null, guest_name: player.guestName ?? null } : {};
             window.PuffinLogin.submitScore({
               appId: 'ale-french',
+              ...identity,
               score: pts,
               level: modeLabel,
               durationSec,
               extra: {
+                is_bot: GU ? GU.isBotRun() : false, // T15: never inferred from the name
                 language: 'it',
                 mode: modeLabel,
                 difficulty: modeLabel,
@@ -204,10 +251,7 @@
             clearPendingTimer();
             verbTense = btn.dataset.tense;
             if (verbTense === 'mix') verbMode = 'exam';
-            vqIdx = 0;
-            vScore = 0;
-            vCorrectFirstTry = 0;
-            verbQuestions = buildVerbQuizQuestions(10, verbTense);
+            resetVerbRound();
             syncUrl();
             render();
           });
@@ -227,10 +271,7 @@
           btnExam.addEventListener('click', () => {
             clearPendingTimer();
             verbMode = 'exam';
-            vqIdx = 0;
-            vScore = 0;
-            vCorrectFirstTry = 0;
-            verbQuestions = buildVerbQuizQuestions(10, verbTense);
+            resetVerbRound();
             syncUrl();
             render();
           });
@@ -276,8 +317,11 @@
       function renderVerbsExam() {
         if (!verbQuestions.length) verbQuestions = buildVerbQuizQuestions(10, verbTense);
         if (vqIdx >= verbQuestions.length) {
-          const medal = vScore >= 900 ? '🥇' : vScore >= 700 ? '🥈' : '🥉';
-          submitItalianScore(`it-verbs-${verbTense}`, vScore, vCorrectFirstTry, verbQuestions.length, verbRightAnswers, verbWrongAnswers, verbStartTime);
+          const medal = medalFor(vCorrectFirstTry, verbQuestions.length);
+          if (!verbSubmitted) { // LOG-07: once per round, not on every re-render
+            verbSubmitted = true;
+            submitItalianScore(`it-verbs-${verbTense}`, vScore, vCorrectFirstTry, verbQuestions.length, verbRightAnswers, verbWrongAnswers, verbStartTime);
+          }
           document.getElementById('stage').innerHTML = `
             ${renderVerbsToolbar()}
             <div class="exam-box">
@@ -289,13 +333,7 @@
           `;
           wireVerbsToolbar();
           document.getElementById('btnReplayVerbs').addEventListener('click', () => {
-            vqIdx = 0;
-            vScore = 0;
-            vCorrectFirstTry = 0;
-            verbRightAnswers = [];
-            verbWrongAnswers = [];
-            verbStartTime = Date.now();
-            verbQuestions = buildVerbQuizQuestions(10, verbTense);
+            resetVerbRound();
             renderVerbsExam();
           });
           return;
@@ -328,7 +366,7 @@
               answered = true;
               document.querySelectorAll('.opt-btn').forEach((b) => { b.disabled = true; });
               btn.classList.add('ok');
-              vScore += 100;
+              vScore += hadVerbMistake ? POINTS_AFTER_MISTAKE : POINTS_FIRST_TRY;
               if (!hadVerbMistake) {
                 vCorrectFirstTry += 1;
                 verbRightAnswers.push({ expected: q.full, chosen: `${q.pronoun} ${btn.dataset.opt}` });
@@ -368,10 +406,7 @@
           btn.addEventListener('click', () => {
             clearPendingTimer();
             articleMode = btn.dataset.amode;
-            articleDeck = buildArticleQuizDeck(10);
-            qIdx = 0;
-            score = 0;
-            correctFirstTry = 0;
+            resetArticleRound();
             syncUrl();
             renderArticles();
           });
@@ -381,8 +416,11 @@
       function renderArticles() {
         const cfg = ARTICLE_MODES[articleMode] || ARTICLE_MODES.def;
         if (qIdx >= articleDeck.length) {
-          const medal = score >= 900 ? '🥇' : score >= 700 ? '🥈' : '🥉';
-          submitItalianScore(`it-articles-${articleMode}`, score, correctFirstTry, articleDeck.length, articleRightAnswers, articleWrongAnswers, articleStartTime);
+          const medal = medalFor(correctFirstTry, articleDeck.length);
+          if (!articleSubmitted) { // LOG-07
+            articleSubmitted = true;
+            submitItalianScore(`it-articles-${articleMode}`, score, correctFirstTry, articleDeck.length, articleRightAnswers, articleWrongAnswers, articleStartTime);
+          }
           document.getElementById('stage').innerHTML = `
             ${renderArticlesToolbar()}
             <div class="exam-box" id="itArticlesComplete">
@@ -395,13 +433,7 @@
           `;
           wireArticlesToolbar();
           document.getElementById('btnReplayArticles').addEventListener('click', () => {
-            articleDeck = buildArticleQuizDeck(10);
-            qIdx = 0;
-            score = 0;
-            correctFirstTry = 0;
-            articleRightAnswers = [];
-            articleWrongAnswers = [];
-            articleStartTime = Date.now();
+            resetArticleRound();
             renderArticles();
           });
           return;
@@ -438,7 +470,7 @@
               answered = true;
               document.querySelectorAll('.opt-btn').forEach((b) => { b.disabled = true; });
               btn.classList.add('ok');
-              score += 100;
+              score += hadMistakeOnQ ? POINTS_AFTER_MISTAKE : POINTS_FIRST_TRY;
               const fullPhrase = cfg.speakPhrase(item);
               if (!hadMistakeOnQ) {
                 correctFirstTry += 1;

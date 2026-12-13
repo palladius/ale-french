@@ -23,12 +23,12 @@
     },
     "en-there-4": {
       "slug": "en-there-4",
-      "text": "There are three little puffins splashing happily in Zurich lake.",
+      "text": "There are three little puffins splashing happily in Lake Zurich.",
       "file": "audio/en/en-there-4.mp3",
       "model": "gemini-3.8-flash-tts",
       "voiceName": "Aoede",
-      "createdAt": "2026-12-06T19:57:23.608Z",
-      "sha256": "348d093dcf05c799dd4c00bcd87649e76e97ebb09e2a578cdaabaeb196c9cb5b"
+      "createdAt": "2026-12-13T14:18:16.028Z",
+      "sha256": "2dcbef87f2359b68e31092e3e1e124b4dddaadeed325e03b7237e8dad41279c3"
     },
     "en-there-6": {
       "slug": "en-there-6",
@@ -185,12 +185,12 @@
     },
     "en-theyre-5": {
       "slug": "en-theyre-5",
-      "text": "They're cycling past Zurich lake on a bright red tandem bike.",
+      "text": "They're cycling past Lake Zurich on a bright red tandem bike.",
       "file": "audio/en/en-theyre-5.mp3",
       "model": "gemini-3.8-flash-tts",
       "voiceName": "Aoede",
-      "createdAt": "2026-12-06T19:57:34.834Z",
-      "sha256": "937f6da0429dc9103cca468371140708c40e75b776ba613e6d730d557828e83b"
+      "createdAt": "2026-12-13T14:18:16.430Z",
+      "sha256": "02e4f10a6722b6c992fe828392d8c82db6f22095c64311f9169616cb32b438bc"
     },
     "en-theyre-6": {
       "slug": "en-theyre-6",
@@ -220,5 +220,5 @@
       "sha256": "f80a03ce32af178ac16c9a01d38bb2105c388783b080467fe72628ed0e3dc999"
     }
   },
-  "updatedAt": "2026-12-06T19:57:52.979Z"
+  "updatedAt": "2026-12-13T14:18:16.430Z"
 }
